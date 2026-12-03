@@ -1,0 +1,3160 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FILAMENT MATRIX // Polymer Datasheet &amp; Telemetry</title>
+  <meta name="description" content="Interactive 3D printing filament datasheet, polymer property comparison, brand price tracker, and AI part recommender made by Yuval Hindri." />
+  <meta property="og:title" content="FILAMENT MATRIX // 3D Printing Polymer Datasheet &amp; Recommender" />
+  <meta property="og:description" content="Compare 3D printing filaments by Tg, HDT, tensile strength, Z-axis adhesion, and brand pricing, with an AI engineering recommender." />
+  <meta property="og:type" content="website" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Futuristic Fonts: Inter, Orbitron, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Orbitron', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #050814;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.08), transparent 36%),
+        radial-gradient(circle at 85% 18%, rgba(168, 85, 247, 0.09), transparent 36%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+      color: #e2e8f0;
+    }
+
+    .glass-panel {
+      background: rgba(10, 16, 32, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.52);
+    }
+
+    .matrix-row {
+      transition: background-color 140ms ease, filter 140ms ease;
+    }
+
+    .matrix-row:hover {
+      filter: brightness(1.18);
+    }
+
+    /* 0.5s Dwell-Time Progress Bar */
+    .dwell-target {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .dwell-bar {
+      position: absolute;
+      left: 0;
+      bottom: -3px;
+      height: 2px;
+      width: 0%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #22d3ee, #a855f7);
+      pointer-events: none;
+    }
+
+    /* Glowing Brands+ Indicator */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0px rgba(34, 211, 238, 0.2); }
+      50% { box-shadow: 0 0 12px rgba(34, 211, 238, 0.55); }
+    }
+    .brand-indicator {
+      animation: pulseGlow 2.4s infinite ease-in-out;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 9px;
+      height: 9px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070d1d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+      border: 2px solid #070d1d;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+
+    /* Futuristic Range Sliders */
+    input[type="range"].matrix-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+      outline: none;
+    }
+    input[type="range"].matrix-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #22d3ee, #a855f7);
+      border: 2px solid #e2e8f0;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.55);
+    }
+    input[type="range"].matrix-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #22d3ee, #a855f7);
+      border: 2px solid #e2e8f0;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.55);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200 flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- TOP TELEMETRY HEADER                                                  -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 border-b border-cyan-500/20 bg-slate-950/85 backdrop-blur-xl">
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/25 to-purple-500/25 border border-cyan-400/50 flex items-center justify-center font-display font-extrabold text-cyan-300 text-sm shadow-lg shadow-cyan-500/15">
+          FM
+        </div>
+        <div>
+          <h1 class="font-display text-base sm:text-lg font-extrabold tracking-wider text-white flex items-center gap-2">
+            <span>FILAMENT MATRIX</span>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-[10px] font-mono text-cyan-300 font-semibold tracking-normal">POLYMER TELEMETRY</span>
+          </h1>
+          <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="sourceMetaText">INITIALIZING DATASHEET...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="refreshLiveSheetBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 font-mono text-xs font-semibold transition flex items-center gap-1.5">
+          <span>↻</span>
+          <span>Sync Sheet</span>
+        </button>
+        <button id="openSyncModalBtn" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/40 font-mono text-xs font-semibold transition flex items-center gap-1.5">
+          <span>⚡</span>
+          <span>Sheet Sync &amp; AI Key</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Inline Toast Banner (Replaces alert()) -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-md px-4 py-3 rounded-xl bg-slate-900/95 border border-cyan-400/50 text-cyan-100 font-mono text-xs shadow-2xl"></div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WORKSPACE                                                        -->
+  <!-- ===================================================================== -->
+  <main class="max-w-[1680px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
+
+    <!-- 0. "NEW" FILAMENTS 30-DAY SPOTLIGHT & GEMINI BRAND SCANNER -->
+    <section id="newFilamentsSection" class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3 border-emerald-400/35">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 font-display text-xs font-extrabold tracking-widest uppercase shadow-md shadow-emerald-500/20">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            NEW
+          </span>
+          <h2 class="font-display text-sm sm:text-base font-bold text-white tracking-wide">
+            New Filaments Spotlight
+          </h2>
+          <span class="text-[11px] font-mono text-slate-400">
+            Displayed for 30 days after release · Click any card for full specs
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="newCountBadge" class="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 font-mono text-[11px] text-emerald-300">0 New</span>
+          <button id="scanNewBrandsBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/50 font-mono text-xs font-bold transition flex items-center gap-1.5">
+            <span>✦</span>
+            <span>Scan Major Brands for New Filaments</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Weekly Cooldown Status Notice -->
+      <div id="scanCooldownNotice" class="hidden text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+        <span id="scanCooldownNoticeText"></span>
+      </div>
+
+      <!-- Notification Banner When Gemini Detects / Scans New Filaments -->
+      <div id="newFilamentScanBanner" class="hidden px-3.5 py-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/40 text-emerald-200 font-mono text-xs flex flex-wrap items-center justify-between gap-2">
+        <span id="newFilamentScanBannerText"></span>
+        <button id="dismissScanBannerBtn" type="button" class="text-emerald-300 hover:text-white text-xs px-1.5 py-0.5 rounded bg-emerald-900/60">✕</button>
+      </div>
+
+      <!-- Scrollable Container for New Filaments -->
+      <div id="newFilamentsScrollBox" class="max-h-52 overflow-y-auto pr-1 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- 1. AI PART & ENGINEERING DEMANDS RECOMMENDER -->
+    <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3 border-purple-500/25">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-400/40 font-mono text-[11px] font-bold">AI + TELEMETRY ENGINE</span>
+          <h2 class="font-display text-sm sm:text-base font-bold text-white tracking-wide">Part &amp; Engineering Demands Recommender</h2>
+        </div>
+        <span class="text-[11px] font-mono text-slate-400">Describe the part, environment, strength, heat, or set printer limitations</span>
+      </div>
+
+      <div class="flex flex-col md:flex-row gap-2.5">
+        <!-- Input Box with Limitations Button at the End -->
+        <div class="flex flex-1 items-stretch rounded-xl bg-slate-950/90 border border-slate-700 focus-within:border-purple-400 focus-within:ring-1 focus-within:ring-purple-400 overflow-hidden transition">
+          <input
+            id="partDemandsInput"
+            type="text"
+            placeholder="e.g., Outdoor drone arm needing high stiffness, UV resistance, low weight, and 80°C heat tolerance..."
+            class="flex-1 min-w-0 px-4 py-2.5 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none"
+          />
+          <button
+            id="openLimitsModalBtn"
+            type="button"
+            title="Select category, filament, and printer hardware limitations"
+            class="px-3.5 py-2 bg-slate-900/95 hover:bg-slate-800 border-l border-slate-700/90 text-cyan-300 hover:text-cyan-200 font-mono text-xs font-semibold transition flex items-center gap-1.5 shrink-0"
+          >
+            <span>⚙</span>
+            <span>Limitations</span>
+            <span id="limitsActivePill" class="hidden px-1.5 py-0.5 rounded-full bg-purple-500/30 text-purple-200 border border-purple-400/50 text-[10px] font-bold">ON</span>
+          </button>
+        </div>
+        <button id="runRecommendBtn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white font-display text-xs font-bold tracking-wider uppercase transition shadow-lg shadow-purple-500/20 shrink-0">
+          ✦ Recommend Filaments
+        </button>
+      </div>
+
+      <!-- Active Limitations Summary Bar -->
+      <div id="activeLimitsSummaryBar" class="hidden px-3 py-2 rounded-xl bg-purple-950/30 border border-purple-500/30 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+        <div id="activeLimitsSummaryText" class="text-purple-200 flex flex-wrap items-center gap-1.5"></div>
+        <button id="quickResetLimitsBtn" type="button" class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">↺ Clear Limits</button>
+      </div>
+
+      <!-- Quick Preset Prompts -->
+      <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+        <span class="text-slate-500">Presets:</span>
+        <button type="button" class="preset-demand-btn px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition" data-prompt="Outdoor automotive bracket exposed to direct sunlight and 85°C heat inside a car, needs strong impact resistance">Outdoor Car Bracket (85°C + UV)</button>
+        <button type="button" class="preset-demand-btn px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition" data-prompt="Ultralight stiff drone frame arm with very high stiffness modulus and low density">Stiff Lightweight Drone Arm</button>
+        <button type="button" class="preset-demand-btn px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition" data-prompt="Easy snap-fit enclosure printed on an open-frame printer with no enclosure, low fumes, budget friendly under $30/kg">Open-Frame Budget Snap-Fit</button>
+        <button type="button" class="preset-demand-btn px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition" data-prompt="Soft shock-absorbing flexible gasket with high elongation and chemical resistance">Flexible Shock Gasket</button>
+      </div>
+
+      <!-- Recommendations Output Container -->
+      <div id="recommendationsPanel" class="hidden pt-2 border-t border-slate-800/80 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="recommendStatusText" class="text-xs font-mono text-purple-300"></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="compareRecommendedBtn" type="button" class="px-3 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/50 font-mono text-xs font-bold transition">
+              ⇄ Compare Recommended
+            </button>
+            <button id="clearRecommendBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-mono text-xs transition">
+              ✕ Clear
+            </button>
+          </div>
+        </div>
+        <div id="recommendCardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- 2. SEARCH, SORT & COMPARE CONTROL BAR -->
+    <section class="glass-panel rounded-2xl p-4 space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+
+        <!-- Best-Match Parameter Search (5 cols) -->
+        <div class="lg:col-span-5 space-y-1.5">
+          <label class="block text-[11px] font-mono uppercase tracking-wider text-cyan-300">
+            Best-Match Parameter Search (Ranked High → Low Match)
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="searchParamSelect" class="sm:w-56 px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-cyan-400 text-xs font-mono text-slate-200 focus:outline-none"></select>
+            <div class="relative flex-1">
+              <input
+                id="searchValueInput"
+                type="text"
+                placeholder="Enter desired value (e.g., 100, 30, V, UV...)"
+                class="w-full px-3.5 py-2 pr-9 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-cyan-400 text-xs font-mono text-white placeholder-slate-500 focus:outline-none"
+              />
+              <button id="clearSearchBtn" type="button" title="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs px-1.5 py-0.5 rounded bg-slate-800">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sort & Move Column First (4 cols) -->
+        <div class="lg:col-span-4 space-y-1.5">
+          <label class="block text-[11px] font-mono uppercase tracking-wider text-emerald-300">
+            Sort Parameter &amp; Pin Column First
+          </label>
+          <div class="flex gap-2">
+            <select id="sortParamSelect" class="flex-1 px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 text-xs font-mono text-slate-200 focus:outline-none"></select>
+            <button id="sortDirToggleBtn" type="button" title="Toggle Ascending / Descending" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300 font-mono text-xs font-bold whitespace-nowrap transition">
+              ↓ DESC
+            </button>
+            <button id="resetSortBtn" type="button" title="Reset column order & sort" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono text-xs whitespace-nowrap transition">
+              ↺ Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Compare Mode Controls (3 cols) -->
+        <div class="lg:col-span-3 space-y-1.5">
+          <label class="block text-[11px] font-mono uppercase tracking-wider text-purple-300">
+            Side-by-Side Isolation
+          </label>
+          <div class="flex gap-2">
+            <button id="compareModeBtn" type="button" class="flex-1 px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/50 font-mono text-xs font-bold transition whitespace-nowrap">
+              ☑ Compare Filaments
+            </button>
+            <button id="exitCompareBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/50 font-mono text-xs font-bold transition whitespace-nowrap">
+              ✕ Exit
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills -->
+      <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+        <div id="categoryFilterBar" class="flex flex-wrap items-center gap-1.5"></div>
+        <div id="tableCountSummary" class="text-[11px] font-mono text-slate-400"></div>
+      </div>
+    </section>
+
+    <!-- 3. MAIN FUTURISTIC FILAMENT TABLE -->
+    <section class="glass-panel rounded-2xl overflow-hidden">
+      <div class="overflow-x-auto max-h-[68vh]">
+        <table class="w-full text-left border-collapse">
+          <thead id="filamentTableHead" class="sticky top-0 z-20 bg-slate-950/95 backdrop-blur-md text-[11px] font-mono uppercase tracking-wider text-slate-300 border-b border-cyan-500/30"></thead>
+          <tbody id="filamentTableBody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER CREDIT                                                         -->
+  <!-- ===================================================================== -->
+  <footer class="mt-6 border-t border-cyan-500/20 bg-slate-950/85 backdrop-blur-xl">
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400">
+      <span class="text-slate-500">FILAMENT MATRIX // Polymer Telemetry System</span>
+      <span class="text-cyan-300 font-semibold tracking-wide">made by Yuval Hindri</span>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING 0.5s HOVER INFORMATION WINDOW                                -->
+  <!-- ===================================================================== -->
+  <div id="hoverInfoWindow" class="fixed z-50 hidden w-80 sm:w-96 max-w-[92vw] rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-cyan-400/50 shadow-2xl shadow-cyan-950/60 overflow-hidden pointer-events-auto">
+    <div class="px-4 py-2.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-2">
+      <span id="hoverSheetSourceBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase border">SHEET</span>
+      <button id="closeHoverWindowBtn" type="button" class="text-slate-400 hover:text-white text-xs px-1.5 py-0.5 rounded bg-slate-800/80">✕</button>
+    </div>
+    <div class="p-4 space-y-2.5 text-xs text-slate-300 leading-relaxed max-h-[60vh] overflow-y-auto">
+      <h3 id="hoverWindowTitle" class="font-display font-bold text-sm text-white"></h3>
+      <div id="hoverWindowContent" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: FULL FILAMENT DATASHEET OVERVIEW (NO SIDEWAYS SCROLL)        -->
+  <!-- ===================================================================== -->
+  <div id="filamentDetailModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-5">
+    <div class="glass-panel w-full max-w-6xl max-h-[92vh] rounded-2xl overflow-hidden flex flex-col border-cyan-400/40">
+      <div class="px-5 py-4 bg-slate-950/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="detailModalCatBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg font-mono text-xs font-semibold border">
+              <span id="detailModalCatDot" class="w-2 h-2 rounded-full"></span>
+              <span id="detailModalCatText"></span>
+            </span>
+            <span id="detailModalPriceBadge" class="px-2.5 py-0.5 rounded-lg bg-slate-900 border border-slate-700 font-mono text-xs text-emerald-300"></span>
+          </div>
+          <h2 id="detailModalTitle" class="font-display text-lg sm:text-xl font-bold text-white"></h2>
+          <p id="detailModalChemistry" class="text-xs font-mono text-slate-400"></p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="detailModalOpenBrandsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/50 font-mono text-xs font-bold transition"></button>
+          <button id="closeDetailModalBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs transition">✕ Close</button>
+        </div>
+      </div>
+
+      <div id="detailModalBody" class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: BRANDS COMPARISON & LIVE PRICE VERIFICATION                  -->
+  <!-- ===================================================================== -->
+  <div id="brandsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-5">
+    <div class="glass-panel w-full max-w-5xl max-h-[90vh] rounded-2xl overflow-hidden flex flex-col border-cyan-400/40">
+      <div class="px-5 py-4 bg-slate-950/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="brandsModalTypeBadge" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase border"></span>
+            <span class="text-[11px] font-mono text-slate-400">Same Telemetry Grid · Live Verification Ready</span>
+          </div>
+          <h2 id="brandsModalTitle" class="font-display text-lg font-bold text-white mt-1"></h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="verifyLivePricesBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/50 font-mono text-xs font-bold transition flex items-center gap-1.5">
+            <span>✓</span>
+            <span>Verify Live Prices</span>
+          </button>
+          <button id="closeBrandsModalBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs transition">✕ Close</button>
+        </div>
+      </div>
+
+      <div id="priceVerifyStatusBar" class="hidden px-5 py-2.5 bg-slate-900/90 border-b border-slate-800 font-mono text-xs text-cyan-200 space-y-1"></div>
+
+      <div class="p-4 sm:p-5 overflow-auto">
+        <table class="w-full text-left border-collapse">
+          <thead id="brandsTableHead" class="bg-slate-950/90 text-[11px] font-mono uppercase tracking-wider text-cyan-300 border-b border-cyan-500/30"></thead>
+          <tbody id="brandsTableBody" class="divide-y divide-slate-800/70 text-xs"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: GOOGLE SHEET SYNC & OPTIONAL GEMINI API KEY                  -->
+  <!-- ===================================================================== -->
+  <div id="syncModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-5">
+    <div class="glass-panel w-full max-w-2xl max-h-[90vh] rounded-2xl overflow-hidden flex flex-col border-cyan-400/40">
+      <div class="px-5 py-4 bg-slate-950/95 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-base sm:text-lg font-bold text-white">Google Sheets Sync &amp; AI Key</h2>
+          <p class="text-xs font-mono text-slate-400">Live connection status &amp; smart features configuration</p>
+        </div>
+        <button id="closeSyncModalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs">✕ Close</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <div class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1.5">
+          <div class="font-mono font-bold text-emerald-300 uppercase">Current Sync Status</div>
+          <p id="endpointStatusMsg" class="font-mono text-slate-300">Checking environment...</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-950/90 border border-purple-500/30 space-y-2.5">
+          <div class="font-mono font-bold text-purple-300 uppercase">Optional Browser Gemini API Key (Fallback if not set in Script Properties)</div>
+          <p class="text-slate-400 leading-relaxed">
+            If you saved <code class="text-cyan-300">GEMINI_API_KEY</code> inside Apps Script <strong>Project Settings → Script Properties</strong>, leave this blank! Otherwise, you can store a key locally in this browser.
+          </p>
+          <div class="flex gap-2">
+            <input id="clientApiKeyInput" type="password" placeholder="AIzaSy..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs text-white focus:outline-none focus:border-purple-400" />
+            <button id="saveApiKeyBtn" type="button" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-mono text-xs font-bold transition">Save Key</button>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
+          <div class="font-mono font-bold text-cyan-300 uppercase">Supported Google Sheet Tabs (Auto-Detected)</div>
+          <ul class="list-disc list-inside text-slate-300 space-y-1 font-mono text-[11px]">
+            <li><span class="text-white">filament table</span> — All columns auto-detected (including any new properties you add)</li>
+            <li><span class="text-white">category information</span> — 0.5s hover explanations for Category badges</li>
+            <li><span class="text-white">filament information</span> — 0.5s hover technical dossiers &amp; Detail Modal notes</li>
+            <li><span class="text-white">property information</span> — 0.5s hover explanations on every Table Header &amp; Detail Card</li>
+            <li><span class="text-white">brands comparison</span> — Full manufacturer matrix (◈ BRANDS+)</li>
+            <li><span class="text-white">new filaments</span> — 30-day "NEW" spotlight box auto-updated by Gemini brand scans</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: RECOMMENDER LIMITATIONS & PRINTER CAPABILITIES               -->
+  <!-- ===================================================================== -->
+  <div id="limitsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-5">
+    <div class="glass-panel w-full max-w-5xl max-h-[90vh] rounded-2xl overflow-hidden flex flex-col border-purple-400/40">
+      <div class="px-5 py-4 bg-slate-950/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-display text-base sm:text-lg font-bold text-white">Recommender Limitations &amp; Printer Profile</h2>
+            <span id="limitsEligibleBadge" class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 font-mono text-[11px] font-bold">Eligible: 0 / 0</span>
+          </div>
+          <p class="text-xs font-mono text-slate-400 mt-0.5">
+            By default, every filament is eligible. Select specific categories/filaments or define your printer hardware below.
+          </p>
+        </div>
+        <button id="closeLimitsModalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs">✕ Close</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
+
+        <!-- Left Column (6 cols): Category & Filament Selection Tree -->
+        <div class="lg:col-span-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-mono font-bold uppercase tracking-wider text-cyan-300">Categories &amp; Specific Filaments</h3>
+            <div class="flex items-center gap-1.5 font-mono text-[11px]">
+              <button id="limitsSelectAllBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700 transition">Select All</button>
+              <button id="limitsClearAllBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Clear All</button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 font-mono">Click the arrow (▸) next to any category name to open its drop-down and pick specific filaments.</p>
+          <div id="limitsCategoryTree" class="space-y-2 max-h-[52vh] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Right Column (6 cols): Printer Hardware & Temperature Sliders -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-mono font-bold uppercase tracking-wider text-purple-300">Printer Hardware Capabilities</h3>
+            <label class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-400/40 cursor-pointer select-none font-mono text-[11px] text-purple-200 font-bold">
+              <input id="limitEnableHardwareChk" type="checkbox" class="w-4 h-4 rounded accent-purple-500 cursor-pointer" />
+              <span>Enforce Hardware Limits</span>
+            </label>
+          </div>
+
+          <div id="hardwareControlsCard" class="p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-4 transition">
+            <p id="hardwareModeHint" class="text-[11px] font-mono text-slate-400">
+              Adjusting any checkbox or slider below automatically enables hardware filtering.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 cursor-pointer transition">
+                <input id="limitClosedPrinterChk" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-cyan-500 cursor-pointer" />
+                <div>
+                  <div class="font-mono font-semibold text-white">Closed / Enclosed Printer</div>
+                  <div class="text-[10px] text-slate-400">Allows filaments requiring an enclosure</div>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 cursor-pointer transition">
+                <input id="limitHardenedNozzleChk" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-cyan-500 cursor-pointer" />
+                <div>
+                  <div class="font-mono font-semibold text-white">Hardened Nozzle</div>
+                  <div class="text-[10px] text-slate-400">Allows abrasive CF, GF, metal &amp; glow blends</div>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 cursor-pointer transition">
+                <input id="limitVocFilterChk" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-cyan-500 cursor-pointer" />
+                <div>
+                  <div class="font-mono font-semibold text-white">Exhaust / VOC Filtration</div>
+                  <div class="text-[10px] text-slate-400">Allows filaments emitting harmful fumes</div>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 cursor-pointer transition">
+                <input id="limitSpecialPrinterChk" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-cyan-500 cursor-pointer" />
+                <div>
+                  <div class="font-mono font-semibold text-white">Special / High-Temp Printer</div>
+                  <div class="text-[10px] text-slate-400">Allows industrial / dual-extruder profiles</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="space-y-3 pt-2 border-t border-slate-800">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between font-mono">
+                  <label for="limitMaxNozzleSlider" class="text-slate-200 font-semibold">Max Nozzle Temperature</label>
+                  <span id="limitMaxNozzleValue" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 font-bold">300°C</span>
+                </div>
+                <input id="limitMaxNozzleSlider" type="range" min="190" max="450" step="5" value="300" class="matrix-slider" />
+                <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                  <span>190°C</span><span>260°C</span><span>300°C</span><span>380°C</span><span>450°C</span>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between font-mono">
+                  <label for="limitMaxBedSlider" class="text-slate-200 font-semibold">Max Bed Temperature</label>
+                  <span id="limitMaxBedValue" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/40 font-bold">110°C</span>
+                </div>
+                <input id="limitMaxBedSlider" type="range" min="40" max="180" step="5" value="110" class="matrix-slider" />
+                <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                  <span>40°C</span><span>80°C</span><span>110°C</span><span>140°C</span><span>180°C</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-800 space-y-3">
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-purple-400/50 cursor-pointer transition">
+                <input id="limitChamberHeaterChk" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-purple-500 cursor-pointer" />
+                <div>
+                  <div class="font-mono font-semibold text-white">Active Chamber Heater</div>
+                  <div class="text-[10px] text-slate-400">Check if your printer has an actively heated chamber to set its max temperature</div>
+                </div>
+              </label>
+
+              <div id="chamberHeaterSliderWrap" class="hidden p-3 rounded-xl bg-purple-950/30 border border-purple-400/40 space-y-1.5">
+                <div class="flex items-center justify-between font-mono">
+                  <label for="limitChamberTempSlider" class="text-purple-200 font-semibold">Max Chamber Heater Temp</label>
+                  <span id="limitChamberTempValue" class="px-2 py-0.5 rounded bg-purple-500/25 text-purple-200 border border-purple-400/50 font-bold">65°C</span>
+                </div>
+                <input id="limitChamberTempSlider" type="range" min="30" max="160" step="5" value="65" class="matrix-slider" />
+                <div class="flex justify-between text-[10px] font-mono text-slate-400">
+                  <span>30°C</span><span>60°C</span><span>90°C</span><span>120°C</span><span>160°C</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-950/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <button id="resetAllLimitsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 font-mono text-xs transition">
+          ↺ Reset to All Filaments
+        </button>
+        <button id="applyLimitsModalBtn" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white font-display text-xs font-bold uppercase tracking-wider transition">
+          ✓ Apply Limitations
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 0. EXTERNAL STATIC-HOST BRIDGE (FOR GITHUB PAGES / CLOUDFLARE / NETLIFY)
+    // =========================================================================
+    // Paste your deployed Google Apps Script Web App URL (ending in /exec) here
+    // when hosting index.html on GitHub Pages. Leave empty when inside Apps Script.
+    const APPS_SCRIPT_WEBAPP_URL = "[https://script.google.com/macros/s/AKfycbz7F1Fm5BPUvMrgWT-I6QM6vqOtH58pfYI_58_yc0nmGWzMipnq6TY4vrqj5QdaeW6bVA/exec]";
+
+    // =========================================================================
+    // 1. DEFAULT COLUMN DEFINITIONS (AUTO-REPLACED BY LIVE GOOGLE SHEET COLUMNS)
+    // =========================================================================
+    let ORIGINAL_COLUMNS = [
+      { key: 'category', label: 'Category', type: 'text' },
+      { key: 'filamentType', label: 'Filament Type', type: 'text' },
+      { key: 'priceRange', label: 'Price Range ($/kg)', type: 'numeric' },
+      { key: 'tg', label: 'Glass Transition Temp (Tg)', type: 'numeric' },
+      { key: 'bedTemp', label: 'Bed Temp (°C)', type: 'numeric' },
+      { key: 'hotendTemp', label: 'Hotend Temp (°C)', type: 'numeric' },
+      { key: 'chamberTemp', label: 'Chamber Temp (°C)', type: 'numeric' },
+      { key: 'dryingTemp', label: 'Drying Temp/Time', type: 'numeric' },
+      { key: 'annealingTemp', label: 'Annealing Temp/Time', type: 'numeric' },
+      { key: 'tensileStrength', label: 'Yield/Tensile Strength (MPa)', type: 'numeric' },
+      { key: 'zAxisStrength', label: 'Z-axis Layer Adhesion Strength (MPa)', type: 'numeric' },
+      { key: 'stiffness', label: 'Stiffness/ Modulus (GPa)', type: 'numeric' },
+      { key: 'elongation', label: 'Elongation at Break (%)', type: 'numeric' },
+      { key: 'enclosure', label: 'Enclosure Necessary (V/-)', type: 'bool' },
+      { key: 'specialPrinter', label: 'Special Printer (V/-)', type: 'bool' },
+      { key: 'hardenedNozzle', label: 'Hardened Nozzle (V/-)', type: 'bool' },
+      { key: 'harmfulFumes', label: 'Harmful Fumes (V/-)', type: 'bool' },
+      { key: 'pros', label: 'Pros', type: 'text' },
+      { key: 'cons', label: 'Cons', type: 'text' },
+      { key: 'useCases', label: 'General Use Cases', type: 'text' }
+    ];
+
+    // =========================================================================
+    // 2. CATEGORY COLOR PALETTE (MATCHES SHEET FAMILY COLORS + AUTO-FALLBACK)
+    // =========================================================================
+    const CATEGORY_PALETTE = {
+      'Commodity': {
+        dot: '#4ade80', accentBar: '#22c55e', rowTint: 'rgba(34, 197, 94, 0.06)',
+        badgeBg: 'rgba(34, 197, 94, 0.14)', badgeBorder: 'rgba(74, 222, 128, 0.45)', badgeText: '#86efac'
+      },
+      'Commodity / Aesthetic': {
+        dot: '#2dd4bf', accentBar: '#14b8a6', rowTint: 'rgba(20, 184, 166, 0.06)',
+        badgeBg: 'rgba(20, 184, 166, 0.14)', badgeBorder: 'rgba(45, 212, 191, 0.45)', badgeText: '#5eead4'
+      },
+      'Flexible': {
+        dot: '#f472b6', accentBar: '#ec4899', rowTint: 'rgba(236, 72, 153, 0.06)',
+        badgeBg: 'rgba(236, 72, 153, 0.14)', badgeBorder: 'rgba(244, 114, 182, 0.45)', badgeText: '#f9a8d4'
+      },
+      'Lightweight': {
+        dot: '#38bdf8', accentBar: '#0ea5e9', rowTint: 'rgba(14, 165, 233, 0.06)',
+        badgeBg: 'rgba(14, 165, 233, 0.14)', badgeBorder: 'rgba(56, 189, 248, 0.45)', badgeText: '#7dd3fc'
+      },
+      'Engineering': {
+        dot: '#fbbf24', accentBar: '#f59e0b', rowTint: 'rgba(245, 158, 11, 0.06)',
+        badgeBg: 'rgba(245, 158, 11, 0.14)', badgeBorder: 'rgba(251, 191, 36, 0.45)', badgeText: '#fde68a'
+      },
+      'Composite (CF)': {
+        dot: '#a78bfa', accentBar: '#8b5cf6', rowTint: 'rgba(139, 92, 246, 0.07)',
+        badgeBg: 'rgba(139, 92, 246, 0.16)', badgeBorder: 'rgba(167, 139, 250, 0.45)', badgeText: '#ddd6fe'
+      },
+      'Composite (GF)': {
+        dot: '#818cf8', accentBar: '#6366f1', rowTint: 'rgba(99, 102, 241, 0.07)',
+        badgeBg: 'rgba(99, 102, 241, 0.16)', badgeBorder: 'rgba(129, 140, 248, 0.45)', badgeText: '#c7d2fe'
+      },
+      'Superpolymers': {
+        dot: '#fb7185', accentBar: '#f43f5e', rowTint: 'rgba(244, 63, 94, 0.07)',
+        badgeBg: 'rgba(244, 63, 94, 0.16)', badgeBorder: 'rgba(251, 113, 133, 0.48)', badgeText: '#fda4af'
+      },
+      'Specialty': {
+        dot: '#fb923c', accentBar: '#f97316', rowTint: 'rgba(249, 115, 22, 0.06)',
+        badgeBg: 'rgba(249, 115, 22, 0.14)', badgeBorder: 'rgba(251, 146, 60, 0.45)', badgeText: '#fed7aa'
+      },
+      'Support': {
+        dot: '#94a3b8', accentBar: '#64748b', rowTint: 'rgba(100, 116, 139, 0.08)',
+        badgeBg: 'rgba(100, 116, 139, 0.18)', badgeBorder: 'rgba(148, 163, 184, 0.45)', badgeText: '#cbd5e1'
+      }
+    };
+
+    const DYNAMIC_FALLBACK_COLORS = [
+      { dot: '#22d3ee', accentBar: '#06b6d4', rowTint: 'rgba(6,182,212,0.06)', badgeBg: 'rgba(6,182,212,0.14)', badgeBorder: 'rgba(34,211,238,0.45)', badgeText: '#a5f3fc' },
+      { dot: '#a3e635', accentBar: '#84cc16', rowTint: 'rgba(132,204,22,0.06)', badgeBg: 'rgba(132,204,22,0.14)', badgeBorder: 'rgba(163,230,53,0.45)', badgeText: '#d9f99d' },
+      { dot: '#e879f9', accentBar: '#d946ef', rowTint: 'rgba(217,70,239,0.06)', badgeBg: 'rgba(217,70,239,0.14)', badgeBorder: 'rgba(232,121,249,0.45)', badgeText: '#f5d0fe' }
+    ];
+
+    function getCategoryStyle(categoryName) {
+      if (!categoryName) return DYNAMIC_FALLBACK_COLORS[0];
+      const exact = lookupCaseInsensitive(CATEGORY_PALETTE, categoryName);
+      if (exact) return exact;
+      let hash = 0;
+      const str = String(categoryName);
+      for (let i = 0; i < str.length; i++) hash = (hash * 31 + str.charCodeAt(i)) % 997;
+      return DYNAMIC_FALLBACK_COLORS[hash % DYNAMIC_FALLBACK_COLORS.length];
+    }
+
+    // =========================================================================
+    // 3. BUILT-IN FALLBACK DATA (AUTOMATICALLY OVERRIDDEN BY LIVE GOOGLE SHEET)
+    // =========================================================================
+    let FILAMENT_DATA = [
+      { category: 'Commodity', filamentType: 'PLA', priceRange: '$15 - $25', tg: '55 - 60°C', bedTemp: '50 - 60', hotendTemp: '190 - 220', chamberTemp: 'Ambient', dryingTemp: '45°C (4h)', annealingTemp: '70 - 80°C (30m)', tensileStrength: '50 - 65', zAxisStrength: '25 - 35', stiffness: '3.2 - 3.5', elongation: '3 - 6%', enclosure: '-', specialPrinter: '-', hardenedNozzle: '-', harmfulFumes: '-', pros: 'Easiest to print, high stiffness, low warp, crisp detail', cons: 'Low heat resistance, brittle under impact, degrades outdoors', useCases: 'Visual prototypes, models, indoor organizers, fixtures' },
+      { category: 'Commodity', filamentType: 'PLA+ / Pro', priceRange: '$18 - $30', tg: '55 - 65°C', bedTemp: '55 - 65', hotendTemp: '205 - 230', chamberTemp: 'Ambient', dryingTemp: '45°C (4h)', annealingTemp: '80 - 90°C (30m)', tensileStrength: '55 - 65', zAxisStrength: '30 - 40', stiffness: '2.8 - 3.2', elongation: '10 - 25%', enclosure: '-', specialPrinter: '-', hardenedNozzle: '-', harmfulFumes: '-', pros: 'Significantly tougher than standard PLA, better layer adhesion', cons: 'Still softens in hot cars, proprietary additives vary by brand', useCases: 'Functional indoor parts, snap-fits, RC housings, brackets' },
+      { category: 'Commodity', filamentType: 'PETG', priceRange: '$18 - $28', tg: '75 - 85°C', bedTemp: '70 - 85', hotendTemp: '230 - 255', chamberTemp: 'Ambient', dryingTemp: '60°C (4-6h)', annealingTemp: 'N/A', tensileStrength: '45 - 55', zAxisStrength: '30 - 40', stiffness: '2.0 - 2.2', elongation: '15 - 30%', enclosure: '-', specialPrinter: '-', hardenedNozzle: '-', harmfulFumes: '-', pros: 'Good chemical & UV resistance, strong Z-adhesion, low warp', cons: 'Prone to stringing, absorbs moisture, scratches easily', useCases: 'Mechanical parts, outdoor brackets, fluid containers, electronics cases' },
+      { category: 'Commodity', filamentType: 'PCTG', priceRange: '$28 - $45', tg: '76 - 80°C', bedTemp: '75 - 85', hotendTemp: '250 - 270', chamberTemp: 'Ambient', dryingTemp: '65°C (4-6h)', annealingTemp: 'N/A', tensileStrength: '45 - 52', zAxisStrength: '35 - 45', stiffness: '1.8 - 2.1', elongation: '40 - 100%', enclosure: '-', specialPrinter: '-', hardenedNozzle: '-', harmfulFumes: '-', pros: 'Higher impact toughness & clarity than PETG, minimal stringing', cons: 'Higher cost and extrusion temperature than PETG', useCases: 'Protective housings, clear covers, tough open-frame mechanical parts' },
+      { category: 'Commodity / Aesthetic', filamentType: 'Matte PLA', priceRange: '$20 - $32', tg: '55 - 60°C', bedTemp: '55 - 60', hotendTemp: '195 - 220', chamberTemp: 'Ambient', dryingTemp: '45°C (4h)', annealingTemp: 'N/A', tensileStrength: '35 - 45', zAxisStrength: '18 - 25', stiffness: '2.5 - 3.0', elongation: '3 - 8%', enclosure: '-', specialPrinter: '-', hardenedNozzle: '-', harmfulFumes: '-', pros: 'Hides layer lines cleanly, non-reflective architectural finish', cons: 'Lower Z-axis layer adhesion than standard PLA, slightly abrasive', useCases: 'Architectural models, product aesthetics, display enclosures' },
+      { category: 'Flexible', filamentType: 'TPU (95A)', priceRange: '$25 - $40', tg: '-35°C', bedTemp: '40 - 60', hotendTemp: '215 - 235', chamberTemp: 'Ambient', dryingTemp: '55°C (4-6h)', annealingTemp: 'N/A', tensileStrength: '25 - 40', zAxisStrength: '25 - 38', stiffness: '0.02 - 0.05', elongation: '400 - 600%', enclosure: '-', specialPrinter: '-', hardenedNozzle: '-', harmfulFumes: '-', pros: 'Virtually indestructible, huge impact & abrasion resistance', cons: 'Requires slow print speeds, strings when wet, direct-drive preferred', useCases: 'Drone bumpers, phone cases, vibration dampers, gaskets, wheels' },
+      { category: 'Flexible', filamentType: 'TPU (85A) Semi-Soft', priceRange: '$35 - $55', tg: '-45°C', bedTemp: '40 - 50', hotendTemp: '215 - 235', chamberTemp: 'Ambient', dryingTemp: '55°C (4-6h)', annealingTemp: 'N/A', tensileStrength: '20 - 32', zAxisStrength: '20 - 30', stiffness: '0.01 - 0.02', elongation: '500 - 700%', enclosure: '-', specialPrinter: 'V', hardenedNozzle: '-', harmfulFumes: '-', pros: 'Rubbery soft grip, high shock absorption and tear resistance', cons: 'Buckles easily in Bowden extruders, very slow printing', useCases: 'Soft grips, wearables, flexible seals, cushioned pads' },
+      { category: 'Flexible', filamentType: 'G-Flex PETG', priceRange: '$32 - $48', tg: '65 - 75°C', bedTemp: '70 - 80', hotendTemp: '230 - 250', chamberTemp: 'Ambient', dryingTemp: '60°C (4-6h)', annealingTemp: 'N/A', tensileStrength: '35 - 45', zAxisStrength: '30 - 38', stiffness: '0.4 - 0.8', elongation: '120 - 250%', enclosure: '-', specialPrinter: '-', hardenedNozzle: '-', harmfulFumes: '-', pros: 'Semi-flexible PETG blend with effortless printability, high impact strength & low warp', cons: 'Less stretchy than soft TPU, needs dry storage to avoid stringing', useCases: 'Living hinges, rugged snap-fit housings, impact-absorbing mounts, protective sleeves' },
+      { category: 'Lightweight', filamentType: 'LW-PLA (Active Foaming)', priceRange: '$35 - $50', tg: '55 - 60°C', bedTemp: '50 - 60', hotendTemp: '220 - 250', chamberTemp: 'Ambient', dryingTemp: '45°C (4h)', annealingTemp: 'N/A', tensileStrength: '15 - 25', zAxisStrength: '10 - 18', stiffness: '0.8 - 1.5', elongation: '3 - 5%', enclosure: '-', specialPrinter: '-', hardenedNozzle: '-', harmfulFumes: '-', pros: 'Expands up to 2x volume reducing part weight by ~50%', cons: 'Stringing cannot be retracted easily, lower mechanical strength', useCases: 'RC aircraft wings, gliders, ultralight cosplay props' },
+      { category: 'Engineering', filamentType: 'ABS', priceRange: '$20 - $32', tg: '100 - 105°C', bedTemp: '95 - 110', hotendTemp: '240 - 265', chamberTemp: '50 - 65', dryingTemp: '65°C (4h)', annealingTemp: '85 - 95°C (1h)', tensileStrength: '40 - 50', zAxisStrength: '22 - 32', stiffness: '2.0 - 2.4', elongation: '10 - 25%', enclosure: 'V', specialPrinter: '-', hardenedNozzle: '-', harmfulFumes: 'V', pros: 'High heat tolerance, tough, acetone vapor smoothable, economical', cons: 'Warps severely without enclosure, emits styrene fumes, low UV stability', useCases: 'Printer structural parts, automotive interiors, functional housings' },
+      { category: 'Engineering', filamentType: 'ASA', priceRange: '$25 - $40', tg: '95 - 105°C', bedTemp: '95 - 110', hotendTemp: '245 - 265', chamberTemp: '50 - 65', dryingTemp: '65°C (4h)', annealingTemp: '85 - 95°C (1h)', tensileStrength: '42 - 52', zAxisStrength: '25 - 35', stiffness: '2.0 - 2.3', elongation: '10 - 25%', enclosure: 'V', specialPrinter: '-', hardenedNozzle: '-', harmfulFumes: 'V', pros: 'Outstanding UV & weather resistance, high heat resistance like ABS', cons: 'Requires heated enclosure and active VOC filtration', useCases: 'Outdoor enclosures, automotive exterior trim, garden/marine mounts' },
+      { category: 'Engineering', filamentType: 'PC (Polycarbonate)', priceRange: '$35 - $60', tg: '140 - 150°C', bedTemp: '105 - 120', hotendTemp: '270 - 300', chamberTemp: '65 - 85', dryingTemp: '80°C (6h)', annealingTemp: '120°C (2h)', tensileStrength: '60 - 70', zAxisStrength: '30 - 40', stiffness: '2.3 - 2.6', elongation: '5 - 15%', enclosure: 'V', specialPrinter: 'V', hardenedNozzle: '-', harmfulFumes: 'V', pros: 'Exceptional impact strength and 140°C+ thermal stability', cons: 'Extreme warping, very hygroscopic, needs hot chamber', useCases: 'High-heat brackets, electrical housings, protective guards' },
+      { category: 'Engineering', filamentType: 'Nylon 6 (PA6)', priceRange: '$45 - $75', tg: '50 - 65°C', bedTemp: '75 - 95', hotendTemp: '260 - 285', chamberTemp: '45 - 65', dryingTemp: '80°C (8-12h)', annealingTemp: '80 - 100°C (4h)', tensileStrength: '60 - 75', zAxisStrength: '35 - 50', stiffness: '1.8 - 2.5', elongation: '30 - 100%', enclosure: 'V', specialPrinter: '-', hardenedNozzle: '-', harmfulFumes: 'V', pros: 'Tough, wear-resistant, low friction, superb Z-layer bonding', cons: 'Extremely hygroscopic, creeps under sustained load, warps', useCases: 'Gears, bushings, hinges, high-wear industrial fixtures' },
+      { category: 'Composite (CF)', filamentType: 'Nylon-CF (PA-CF)', priceRange: '$65 - $110', tg: '65 - 85°C', bedTemp: '70 - 95', hotendTemp: '265 - 295', chamberTemp: '45 - 65', dryingTemp: '80°C (8h)', annealingTemp: '90 - 110°C (4h)', tensileStrength: '75 - 100', zAxisStrength: '25 - 38', stiffness: '6.0 - 9.5', elongation: '3 - 6%', enclosure: 'V', specialPrinter: '-', hardenedNozzle: 'V', harmfulFumes: 'V', pros: 'Very stiff, dimensionally stable, minimal warp vs neat nylon, matte finish', cons: 'Abrasive to brass nozzles, moisture softens stiffness over time', useCases: 'Drone frames, robotic arms, structural brackets, automotive mounts' },
+      { category: 'Composite (CF)', filamentType: 'PETG-CF', priceRange: '$32 - $50', tg: '75 - 85°C', bedTemp: '75 - 85', hotendTemp: '240 - 265', chamberTemp: 'Ambient', dryingTemp: '65°C (6h)', annealingTemp: 'N/A', tensileStrength: '50 - 60', zAxisStrength: '20 - 28', stiffness: '3.8 - 5.2', elongation: '3 - 7%', enclosure: '-', specialPrinter: '-', hardenedNozzle: 'V', harmfulFumes: '-', pros: 'Easy open-frame printing, stiffer and less stringy than standard PETG', cons: 'More brittle and lower Z-axis adhesion than neat PETG', useCases: 'Stiff brackets, matte enclosures, jigs without needing an enclosure' },
+      { category: 'Composite (GF)', filamentType: 'Nylon-GF (PA-GF)', priceRange: '$55 - $90', tg: '65 - 80°C', bedTemp: '75 - 95', hotendTemp: '265 - 290', chamberTemp: '45 - 65', dryingTemp: '80°C (8h)', annealingTemp: '90 - 105°C (4h)', tensileStrength: '65 - 85', zAxisStrength: '25 - 38', stiffness: '4.5 - 7.0', elongation: '4 - 8%', enclosure: 'V', specialPrinter: '-', hardenedNozzle: 'V', harmfulFumes: 'V', pros: 'Better impact toughness and dielectric insulation than PA-CF', cons: 'Highly abrasive, must be dried thoroughly before printing', useCases: 'Power tool housings, electrical brackets, tough structural jigs' },
+      { category: 'Superpolymers', filamentType: 'PEEK', priceRange: '$350 - $650', tg: '143°C', bedTemp: '130 - 160', hotendTemp: '380 - 420', chamberTemp: '110 - 150', dryingTemp: '120°C (6h)', annealingTemp: '180 - 200°C (4h)', tensileStrength: '90 - 105', zAxisStrength: '45 - 65', stiffness: '3.6 - 4.2', elongation: '10 - 30%', enclosure: 'V', specialPrinter: 'V', hardenedNozzle: '-', harmfulFumes: 'V', pros: 'Aerospace-grade thermal, chemical, wear & flame (UL94 V-0) performance', cons: 'Requires industrial high-temp printer and strict annealing protocol', useCases: 'Aerospace brackets, sterilization fixtures, oil & gas seals' },
+      { category: 'Specialty', filamentType: 'ESD-Safe PETG', priceRange: '$55 - $90', tg: '75 - 82°C', bedTemp: '75 - 85', hotendTemp: '235 - 255', chamberTemp: 'Ambient', dryingTemp: '60°C (6h)', annealingTemp: 'N/A', tensileStrength: '45 - 55', zAxisStrength: '24 - 34', stiffness: '2.5 - 3.2', elongation: '6 - 12%', enclosure: '-', specialPrinter: '-', hardenedNozzle: 'V', harmfulFumes: '-', pros: 'Controlled static dissipation (10^6–10^9 Ω) to protect PCBs', cons: 'Higher cost, carbon nanotube filler wears brass nozzles', useCases: 'PCB assembly trays, sensor mounts, ESD-safe electronics fixtures' },
+      { category: 'Support', filamentType: 'PVA (Water-Soluble)', priceRange: '$55 - $90', tg: '75 - 85°C', bedTemp: '45 - 60', hotendTemp: '190 - 210', chamberTemp: 'Ambient', dryingTemp: '50°C (4-6h)', annealingTemp: 'N/A', tensileStrength: 'N/A', zAxisStrength: 'N/A', stiffness: 'N/A', elongation: 'N/A', enclosure: '-', specialPrinter: 'V', hardenedNozzle: '-', harmfulFumes: '-', pros: 'Dissolves cleanly in warm water for complex internal overhangs', cons: 'Extremely sensitive to humidity, clogs nozzles if left idling hot', useCases: 'Dual-extruder soluble supports for PLA and PETG geometries' }
+    ];
+
+    let CATEGORY_INFO_SHEET = {
+      'Commodity': { summary: 'Everyday desktop polymers designed for reliable open-frame printing with minimal warping and low odor.', hardwareProfile: 'Open-frame printer, standard 220–260°C hotend, brass nozzle', printDifficulty: 'Beginner-friendly' },
+      'Commodity / Aesthetic': { summary: 'Modified commodity resins tuned for matte, silk, or decorative surface finishes that hide layer lines.', hardwareProfile: 'Standard desktop printer; hardened nozzle advised for mineral/glitter blends', printDifficulty: 'Easy' },
+      'Flexible': { summary: 'Elastomeric polymers offering rubber-like stretch, energy absorption, and near-indestructible impact resistance.', hardwareProfile: 'Direct-drive extruder strongly recommended; slow print speeds', printDifficulty: 'Moderate' },
+      'Lightweight': { summary: 'Foaming polymers that reduce part density by up to 50% for flight and weight-critical assemblies.', hardwareProfile: 'Standard desktop printer; careful temperature/flow tuning', printDifficulty: 'Moderate' },
+      'Engineering': { summary: 'Structural and thermally resistant polymers engineered for functional mechanical, outdoor, and warm-environment parts.', hardwareProfile: 'Heated enclosure (50–85°C), active VOC filtration, filament dryer', printDifficulty: 'Intermediate to Advanced' },
+      'Composite (CF)': { summary: 'Chopped carbon-fiber reinforced resins providing dramatic stiffness gains, matte aesthetics, and reduced warping.', hardwareProfile: 'Mandatory hardened steel / carbide nozzle (0.4–0.6mm)', printDifficulty: 'Intermediate' },
+      'Composite (GF)': { summary: 'Glass-fiber reinforced resins balancing high stiffness with superior impact resistance and electrical insulation.', hardwareProfile: 'Mandatory hardened nozzle; filament dryer for nylon matrices', printDifficulty: 'Intermediate' },
+      'Superpolymers': { summary: 'Ultra-high-temperature industrial polymers (PEEK, PEKK, Ultem, PPSU) replacing aluminum in extreme environments.', hardwareProfile: 'Industrial 380–450°C hotend, 120–160°C heated chamber', printDifficulty: 'Expert / Industrial' },
+      'Specialty': { summary: 'Functionally modified polymers providing ESD safety, conductivity, flame retardancy, or metal/wood aesthetics.', hardwareProfile: 'Hardened nozzle typically required for filled blends', printDifficulty: 'Moderate' },
+      'Support': { summary: 'Sacrificial soluble or breakaway interface polymers built for dual-extruder and multi-material printers.', hardwareProfile: 'Dual-extruder / IDEX / AMS multi-material system + drybox', printDifficulty: 'Intermediate' }
+    };
+
+    let FILAMENT_INFO_SHEET = {
+      'PLA': { chemistry: 'Polylactic Acid (Bio-derived semi-crystalline thermoplastic)', moistureNote: 'Low moisture uptake, though older spools can turn brittle if left humid.', adhesionTip: 'Excellent on textured or smooth PEI at 55–60°C with 100% part cooling.', engineeringNote: 'High stiffness but low creep and thermal resistance above 55°C.' },
+      'PETG': { chemistry: 'Glycol-Modified Polyethylene Terephthalate', moistureNote: 'Moderately hygroscopic — dry at 60°C for 4–6h to eliminate stringing.', adhesionTip: 'Use glue stick or release agent on smooth PEI to prevent over-bonding.', engineeringNote: 'Balanced toughness, outdoor durability, and reliable Z-axis layer fusion.' },
+      'ASA': { chemistry: 'Acrylonitrile Styrene Acrylate', moistureNote: 'Low-to-moderate moisture uptake; dry 4h at 65°C for best surface finish.', adhesionTip: 'Requires enclosed chamber (50°C+) and 100–110°C bed with minimal cooling fan.', engineeringNote: 'Premier outdoor engineering polymer with high UV and thermal stability.' },
+      'Nylon-CF (PA-CF)': { chemistry: 'Carbon-Fiber Reinforced Polyamide (15–20% chopped CF)', moistureNote: 'Strongly hygroscopic — print directly from an active drybox.', adhesionTip: 'Hardened nozzle mandatory; annealing dramatically raises HDT.', engineeringNote: 'Ultra-rigid and dimensionally stable with minimal warp compared to neat Nylon.' }
+    };
+
+    let PROPERTY_INFO_SHEET = {
+      'Category': { description: 'Broad polymer family grouping materials by thermal capability, reinforcement, and printer requirements.', unitsGuide: 'Polymer Families (Commodity to Superpolymers)', engineeringImpact: 'Determines baseline printer hardware and environmental resistance.' },
+      'Price Range ($/kg)': { description: 'Typical retail cost per 1 kilogram spool across standard commercial suppliers.', unitsGuide: 'USD ($/kg) — Lower values indicate higher cost-efficiency.', engineeringImpact: 'Balances material budget against thermal and mechanical performance.' },
+      'Glass Transition Temp (Tg)': { description: 'Temperature at which a rigid polymer transitions to a soft, rubbery state.', unitsGuide: 'Degrees Celsius (°C) — Practical upper limit for unloaded parts.', engineeringImpact: 'Parts exposed above Tg sag or warp under load (e.g., hot car interior ~65°C).' },
+      'HDT @ 0.45 MPa (°C)': { description: 'Heat Deflection Temperature measured under a light flexural load of 0.45 MPa (66 psi).', unitsGuide: 'Degrees Celsius (°C)', engineeringImpact: 'Best predictor for housings and brackets in warm environments.' },
+      'HDT @ 1.8 MPa (°C)': { description: 'Heat Deflection Temperature measured under a heavy flexural load of 1.8 MPa (264 psi).', unitsGuide: 'Degrees Celsius (°C)', engineeringImpact: 'Critical for load-bearing brackets under continuous heat and stress.' },
+      'Vicat Softening Temp (°C)': { description: 'Temperature at which a flat needle penetrates 1 mm into the polymer surface under load.', unitsGuide: 'Degrees Celsius (°C)', engineeringImpact: 'Indicates onset of surface indentation under clamped fasteners.' },
+      'Melting Temp (Tm, °C)': { description: 'Crystalline melting point for semi-crystalline polymers (amorphous polymers list N/A).', unitsGuide: 'Degrees Celsius (°C)', engineeringImpact: 'Governs minimum extrusion temperature and annealing window.' },
+      'Continuous Service Temp (°C)': { description: 'Maximum temperature a part can endure continuously long-term without degrading.', unitsGuide: 'Degrees Celsius (°C)', engineeringImpact: 'Use this ceiling for permanent warm-environment housings or ducts.' },
+      'Bed Temp (°C)': { description: 'Recommended build-plate surface temperature during printing.', unitsGuide: 'Degrees Celsius (°C)', engineeringImpact: 'Controls first-layer adhesion and reduces corner warping.' },
+      'Hotend Temp (°C)': { description: 'Recommended nozzle melt temperature range.', unitsGuide: 'Degrees Celsius (°C)', engineeringImpact: 'Higher temps boost layer bonding; excessive heat causes stringing.' },
+      'Chamber Temp (°C)': { description: 'Recommended ambient air temperature inside an enclosed build chamber.', unitsGuide: 'Degrees Celsius (°C)', engineeringImpact: 'Prevents thermal contraction stress and layer cracking on tall prints.' },
+      'Drying Temp/Time': { description: 'Pre-print filament dehydrator baking cycle to remove absorbed moisture.', unitsGuide: '°C and Hours', engineeringImpact: 'Eliminates steam bubbles, stringing, and brittle layer adhesion.' },
+      'Annealing Temp/Time': { description: 'Post-print thermal heat treatment to relieve internal stress and increase crystallinity.', unitsGuide: '°C and Duration', engineeringImpact: 'Dramatically increases Heat Deflection Temperature (HDT) and chemical stability.' },
+      'Yield/Tensile Strength (MPa)': { description: 'Maximum pulling stress along the XY print plane before yielding or breaking.', unitsGuide: 'Megapascals (MPa) — Higher = stronger structural tension load.', engineeringImpact: 'Defines peak in-plane load capacity along extrusion lines.' },
+      'Z-axis Layer Adhesion Strength (MPa)': { description: 'Tensile bond strength perpendicular to stacked print layers.', unitsGuide: 'Megapascals (MPa) — Higher resists splitting between layers.', engineeringImpact: 'Typically the weakest axis in FFF printing; fiber fills often reduce Z-bonding.' },
+      'Stiffness/ Modulus (GPa)': { description: 'Flexural or Young’s modulus measuring resistance to elastic bending.', unitsGuide: 'Gigapascals (GPa) — Higher = stiffer; Lower = flexible.', engineeringImpact: 'Essential for drone arms, jigs, and brackets that must not deflect.' },
+      'Elongation at Break (%)': { description: 'Percentage a polymer stretches before fracturing.', unitsGuide: 'Percentage (%) — Low (<5%) = brittle; High (>100%) = flexible/ductile.', engineeringImpact: 'Controls impact toughness and suitability for snap-fits or hinges.' },
+      'Density (g/cm³)': { description: 'Mass per unit volume of the solid filament polymer.', unitsGuide: 'g/cm³ — Lower (<1.0) = ultralight; Metal-filled >2.5.', engineeringImpact: 'Controls finished part weight and meters per 1kg spool.' },
+      'Impact Strength (Charpy, kJ/m²)': { description: 'Energy absorbed before fracturing under sudden impact.', unitsGuide: 'kJ/m² — Higher values resist shattering when dropped.', engineeringImpact: 'Critical for protective cases, gears, drones, and rugged clips.' },
+      'Flexural Strength (MPa)': { description: 'Maximum bending stress before yielding or breaking in a 3-point bend test.', unitsGuide: 'Megapascals (MPa)', engineeringImpact: 'Key spec for shelves, arms, clips, and cantilever brackets.' },
+      'Flexural Modulus (GPa)': { description: 'Resistance to bending deflection under transverse load.', unitsGuide: 'Gigapascals (GPa)', engineeringImpact: 'Predicts how much thin walls or long beams will sag.' },
+      'Shore Hardness': { description: 'Surface indentation hardness on Shore A (rubbery) or Shore D (rigid) scale.', unitsGuide: 'Shore A (60A–95A) · Shore D (70D–85D)', engineeringImpact: 'Determines grip feel, cushion softness, and feedability.' },
+      'Moisture Absorption (% wt)': { description: 'Equilibrium percentage of atmospheric water absorbed by weight.', unitsGuide: '% wt — >1% is strongly hygroscopic.', engineeringImpact: 'High moisture uptake softens parts and requires sealed drybox printing.' },
+      'Shrinkage Rate (%)': { description: 'Dimensional contraction as molten polymer cools and solidifies.', unitsGuide: '% — Lower (<0.4%) = better accuracy & less warping.', engineeringImpact: 'High shrinkage requires an enclosure and scaling compensation.' },
+      'Enclosure Necessary (V/-)': { description: 'Whether a heated/draft-shielded enclosure is needed to stop warping.', unitsGuide: 'V = Required · — = Open-frame compatible', engineeringImpact: 'High-shrinkage polymers delaminate without enclosed thermal stability.' },
+      'Special Printer (V/-)': { description: 'Whether specialized hardware (300–450°C hotend, 100°C+ chamber, dual extruder) is needed.', unitsGuide: 'V = Specialized hardware · — = Standard desktop printer', engineeringImpact: 'Ensures printer compatibility before purchasing specialty spools.' },
+      'Hardened Nozzle (V/-)': { description: 'Whether abrasive fibers or fillers rapidly wear down standard brass nozzles.', unitsGuide: 'V = Hardened steel/carbide nozzle required · — = Brass safe', engineeringImpact: 'Carbon, glass, glow, or metal fills ruin brass nozzles within one spool.' },
+      'Harmful Fumes (V/-)': { description: 'Whether hazardous VOCs (styrene, formaldehyde, fluorides) are emitted during printing.', unitsGuide: 'V = Carbon/HEPA filtration required · — = Low odor', engineeringImpact: 'Requires active exhaust or recirculating carbon filtration indoors.' },
+      'Chemical Resistance': { description: 'Resistance to oils, fuels, solvents, acids, and alkalis.', unitsGuide: 'Low · Moderate · High', engineeringImpact: 'Vital for fluid manifolds, fuel clips, and IPA-wiped labware.' },
+      'UV Resistance': { description: 'Resistance to outdoor sunlight yellowing and embrittlement.', unitsGuide: 'Low · Moderate · High · Very High', engineeringImpact: 'Select High/Very High (ASA, PVDF, PETG) for permanent outdoor fixtures.' },
+      'Flammability Rating (UL94)': { description: 'Standardized burn rate and self-extinguishing safety rating.', unitsGuide: 'HB < V-2 < V-1 < V-0 (self-extinguishes <10s, no flaming drips)', engineeringImpact: 'UL94 V-0 is mandatory for electrical junction boxes and safety enclosures.' },
+      'Pros': { description: 'Primary engineering, printability, and performance advantages.', unitsGuide: 'Qualitative Summary', engineeringImpact: 'Highlights where the material excels.' },
+      'Cons': { description: 'Key limitations, failure modes, and processing constraints.', unitsGuide: 'Qualitative Summary', engineeringImpact: 'Highlights risks to account for during design.' },
+      'General Use Cases': { description: 'Proven real-world applications best matched to this polymer.', unitsGuide: 'Application Domains', engineeringImpact: 'Connects part requirements to validated materials.' }
+    };
+
+    let BRANDS_COMPARISON_DATA = {
+      'PLA': [
+        { brand: 'Prusament', product: 'PLA Galaxy Black', price: '$29.99 / kg', tolerance: '±0.02 mm', hotend: '215°C', bed: '60°C', tensile: '57 MPa', spool: '1kg Spool', notes: 'Individually laser-verified diameter & spool winding' },
+        { brand: 'Polymaker', product: 'PolyLite PLA', price: '$21.99 / kg', tolerance: '±0.03 mm', hotend: '205°C', bed: '55°C', tensile: '46 MPa', spool: '1kg Cardboard', notes: 'Jam-Free thermal stability, consistent matte-satin look' },
+        { brand: 'Bambu Lab', product: 'PLA Basic', price: '$19.99 / kg', tolerance: '±0.03 mm', hotend: '220°C', bed: '55°C', tensile: '39 MPa', spool: '1kg RFID Refill', notes: 'High-speed flow formulation tuned for AMS' },
+        { brand: 'eSUN', product: 'PLA+', price: '$18.99 / kg', tolerance: '±0.03 mm', hotend: '215°C', bed: '60°C', tensile: '63 MPa', spool: '1kg Spool', notes: 'Strong value-to-toughness ratio for functional prints' }
+      ],
+      'PETG': [
+        { brand: 'Prusament', product: 'PETG Jet Black', price: '$29.99 / kg', tolerance: '±0.02 mm', hotend: '250°C', bed: '85°C', tensile: '46 MPa', spool: '1kg Spool', notes: 'Very low stringing, strict dimensional QA' },
+        { brand: 'Polymaker', product: 'PolyLite PETG', price: '$22.99 / kg', tolerance: '±0.03 mm', hotend: '240°C', bed: '75°C', tensile: '32 MPa', spool: '1kg Cardboard', notes: 'Consistent flow and balanced toughness' },
+        { brand: 'Bambu Lab', product: 'PETG HF', price: '$19.99 / kg', tolerance: '±0.03 mm', hotend: '245°C', bed: '70°C', tensile: '34 MPa', spool: '1kg RFID', notes: 'High-flow matte finish tuned for high-speed printers' }
+      ],
+      'ASA': [
+        { brand: 'Prusament', product: 'ASA Signal White', price: '$34.99 / kg', tolerance: '±0.02 mm', hotend: '260°C', bed: '110°C', tensile: '48 MPa', spool: '850g Spool', notes: 'Low odor & superb UV weather stability' },
+        { brand: 'Polymaker', product: 'PolyLite ASA', price: '$29.99 / kg', tolerance: '±0.03 mm', hotend: '250°C', bed: '95°C', tensile: '44 MPa', spool: '1kg Cardboard', notes: 'Great outdoor reliability with moderate warp' },
+        { brand: 'Bambu Lab', product: 'ASA', price: '$29.99 / kg', tolerance: '±0.03 mm', hotend: '260°C', bed: '100°C', tensile: '45 MPa', spool: '1kg RFID', notes: 'High-speed ASA with clean matte finish' }
+      ],
+      'Nylon-CF (PA-CF)': [
+        { brand: 'Bambu Lab', product: 'PAHT-CF', price: '$94.99 / kg', tolerance: '±0.03 mm', hotend: '280°C', bed: '100°C', tensile: '92 MPa', spool: '1kg High-Temp', notes: 'PA12 base with lower moisture sensitivity & 194°C HDT' },
+        { brand: 'Polymaker', product: 'Fiberon PA6-CF20', price: '$79.99 / kg', tolerance: '±0.03 mm', hotend: '285°C', bed: '50°C', tensile: '105 MPa', spool: '500g / 1kg', notes: 'Warp-Free technology, extreme 20% CF stiffness' },
+        { brand: 'Siraya Tech', product: 'Fibreheart PAHT-CF', price: '$74.99 / kg', tolerance: '±0.03 mm', hotend: '280°C', bed: '90°C', tensile: '86 MPa', spool: '1kg Spool', notes: 'High stiffness-to-cost value for structural brackets' }
+      ]
+    };
+
+    function getDefaultGflexSeedDate() {
+      try {
+        const stored = localStorage.getItem('filament_matrix_gflex_seed_date');
+        if (stored) return stored;
+        const todayIso = new Date().toISOString().slice(0, 10);
+        localStorage.setItem('filament_matrix_gflex_seed_date', todayIso);
+        return todayIso;
+      } catch (e) {
+        return new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    let NEW_FILAMENTS_DATA = [
+      {
+        filamentType: 'G-Flex PETG',
+        category: 'Flexible',
+        brand: 'Specialty Elastomer / Copolyester',
+        shortDescription: 'Semi-flexible modified PETG blend delivering smooth desktop printability with high impact resilience and controlled elastic flex.',
+        addedDate: getDefaultGflexSeedDate()
+      }
+    ];
+
+    function safeGetStorage(key) {
+      try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+    }
+
+    function safeSetStorage(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      columns: [...ORIGINAL_COLUMNS],
+      selectedCategory: 'ALL',
+      sortColumnKey: null,
+      sortDirection: 'desc',
+      searchColumnKey: 'tg',
+      searchQuery: '',
+      dwellDelayMs: 500,
+      isCompareSelectMode: false,
+      isCompareIsolated: false,
+      comparedFilaments: new Set(),
+      activeBrandFilament: null,
+      lastRecommendedNames: [],
+      brandScanStatus: null,
+      clientApiKey: safeGetStorage('filament_matrix_gemini_key'),
+      limits: {
+        excludedFilaments: new Set(),
+        expandedCategories: new Set(),
+        enforceHardware: false,
+        closedPrinter: false,
+        hardenedNozzle: false,
+        vocFiltration: false,
+        specialPrinter: false,
+        chamberHeater: false,
+        maxChamberTemp: 65,
+        maxNozzleTemp: 300,
+        maxBedTemp: 110
+      }
+    };
+
+    // =========================================================================
+    // 5. UTILITY HELPERS (ESCAPING, CASE-INSENSITIVE LOOKUP, NUMERIC PARSING)
+    // =========================================================================
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function lookupCaseInsensitive(obj, targetKey) {
+      if (!obj || !targetKey) return null;
+      if (Object.prototype.hasOwnProperty.call(obj, targetKey)) return obj[targetKey];
+      const norm = String(targetKey).trim().toLowerCase();
+      for (const k of Object.keys(obj)) {
+        if (String(k).trim().toLowerCase() === norm) return obj[k];
+      }
+      return null;
+    }
+
+    function extractRangeStats(rawVal) {
+      if (rawVal === null || rawVal === undefined) return null;
+      let str = String(rawVal).trim();
+      if (!str || str === '-' || /^n\/a/i.test(str) || /^ambient$/i.test(str)) return null;
+
+      str = str.replace(/(\d),(\d{3})\b/g, '$1$2');
+      str = str.replace(/\(\s*\d+(?:\.\d+)?(?:\s*[-–—]\s*\d+(?:\.\d+)?)?\s*(?:h|hr|hrs|m|min|mins)\s*\)/gi, ' ');
+      str = str.replace(/(\d)\s*[-–—]\s*(\d)/g, '$1 to $2');
+
+      const matches = str.match(/-?\d+(?:\.\d+)?/g);
+      if (!matches || matches.length === 0) return null;
+      const nums = matches.map(Number).filter(n => !isNaN(n));
+      if (nums.length === 0) return null;
+
+      const min = Math.min(...nums);
+      const max = Math.max(...nums);
+      const avg = nums.reduce((a, b) => a + b, 0) / nums.length;
+      return { min, max, avg };
+    }
+
+    function computeMatchScore(row, colObj, queryRaw) {
+      const q = String(queryRaw || '').trim();
+      if (!q) return null;
+      const cellStr = String(row[colObj.key] ?? '').trim();
+      if (!cellStr || cellStr === '-') return 0;
+
+      if (colObj.type === 'bool') {
+        const wantsYes = /^(v|yes|true|y|1|req|required)$/i.test(q);
+        const wantsNo = /^(-|no|false|n|0|none)$/i.test(q);
+        const isYes = cellStr.toUpperCase().startsWith('V');
+        if (wantsYes) return isYes ? 100 : 10;
+        if (wantsNo) return !isYes ? 100 : 10;
+      }
+
+      const qNum = extractRangeStats(q);
+      if (colObj.type === 'numeric' && qNum) {
+        const target = qNum.avg;
+        const stats = extractRangeStats(cellStr);
+        if (!stats) return 0;
+        if (target >= stats.min && target <= stats.max) return 100;
+        const dist = target < stats.min ? (stats.min - target) : (target - stats.max);
+        const scale = Math.max(Math.abs(target), Math.abs(stats.avg), 10);
+        return Math.max(5, Math.round(100 * Math.exp(-dist / (scale * 0.65))));
+      }
+
+      const cellLower = cellStr.toLowerCase();
+      const qLower = q.toLowerCase();
+      if (cellLower === qLower) return 100;
+      if (cellLower.startsWith(qLower)) return 92;
+      if (cellLower.includes(qLower)) return 82;
+
+      const words = qLower.split(/\s+/).filter(Boolean);
+      if (words.length > 0) {
+        const hits = words.filter(w => cellLower.includes(w)).length;
+        if (hits > 0) return Math.round(45 + (hits / words.length) * 40);
+      }
+      return 5;
+    }
+
+    function renderMatchBadge(score) {
+      if (score === null || score === undefined) return '';
+      const cls = score >= 85
+        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50'
+        : score >= 55
+          ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/50'
+          : 'bg-slate-800 text-slate-400 border-slate-700';
+      return `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded font-mono text-[10px] font-bold border ${cls}">${score}%</span>`;
+    }
+
+    let toastTimer = null;
+    function showToast(message, durationMs = 3500) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, durationMs);
+    }
+
+    // =========================================================================
+    // 6. 0.5s DWELL-TIME HOVER INFORMATION WINDOW
+    // =========================================================================
+    let dwellTimer = null;
+    let hideHoverTimer = null;
+    let activeDwellBar = null;
+
+    function cancelDwellTimer() {
+      if (dwellTimer) {
+        clearTimeout(dwellTimer);
+        dwellTimer = null;
+      }
+      if (activeDwellBar) {
+        activeDwellBar.style.transition = 'none';
+        activeDwellBar.style.width = '0%';
+        activeDwellBar = null;
+      }
+    }
+
+    function hideHoverInfoWindow() {
+      const win = document.getElementById('hoverInfoWindow');
+      if (win) win.classList.add('hidden');
+    }
+
+    function scheduleHideHoverWindow() {
+      if (hideHoverTimer) clearTimeout(hideHoverTimer);
+      hideHoverTimer = setTimeout(() => {
+        hideHoverInfoWindow();
+      }, 220);
+    }
+
+    function cancelHideHoverWindow() {
+      if (hideHoverTimer) {
+        clearTimeout(hideHoverTimer);
+        hideHoverTimer = null;
+      }
+    }
+
+    function positionHoverWindow(targetEl) {
+      const win = document.getElementById('hoverInfoWindow');
+      if (!win || !targetEl) return;
+      win.classList.remove('hidden');
+
+      const rect = targetEl.getBoundingClientRect();
+      const winW = win.offsetWidth || 340;
+      const winH = win.offsetHeight || 220;
+      const pad = 12;
+
+      let left = rect.left;
+      if (left + winW > window.innerWidth - pad) {
+        left = Math.max(pad, window.innerWidth - winW - pad);
+      }
+
+      let top = rect.bottom + 8;
+      if (top + winH > window.innerHeight - pad) {
+        top = Math.max(pad, rect.top - winH - 8);
+      }
+
+      win.style.left = `${left}px`;
+      win.style.top = `${top}px`;
+    }
+
+    function renderInfoBlock(label, value, accentClass = 'text-cyan-300') {
+      if (!value || value === '-') return '';
+      return `
+        <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800/90 space-y-0.5">
+          <div class="text-[10px] font-mono uppercase tracking-wider ${accentClass} font-bold">${escapeHtml(label)}</div>
+          <div class="text-xs text-slate-200 leading-relaxed">${escapeHtml(value)}</div>
+        </div>
+      `;
+    }
+
+    function showHoverInfoWindow(targetEl, type, key) {
+      const badge = document.getElementById('hoverSheetSourceBadge');
+      const title = document.getElementById('hoverWindowTitle');
+      const content = document.getElementById('hoverWindowContent');
+      if (!badge || !title || !content) return;
+
+      cancelHideHoverWindow();
+      title.textContent = key;
+
+      if (type === 'category') {
+        badge.textContent = 'SHEET: category information';
+        badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase border bg-emerald-500/15 text-emerald-300 border-emerald-400/40';
+        const info = lookupCaseInsensitive(CATEGORY_INFO_SHEET, key);
+        if (info) {
+          const extras = (info.extraFields || []).map(f => renderInfoBlock(f.label, f.value, 'text-slate-300')).join('');
+          content.innerHTML =
+            renderInfoBlock('Category Overview', info.summary, 'text-emerald-300') +
+            renderInfoBlock(info.hardwareLabel || 'Hardware Profile', info.hardwareProfile, 'text-cyan-300') +
+            renderInfoBlock(info.difficultyLabel || 'Printability', info.printDifficulty, 'text-amber-300') +
+            extras;
+        } else {
+          content.innerHTML = renderInfoBlock('Category Overview', `No entry found yet for "${key}" in the "category information" tab.`, 'text-slate-400');
+        }
+      } else if (type === 'filament') {
+        badge.textContent = 'SHEET: filament information';
+        badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase border bg-purple-500/15 text-purple-300 border-purple-400/40';
+        const info = lookupCaseInsensitive(FILAMENT_INFO_SHEET, key);
+        const row = FILAMENT_DATA.find(r => r.filamentType.toLowerCase() === String(key).toLowerCase());
+        if (info) {
+          const extras = (info.extraFields || []).map(f => renderInfoBlock(f.label, f.value, 'text-slate-300')).join('');
+          content.innerHTML =
+            renderInfoBlock(info.chemistryLabel || 'Polymer Overview', info.chemistry, 'text-purple-300') +
+            renderInfoBlock(info.moistureLabel || 'Moisture & Drying', info.moistureNote, 'text-cyan-300') +
+            renderInfoBlock(info.adhesionLabel || 'Bed & Layer Adhesion', info.adhesionTip, 'text-emerald-300') +
+            renderInfoBlock('Engineering Notes', info.engineeringNote, 'text-amber-300') +
+            extras;
+        } else if (row) {
+          content.innerHTML =
+            renderInfoBlock('Quick Profile', `${row.category} · Price: ${row.priceRange} · Tg: ${row.tg}`, 'text-purple-300') +
+            renderInfoBlock('Pros', row.pros, 'text-emerald-300') +
+            renderInfoBlock('General Use Cases', row.useCases, 'text-cyan-300');
+        } else {
+          content.innerHTML = renderInfoBlock('Filament Dossier', `Add a row for "${key}" in the "filament information" sheet.`, 'text-slate-400');
+        }
+      } else if (type === 'property') {
+        badge.textContent = 'SHEET: property information';
+        badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase border bg-cyan-500/15 text-cyan-300 border-cyan-400/40';
+        const info = lookupCaseInsensitive(PROPERTY_INFO_SHEET, key);
+        if (info) {
+          const extras = (info.extraFields || []).map(f => renderInfoBlock(f.label, f.value, 'text-slate-300')).join('');
+          content.innerHTML =
+            renderInfoBlock('What It Measures', info.description, 'text-cyan-300') +
+            renderInfoBlock(info.unitsLabel || 'Units & Scale', info.unitsGuide, 'text-emerald-300') +
+            renderInfoBlock(info.impactLabel || 'Engineering & Print Impact', info.engineeringImpact, 'text-purple-300') +
+            extras;
+        } else {
+          content.innerHTML = renderInfoBlock('Property Explanation', `Add "${key}" to the "property information" sheet tab to display its custom explanation here.`, 'text-slate-400');
+        }
+      }
+
+      positionHoverWindow(targetEl);
+    }
+
+    function startDwellHover(targetEl, type, key) {
+      cancelDwellTimer();
+      cancelHideHoverWindow();
+      const bar = targetEl.querySelector('.dwell-bar');
+      if (bar) {
+        activeDwellBar = bar;
+        bar.style.transition = 'none';
+        bar.style.width = '0%';
+        void bar.offsetWidth;
+        bar.style.transition = `width ${state.dwellDelayMs}ms linear`;
+        bar.style.width = '100%';
+      }
+      dwellTimer = setTimeout(() => {
+        showHoverInfoWindow(targetEl, type, key);
+        cancelDwellTimer();
+      }, state.dwellDelayMs);
+    }
+
+    // =========================================================================
+    // 7. FULL FILAMENT DATASHEET MODAL (SINGLE-SCREEN, NO SIDEWAYS SCROLL)
+    // =========================================================================
+    function openFilamentDetailModal(filamentName) {
+      const row = FILAMENT_DATA.find(r => r.filamentType.toLowerCase() === String(filamentName).toLowerCase());
+      if (!row) {
+        showToast(`Filament "${filamentName}" is not currently in the main table.`);
+        return;
+      }
+
+      const style = getCategoryStyle(row.category);
+      const info = lookupCaseInsensitive(FILAMENT_INFO_SHEET, row.filamentType);
+      const hasBrandsPlus = Boolean(lookupCaseInsensitive(BRANDS_COMPARISON_DATA, row.filamentType));
+
+      const catBadge = document.getElementById('detailModalCatBadge');
+      catBadge.style.backgroundColor = style.badgeBg;
+      catBadge.style.borderColor = style.badgeBorder;
+      catBadge.style.color = style.badgeText;
+      document.getElementById('detailModalCatDot').style.backgroundColor = style.dot;
+      document.getElementById('detailModalCatText').textContent = row.category || 'Uncategorized';
+
+      document.getElementById('detailModalPriceBadge').textContent = `Price: ${row.priceRange || '-'}`;
+      document.getElementById('detailModalTitle').textContent = row.filamentType;
+      document.getElementById('detailModalChemistry').textContent =
+        (info && info.chemistry) ? info.chemistry : `${row.category} polymer profile · Hover any property for explanation`;
+
+      const brandBtn = document.getElementById('detailModalOpenBrandsBtn');
+      brandBtn.textContent = hasBrandsPlus ? '◈ Open BRANDS+ Matrix' : '◇ Brand Price Comparison';
+      brandBtn.onclick = () => {
+        closeFilamentDetailModal();
+        openBrandsComparisonModal(row.filamentType);
+      };
+
+      const thermalKeys = new Set(['tg', 'hdt045', 'hdt18', 'vicat', 'meltingTemp', 'continuousTemp', 'bedTemp', 'hotendTemp', 'chamberTemp', 'dryingTemp', 'annealingTemp']);
+      const mechKeys = new Set(['tensileStrength', 'zAxisStrength', 'stiffness', 'elongation', 'density', 'impactStrength', 'flexuralStrength', 'flexuralModulus', 'shoreHardness', 'moistureAbsorption', 'shrinkageRate']);
+      const hwKeys = new Set(['enclosure', 'specialPrinter', 'hardenedNozzle', 'harmfulFumes', 'flammability', 'uvResistance', 'chemicalResistance']);
+      const narrativeKeys = new Set(['pros', 'cons', 'useCases']);
+      const skipKeys = new Set(['category', 'filamentType', 'priceRange']);
+
+      const sections = [
+        { title: 'Thermal & Print Parameters', accent: 'text-amber-300 border-amber-500/30', cols: [] },
+        { title: 'Mechanical & Physical Telemetry', accent: 'text-cyan-300 border-cyan-500/30', cols: [] },
+        { title: 'Hardware, Safety & Resistance', accent: 'text-emerald-300 border-emerald-500/30', cols: [] },
+        { title: 'Additional Datasheet Columns', accent: 'text-purple-300 border-purple-500/30', cols: [] }
+      ];
+
+      ORIGINAL_COLUMNS.forEach(col => {
+        if (skipKeys.has(col.key) || narrativeKeys.has(col.key)) return;
+        if (thermalKeys.has(col.key)) sections[0].cols.push(col);
+        else if (mechKeys.has(col.key)) sections[1].cols.push(col);
+        else if (hwKeys.has(col.key)) sections[2].cols.push(col);
+        else sections[3].cols.push(col);
+      });
+
+      const renderSpecCard = (col) => {
+        const val = row[col.key] ?? '-';
+        const isBoolTrue = col.type === 'bool' && String(val).toUpperCase().startsWith('V');
+        return `
+          <div
+            data-detail-prop-hover="${escapeHtml(col.label)}"
+            class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 hover:border-cyan-400/50 transition cursor-help"
+          >
+            <div class="dwell-target text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">
+              <span>${escapeHtml(col.label)}</span>
+              <span class="dwell-bar"></span>
+            </div>
+            <div class="font-mono text-xs font-semibold ${isBoolTrue ? 'text-amber-300' : 'text-white'} break-words">
+              ${isBoolTrue ? `✓ ${escapeHtml(val)}` : (val === '-' ? '<span class="text-slate-600">—</span>' : escapeHtml(val))}
+            </div>
+          </div>
+        `;
+      };
+
+      const sectionsHtml = sections
+        .filter(sec => sec.cols.length > 0)
+        .map(sec => `
+          <div class="space-y-2">
+            <h3 class="font-mono text-[11px] font-bold uppercase tracking-wider ${sec.accent} pb-1 border-b">${escapeHtml(sec.title)}</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+              ${sec.cols.map(renderSpecCard).join('')}
+            </div>
+          </div>
+        `).join('');
+
+      const narrativeHtml = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+          <div data-detail-prop-hover="Pros" class="p-3 rounded-xl bg-emerald-950/25 border border-emerald-500/30 space-y-1 cursor-help">
+            <div class="dwell-target font-mono text-[11px] font-bold uppercase text-emerald-300"><span>Pros</span><span class="dwell-bar"></span></div>
+            <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(row.pros || '-')}</p>
+          </div>
+          <div data-detail-prop-hover="Cons" class="p-3 rounded-xl bg-rose-950/25 border border-rose-500/30 space-y-1 cursor-help">
+            <div class="dwell-target font-mono text-[11px] font-bold uppercase text-rose-300"><span>Cons</span><span class="dwell-bar"></span></div>
+            <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(row.cons || '-')}</p>
+          </div>
+          <div data-detail-prop-hover="General Use Cases" class="p-3 rounded-xl bg-cyan-950/25 border border-cyan-500/30 space-y-1 cursor-help">
+            <div class="dwell-target font-mono text-[11px] font-bold uppercase text-cyan-300"><span>General Use Cases</span><span class="dwell-bar"></span></div>
+            <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(row.useCases || '-')}</p>
+          </div>
+        </div>
+      `;
+
+      let dossierHtml = '';
+      if (info) {
+        const blocks = [
+          renderInfoBlock(info.moistureLabel || 'Hygroscopic & Drying Behavior', info.moistureNote, 'text-cyan-300'),
+          renderInfoBlock(info.adhesionLabel || 'Bed & Z-Adhesion Notes', info.adhesionTip, 'text-emerald-300'),
+          renderInfoBlock('Engineering Guidance', info.engineeringNote, 'text-purple-300'),
+          ...(info.extraFields || []).map(f => renderInfoBlock(f.label, f.value, 'text-slate-300'))
+        ].filter(Boolean).join('');
+
+        if (blocks) {
+          dossierHtml = `
+            <div class="space-y-2 pt-1">
+              <h3 class="font-mono text-[11px] font-bold uppercase tracking-wider text-purple-300 border-b border-purple-500/30 pb-1">Technical Dossier (filament information)</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${blocks}</div>
+            </div>
+          `;
+        }
+      }
+
+      const body = document.getElementById('detailModalBody');
+      body.innerHTML = sectionsHtml + narrativeHtml + dossierHtml;
+
+      body.querySelectorAll('[data-detail-prop-hover]').forEach(el => {
+        const propLabel = el.getAttribute('data-detail-prop-hover');
+        el.addEventListener('mouseenter', () => startDwellHover(el, 'property', propLabel));
+        el.addEventListener('mouseleave', () => { cancelDwellTimer(); scheduleHideHoverWindow(); });
+      });
+
+      const modal = document.getElementById('filamentDetailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeFilamentDetailModal() {
+      hideHoverInfoWindow();
+      const modal = document.getElementById('filamentDetailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 8. UNIVERSAL BRANDS+ / BRANDS MODAL & LIVE PRICE VERIFICATION
+    // =========================================================================
+    function getFallbackBrandRows(row) {
+      const stats = extractRangeStats(row?.priceRange) || { min: 25, max: 45, avg: 35 };
+      const low = Math.max(10, Math.round(stats.min));
+      const mid = Math.round(stats.avg);
+      const high = Math.round(stats.max);
+      const cat = String(row?.category || '').toLowerCase();
+
+      if (cat.includes('superpolymer')) {
+        return [
+          { brand: '3DXTech', product: `ThermaX ${row.filamentType}`, price: `$${mid} / kg`, spool: '500g / 1kg', notes: 'Aerospace-grade resin with lot traceability' },
+          { brand: 'Kimya / Arkema', product: `${row.filamentType} Industrial`, price: `$${high} / kg`, spool: '500g Spool', notes: 'Certified industrial engineering stock' },
+          { brand: 'Solvay / Stratasys-Grade', product: `${row.filamentType} Pro`, price: `$${low}–$${high} / kg`, spool: '500g Vacuum', notes: 'Requires high-temp chamber & annealing' }
+        ];
+      }
+      return [
+        { brand: 'Polymaker', product: `PolyLite / Fiberon ${row.filamentType}`, price: `$${mid} / kg`, spool: '1kg Spool', notes: 'Consistent diameter QA & broad color/blend availability' },
+        { brand: 'Bambu Lab / Prusament', product: `${row.filamentType}`, price: `$${high} / kg`, spool: '1kg Spool', notes: 'Tight tolerance (±0.02–0.03mm), tuned high-speed profiles' },
+        { brand: 'eSUN / Sunlu', product: `${row.filamentType} Value`, price: `$${low} / kg`, spool: '1kg Spool', notes: 'Cost-effective widely stocked commercial spool' }
+      ];
+    }
+
+    function openBrandsComparisonModal(filamentName) {
+      const row = FILAMENT_DATA.find(r => r.filamentType.toLowerCase() === String(filamentName).toLowerCase());
+      const customBrands = lookupCaseInsensitive(BRANDS_COMPARISON_DATA, filamentName);
+      const isBrandsPlus = Array.isArray(customBrands) && customBrands.length > 0;
+      const items = isBrandsPlus ? customBrands : getFallbackBrandRows(row || { filamentType: filamentName, priceRange: '$25 - $45' });
+
+      state.activeBrandFilament = { filamentName, isBrandsPlus, items };
+
+      const badge = document.getElementById('brandsModalTypeBadge');
+      badge.textContent = isBrandsPlus ? '◈ BRANDS+ (Full Sheet Matrix)' : '◇ BRANDS (Price Comparison)';
+      badge.className = isBrandsPlus
+        ? 'px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase border bg-cyan-500/20 text-cyan-300 border-cyan-400/50'
+        : 'px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase border bg-slate-800 text-slate-300 border-slate-600';
+
+      document.getElementById('brandsModalTitle').textContent = `${filamentName} — Brand & Price Comparison`;
+
+      const statusBar = document.getElementById('priceVerifyStatusBar');
+      statusBar.classList.add('hidden');
+      statusBar.innerHTML = '';
+
+      const thead = document.getElementById('brandsTableHead');
+      const tbody = document.getElementById('brandsTableBody');
+
+      if (isBrandsPlus) {
+        thead.innerHTML = `
+          <tr>
+            <th class="px-4 py-3">Brand</th>
+            <th class="px-4 py-3">Product Line</th>
+            <th class="px-4 py-3">Price</th>
+            <th class="px-4 py-3">Live Check</th>
+            <th class="px-4 py-3">Tolerance</th>
+            <th class="px-4 py-3">Hotend / Bed</th>
+            <th class="px-4 py-3">Tensile</th>
+            <th class="px-4 py-3">Spool</th>
+            <th class="px-4 py-3">Notes</th>
+          </tr>
+        `;
+        tbody.innerHTML = items.map((b, idx) => `
+          <tr class="hover:bg-slate-900/70 transition">
+            <td class="px-4 py-3 font-display font-bold text-white whitespace-nowrap">${escapeHtml(b.brand)}</td>
+            <td class="px-4 py-3 font-mono text-cyan-200 whitespace-nowrap">${escapeHtml(b.product)}</td>
+            <td class="px-4 py-3 font-mono text-emerald-300 font-semibold whitespace-nowrap">${escapeHtml(b.price)}</td>
+            <td data-price-verify-cell="${idx}" class="px-4 py-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">Not checked</td>
+            <td class="px-4 py-3 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(b.tolerance || '-')}</td>
+            <td class="px-4 py-3 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(b.hotend || '-')} / ${escapeHtml(b.bed || '-')}</td>
+            <td class="px-4 py-3 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(b.tensile || '-')}</td>
+            <td class="px-4 py-3 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(b.spool || '-')}</td>
+            <td class="px-4 py-3 text-slate-300 min-w-[180px]">${escapeHtml(b.notes || '-')}</td>
+          </tr>
+        `).join('');
+      } else {
+        thead.innerHTML = `
+          <tr>
+            <th class="px-4 py-3">Brand</th>
+            <th class="px-4 py-3">Reference Product</th>
+            <th class="px-4 py-3">Estimated Price</th>
+            <th class="px-4 py-3">Live Check</th>
+            <th class="px-4 py-3">Spool</th>
+            <th class="px-4 py-3">Notes</th>
+          </tr>
+        `;
+        tbody.innerHTML = items.map((b, idx) => `
+          <tr class="hover:bg-slate-900/70 transition">
+            <td class="px-4 py-3 font-display font-bold text-white whitespace-nowrap">${escapeHtml(b.brand)}</td>
+            <td class="px-4 py-3 font-mono text-cyan-200 whitespace-nowrap">${escapeHtml(b.product)}</td>
+            <td class="px-4 py-3 font-mono text-emerald-300 font-semibold whitespace-nowrap">${escapeHtml(b.price)}</td>
+            <td data-price-verify-cell="${idx}" class="px-4 py-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">Not checked</td>
+            <td class="px-4 py-3 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(b.spool || '1kg Spool')}</td>
+            <td class="px-4 py-3 text-slate-300 min-w-[200px]">${escapeHtml(b.notes || '-')}</td>
+          </tr>
+        `).join('');
+      }
+
+      const modal = document.getElementById('brandsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeBrandsModal() {
+      const modal = document.getElementById('brandsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function verifyLivePricesForActiveFilament() {
+      if (!state.activeBrandFilament) return;
+      const { filamentName, items } = state.activeBrandFilament;
+      const btn = document.getElementById('verifyLivePricesBtn');
+      const statusBar = document.getElementById('priceVerifyStatusBar');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span>⟳</span><span>Checking Live Prices...</span>';
+      statusBar.classList.remove('hidden');
+      statusBar.textContent = `Querying current retail prices for ${filamentName} via Gemini...`;
+
+      try {
+        const listStr = items.map((b, i) => `${i}: ${b.brand} - ${b.product} (listed: ${b.price})`).join('\n');
+        const prompt = `Search current official/retail 1kg spool prices (USD) for these ${filamentName} 3D printing filaments:\n${listStr}\n\nReturn ONLY valid JSON:\n{"summary":"1-sentence market summary","checks":[{"index":0,"status":"unchanged|updated|unavailable","livePrice":"$XX.XX / kg","note":"short note"}]}`;
+
+        const res = await callGeminiUniversal({
+          contents: [{ parts: [{ text: prompt }] }],
+          tools: [{ google_search: {} }]
+        });
+        const rawText = res?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '';
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('Could not parse live price verification response.');
+        const parsed = JSON.parse(jsonMatch[0]);
+
+        (parsed.checks || []).forEach(chk => {
+          const cell = document.querySelector(`[data-price-verify-cell="${chk.index}"]`);
+          if (!cell) return;
+          if (chk.status === 'unchanged') {
+            cell.innerHTML = `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold">✓ ${escapeHtml(chk.livePrice || 'Verified')}</span>`;
+          } else if (chk.status === 'updated') {
+            cell.innerHTML = `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 font-bold">↻ ${escapeHtml(chk.livePrice || 'Changed')}</span>`;
+          } else {
+            cell.innerHTML = `<span class="text-slate-400">${escapeHtml(chk.note || 'Check retailer')}</span>`;
+          }
+        });
+
+        const groundingChunks = res?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+        const isLiveWeb = !res?._groundingFallback && groundingChunks.length > 0;
+        const badgeHtml = isLiveWeb
+          ? `<span class="inline-block px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold mr-2">✓ LIVE GOOGLE SEARCH</span>`
+          : `<span class="inline-block px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/40 font-bold mr-2">ℹ AI MARKET ESTIMATE</span>`;
+
+        let sourcesHtml = '';
+        if (isLiveWeb) {
+          const links = groundingChunks
+            .filter(c => c.web && c.web.uri)
+            .slice(0, 4)
+            .map(c => `<a href="${escapeHtml(c.web.uri)}" target="_blank" rel="noopener noreferrer" class="underline text-cyan-300 hover:text-cyan-100">${escapeHtml(c.web.title || 'Source')}</a>`)
+            .join(' · ');
+          if (links) sourcesHtml = `<div class="text-[11px] text-slate-400 pt-0.5">Sources: ${links}</div>`;
+        }
+
+        statusBar.innerHTML = `<div>${badgeHtml}<span>${escapeHtml(parsed.summary || 'Price check complete.')} (${new Date().toLocaleTimeString()})</span></div>${sourcesHtml}`;
+      } catch (err) {
+        const msg = String(err && err.message ? err.message : err);
+        statusBar.textContent = msg.includes('NO_API_KEY')
+          ? '⚠ Add your Gemini API key in Apps Script Project Settings > Script Properties (GEMINI_API_KEY) or in Sheet Sync & AI Key to run price checks.'
+          : `⚠ Live verification unavailable: ${msg}`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>✓</span><span>Verify Live Prices</span>';
+      }
+    }
+
+    // =========================================================================
+    // 9. UNIVERSAL GEMINI AI CALLER (APPS SCRIPT SERVER PROXY OR BROWSER KEY)
+    // =========================================================================
+    async function callGeminiUniversal(payload) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject)
+            .callGeminiFromAppsScript(payload, state.clientApiKey || '');
+        });
+      }
+
+      const externalUrl = String(APPS_SCRIPT_WEBAPP_URL || '').trim();
+      if (externalUrl) {
+        // Use text/plain so GitHub Pages -> Apps Script avoids CORS preflight rejection
+        const resp = await fetch(externalUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'gemini',
+            payload,
+            clientApiKey: state.clientApiKey || ''
+          })
+        });
+        const data = await resp.json();
+        if (data && data.error) throw new Error(data.error);
+        return data;
+      }
+
+      if (!state.clientApiKey) {
+        throw new Error('NO_API_KEY');
+      }
+
+      const modelsToTry = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
+      let lastErr = '';
+
+      for (const modelName of modelsToTry) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(state.clientApiKey)}`;
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (resp.ok) return resp.json();
+
+        const errText = await resp.text();
+        if (payload?.tools?.length && (resp.status === 400 || resp.status === 403 || resp.status === 429)) {
+          const { tools, ...noToolsPayload } = payload;
+          const retryResp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(noToolsPayload)
+          });
+          if (retryResp.ok) {
+            const parsed = await retryResp.json();
+            parsed._groundingFallback = true;
+            return parsed;
+          }
+          lastErr = `GEMINI_HTTP_${retryResp.status}: ${await retryResp.text()}`;
+        } else {
+          lastErr = `GEMINI_HTTP_${resp.status}: ${errText}`;
+        }
+
+        if (resp.status !== 404) break;
+      }
+
+      throw new Error(lastErr || 'GEMINI_REQUEST_FAILED');
+    }
+
+    // =========================================================================
+    // 10. PART & ENGINEERING DEMANDS RECOMMENDER + LIMITATIONS ENGINE
+    // =========================================================================
+    function getGroupedCategories() {
+      const map = new Map();
+      FILAMENT_DATA.forEach(row => {
+        const cat = row.category || 'Uncategorized';
+        if (!map.has(cat)) map.set(cat, []);
+        map.get(cat).push(row);
+      });
+      return map;
+    }
+
+    function getEligibleFilamentsForRecommender() {
+      const lim = state.limits;
+      return FILAMENT_DATA.filter(row => {
+        if (lim.excludedFilaments.has(row.filamentType)) return false;
+        if (!lim.enforceHardware) return true;
+
+        const needsEnclosure = String(row.enclosure || '').toUpperCase().startsWith('V');
+        const needsHardened = String(row.hardenedNozzle || '').toUpperCase().startsWith('V');
+        const hasFumes = String(row.harmfulFumes || '').toUpperCase().startsWith('V');
+        const needsSpecial = String(row.specialPrinter || '').toUpperCase().startsWith('V');
+
+        if (needsEnclosure && !lim.closedPrinter) return false;
+        if (needsHardened && !lim.hardenedNozzle) return false;
+        if (hasFumes && !lim.vocFiltration) return false;
+        if (needsSpecial && !lim.specialPrinter) return false;
+
+        const hotendStats = extractRangeStats(row.hotendTemp);
+        if (hotendStats && hotendStats.min > lim.maxNozzleTemp) return false;
+
+        const bedStats = extractRangeStats(row.bedTemp);
+        if (bedStats && bedStats.min > lim.maxBedTemp) return false;
+
+        const chamberStats = extractRangeStats(row.chamberTemp);
+        if (chamberStats && chamberStats.min > 35) {
+          if (lim.chamberHeater) {
+            if (chamberStats.min > lim.maxChamberTemp) return false;
+          } else if (!lim.closedPrinter || chamberStats.min > 65) {
+            return false;
+          }
+        }
+
+        return true;
+      });
+    }
+
+    function updateLimitsSummaryUI() {
+      const lim = state.limits;
+      const eligible = getEligibleFilamentsForRecommender();
+      const total = FILAMENT_DATA.length;
+      const hasExclusion = lim.excludedFilaments.size > 0;
+      const isAnyLimitActive = hasExclusion || lim.enforceHardware;
+
+      const eligibleBadge = document.getElementById('limitsEligibleBadge');
+      if (eligibleBadge) {
+        eligibleBadge.textContent = `Eligible: ${eligible.length} / ${total}`;
+        eligibleBadge.className = eligible.length === 0
+          ? 'px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/50 font-mono text-[11px] font-bold'
+          : 'px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 font-mono text-[11px] font-bold';
+      }
+
+      const activePill = document.getElementById('limitsActivePill');
+      if (activePill) activePill.classList.toggle('hidden', !isAnyLimitActive);
+
+      const summaryBar = document.getElementById('activeLimitsSummaryBar');
+      const summaryText = document.getElementById('activeLimitsSummaryText');
+      if (summaryBar && summaryText) {
+        if (!isAnyLimitActive) {
+          summaryBar.classList.add('hidden');
+        } else {
+          const chips = [];
+          chips.push(`<span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-cyan-200">Pool: ${eligible.length}/${total}</span>`);
+          if (lim.enforceHardware) {
+            chips.push(`<span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-amber-200">Nozzle ≤ ${lim.maxNozzleTemp}°C</span>`);
+            chips.push(`<span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-amber-200">Bed ≤ ${lim.maxBedTemp}°C</span>`);
+            if (lim.closedPrinter) chips.push('<span class="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-400/35">Enclosed</span>');
+            if (lim.hardenedNozzle) chips.push('<span class="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-400/35">Hardened Nozzle</span>');
+            if (lim.vocFiltration) chips.push('<span class="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-400/35">VOC Filter</span>');
+            if (lim.specialPrinter) chips.push('<span class="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-400/35">High-Temp/Special</span>');
+            if (lim.chamberHeater) chips.push(`<span class="px-2 py-0.5 rounded bg-purple-500/25 border border-purple-400/45">Chamber ≤ ${lim.maxChamberTemp}°C</span>`);
+          }
+          summaryText.innerHTML = `<span class="text-purple-300 font-bold mr-1">Active Limits:</span>${chips.join('')}`;
+          summaryBar.classList.remove('hidden');
+        }
+      }
+    }
+
+    function syncHardwareControlsDOM() {
+      const lim = state.limits;
+      document.getElementById('limitEnableHardwareChk').checked = lim.enforceHardware;
+      document.getElementById('limitClosedPrinterChk').checked = lim.closedPrinter;
+      document.getElementById('limitHardenedNozzleChk').checked = lim.hardenedNozzle;
+      document.getElementById('limitVocFilterChk').checked = lim.vocFiltration;
+      document.getElementById('limitSpecialPrinterChk').checked = lim.specialPrinter;
+      document.getElementById('limitMaxNozzleSlider').value = lim.maxNozzleTemp;
+      document.getElementById('limitMaxNozzleValue').textContent = `${lim.maxNozzleTemp}°C`;
+      document.getElementById('limitMaxBedSlider').value = lim.maxBedTemp;
+      document.getElementById('limitMaxBedValue').textContent = `${lim.maxBedTemp}°C`;
+      document.getElementById('limitChamberHeaterChk').checked = lim.chamberHeater;
+      document.getElementById('limitChamberTempSlider').value = lim.maxChamberTemp;
+      document.getElementById('limitChamberTempValue').textContent = `${lim.maxChamberTemp}°C`;
+
+      const chamberWrap = document.getElementById('chamberHeaterSliderWrap');
+      chamberWrap.classList.toggle('hidden', !lim.chamberHeater);
+
+      const card = document.getElementById('hardwareControlsCard');
+      card.classList.toggle('border-purple-400/50', lim.enforceHardware);
+      card.classList.toggle('border-slate-800', !lim.enforceHardware);
+    }
+
+    function renderLimitsCategoryTree() {
+      const container = document.getElementById('limitsCategoryTree');
+      if (!container) return;
+
+      const grouped = getGroupedCategories();
+      const lim = state.limits;
+
+      container.innerHTML = Array.from(grouped.entries()).map(([cat, rows]) => {
+        const style = getCategoryStyle(cat);
+        const isExpanded = lim.expandedCategories.has(cat);
+        const selectedCount = rows.filter(r => !lim.excludedFilaments.has(r.filamentType)).length;
+        const allSelected = selectedCount === rows.length;
+        const someSelected = selectedCount > 0 && selectedCount < rows.length;
+
+        const childrenHtml = isExpanded ? `
+          <div class="px-3 pb-2.5 pt-1.5 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-slate-950/60">
+            ${rows.map(r => {
+              const checked = !lim.excludedFilaments.has(r.filamentType);
+              return `
+                <label class="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-slate-800/70 cursor-pointer transition">
+                  <input type="checkbox" class="limit-fil-chk w-3.5 h-3.5 rounded accent-cyan-500 cursor-pointer" data-fil-name="${escapeHtml(r.filamentType)}" ${checked ? 'checked' : ''} />
+                  <span class="font-mono text-[11px] ${checked ? 'text-slate-100' : 'text-slate-500'} truncate">${escapeHtml(r.filamentType)}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 overflow-hidden">
+            <div class="px-3 py-2 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <input
+                  type="checkbox"
+                  class="limit-cat-chk w-4 h-4 rounded accent-cyan-500 cursor-pointer shrink-0"
+                  data-cat-name="${escapeHtml(cat)}"
+                  data-indeterminate="${someSelected ? '1' : '0'}"
+                  ${allSelected ? 'checked' : ''}
+                />
+                <button
+                  type="button"
+                  class="limit-cat-toggle flex items-center gap-2 text-left min-w-0 group"
+                  data-cat-name="${escapeHtml(cat)}"
+                >
+                  <span class="text-cyan-400 font-mono text-xs transition-transform">${isExpanded ? '▾' : '▸'}</span>
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${style.dot}"></span>
+                  <span class="font-mono font-semibold text-white group-hover:text-cyan-300 truncate">${escapeHtml(cat)}</span>
+                </button>
+              </div>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-400 shrink-0">${selectedCount}/${rows.length}</span>
+            </div>
+            ${childrenHtml}
+          </div>
+        `;
+      }).join('');
+
+      // Set indeterminate visual state & bind events
+      container.querySelectorAll('.limit-cat-chk').forEach(chk => {
+        if (chk.getAttribute('data-indeterminate') === '1') chk.indeterminate = true;
+        chk.addEventListener('change', () => {
+          const catName = chk.getAttribute('data-cat-name');
+          const rows = grouped.get(catName) || [];
+          rows.forEach(r => {
+            if (chk.checked) state.limits.excludedFilaments.delete(r.filamentType);
+            else state.limits.excludedFilaments.add(r.filamentType);
+          });
+          renderLimitsCategoryTree();
+          updateLimitsSummaryUI();
+        });
+      });
+
+      container.querySelectorAll('.limit-cat-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const catName = btn.getAttribute('data-cat-name');
+          if (state.limits.expandedCategories.has(catName)) state.limits.expandedCategories.delete(catName);
+          else state.limits.expandedCategories.add(catName);
+          renderLimitsCategoryTree();
+        });
+      });
+
+      container.querySelectorAll('.limit-fil-chk').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const name = chk.getAttribute('data-fil-name');
+          if (chk.checked) state.limits.excludedFilaments.delete(name);
+          else state.limits.excludedFilaments.add(name);
+          renderLimitsCategoryTree();
+          updateLimitsSummaryUI();
+        });
+      });
+    }
+
+    function openLimitsModal() {
+      renderLimitsCategoryTree();
+      syncHardwareControlsDOM();
+      updateLimitsSummaryUI();
+      const modal = document.getElementById('limitsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLimitsModal() {
+      const modal = document.getElementById('limitsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      updateLimitsSummaryUI();
+    }
+
+    function resetAllRecommenderLimits() {
+      state.limits.excludedFilaments.clear();
+      state.limits.enforceHardware = false;
+      state.limits.closedPrinter = false;
+      state.limits.hardenedNozzle = false;
+      state.limits.vocFiltration = false;
+      state.limits.specialPrinter = false;
+      state.limits.chamberHeater = false;
+      state.limits.maxChamberTemp = 65;
+      state.limits.maxNozzleTemp = 300;
+      state.limits.maxBedTemp = 110;
+      renderLimitsCategoryTree();
+      syncHardwareControlsDOM();
+      updateLimitsSummaryUI();
+    }
+
+    function runLocalTelemetryRecommender(promptText, pool) {
+      const q = promptText.toLowerCase();
+      const tempMatch = q.match(/(\d{2,3})\s*°?\s*c/);
+      const desiredTemp = tempMatch ? Number(tempMatch[1]) : null;
+      const priceMatch = q.match(/(?:under|below|<|<=|max)\s*\$?\s*(\d{2,3})/);
+      const maxBudget = priceMatch ? Number(priceMatch[1]) : null;
+
+      const wantsOutdoor = /(outdoor|sun|sunlight|uv|weather|garden|car|automotive|exterior)/i.test(q);
+      const wantsStiff = /(stiff|rigid|drone|arm|frame|modulus|structural|bracket|carbon)/i.test(q);
+      const wantsFlex = /(flex|soft|rubber|gasket|shock|bumper|tpu|elastic|bend|hinge|cushion)/i.test(q);
+      const wantsLight = /(lightweight|ultralight|low weight|wing|glider|drone|low density)/i.test(q);
+      const wantsEasy = /(easy|open-frame|open frame|no enclosure|low fume|odor|beginner|budget|cheap|snap-fit)/i.test(q);
+      const wantsChemical = /(chemical|oil|fuel|solvent|water|acid|fluid)/i.test(q);
+      const wantsHighHeat = /(heat|hot|engine|car|thermal|high temp|100|120|150|200)/i.test(q) || (desiredTemp && desiredTemp >= 70);
+      const wantsStrongZ = /(layer adhesion|z-axis|z axis|isotropic|split|impact|tough|snap)/i.test(q);
+
+      const scored = pool.map(row => {
+        let score = 50;
+        const reasons = [];
+        const caveats = [];
+        const blob = `${row.category} ${row.filamentType} ${row.pros} ${row.cons} ${row.useCases} ${row.uvResistance || ''} ${row.chemicalResistance || ''}`.toLowerCase();
+
+        const tgStats = extractRangeStats(row.tg);
+        const hdtStats = extractRangeStats(row.hdt045) || tgStats;
+        const priceStats = extractRangeStats(row.priceRange);
+        const stiffStats = extractRangeStats(row.stiffness);
+        const tensileStats = extractRangeStats(row.tensileStrength);
+        const zStats = extractRangeStats(row.zAxisStrength);
+        const elongStats = extractRangeStats(row.elongation);
+
+        if (desiredTemp && hdtStats) {
+          if (hdtStats.max >= desiredTemp) {
+            score += 24;
+            reasons.push(`thermal ceiling (${row.hdt045 && row.hdt045 !== '-' ? 'HDT ' + row.hdt045 : 'Tg ' + row.tg}) handles your ${desiredTemp}°C demand`);
+          } else {
+            score -= 22;
+            caveats.push(`Tg/HDT (${row.tg}) may soften near ${desiredTemp}°C`);
+          }
+        } else if (wantsHighHeat && tgStats) {
+          if (tgStats.avg >= 90) {
+            score += 18;
+            reasons.push(`elevated heat resistance (Tg ${row.tg})`);
+          } else if (tgStats.avg < 65) {
+            score -= 16;
+          }
+        }
+
+        if (wantsOutdoor) {
+          if (/asa|petg|pctg|pvdf|uv|weather/.test(blob) && !/degrades outdoors|low uv/.test(blob)) {
+            score += 20;
+            reasons.push('strong UV and outdoor weather durability');
+          } else if (/degrades outdoors|low uv/.test(blob)) {
+            score -= 18;
+            caveats.push('limited long-term outdoor UV stability');
+          }
+        }
+
+        if (wantsStiff) {
+          if (stiffStats && stiffStats.avg >= 3.2) {
+            score += 22;
+            reasons.push(`high stiffness modulus (${row.stiffness} GPa) resists bending`);
+          } else if (/flexible|tpu/.test(blob)) {
+            score -= 28;
+          }
+        }
+
+        if (wantsFlex) {
+          if (String(row.category).toLowerCase().includes('flex') || (elongStats && elongStats.avg >= 100)) {
+            score += 34;
+            reasons.push(`elastomeric flexibility (${row.elongation} elongation) absorbs shock & flex`);
+          } else {
+            score -= 22;
+          }
+        }
+
+        if (wantsLight) {
+          if (/lightweight|lw-pla|cf|carbon|pp/.test(blob)) {
+            score += 18;
+            reasons.push('favorable strength-to-weight ratio for low-mass assemblies');
+          }
+        }
+
+        if (wantsEasy) {
+          const noEnc = !String(row.enclosure || '').toUpperCase().startsWith('V');
+          const noFume = !String(row.harmfulFumes || '').toUpperCase().startsWith('V');
+          if (noEnc && noFume) {
+            score += 18;
+            reasons.push('prints cleanly on open-frame printers with low fumes');
+          } else {
+            score -= 18;
+          }
+        }
+
+        if (maxBudget && priceStats) {
+          if (priceStats.min <= maxBudget) {
+            score += 14;
+            reasons.push(`fits within your ~$${maxBudget}/kg target (${row.priceRange})`);
+          } else {
+            score -= 16;
+            caveats.push(`priced above $${maxBudget}/kg (${row.priceRange})`);
+          }
+        }
+
+        if (wantsChemical && /chemical|petg|pctg|nylon|pp|peek|tpu/.test(blob)) {
+          score += 14;
+          reasons.push('reliable chemical/fluid resistance');
+        }
+
+        if (wantsStrongZ && zStats && zStats.avg >= 28) {
+          score += 12;
+          reasons.push(`solid Z-axis layer adhesion (${row.zAxisStrength} MPa)`);
+        }
+
+        // Keyword overlap boost
+        const words = q.split(/[^a-z0-9]+/).filter(w => w.length >= 4);
+        let overlap = 0;
+        words.forEach(w => { if (blob.includes(w)) overlap++; });
+        score += Math.min(16, overlap * 4);
+
+        if (String(row.hardenedNozzle || '').toUpperCase().startsWith('V')) {
+          caveats.push('Requires a hardened steel/carbide nozzle');
+        }
+        if (String(row.enclosure || '').toUpperCase().startsWith('V')) {
+          caveats.push('Requires a heated/closed enclosure');
+        }
+
+        const clamped = Math.max(20, Math.min(98, Math.round(score)));
+        const whyFits = reasons.length > 0
+          ? `Recommended because its ${reasons.slice(0, 3).join(', ')} align well with your part requirements (${row.pros && row.pros !== '-' ? row.pros : row.useCases}).`
+          : `Strong candidate in ${row.category} (${row.tensileStrength} MPa tensile, Tg ${row.tg}) suited for ${row.useCases || 'general functional parts'}.`;
+
+        return {
+          filamentType: row.filamentType,
+          matchScore: clamped,
+          whyFits,
+          caveat: caveats.slice(0, 2).join(' · ')
+        };
+      });
+
+      scored.sort((a, b) => b.matchScore - a.matchScore);
+      return scored.slice(0, 4);
+    }
+
+    function renderRecommendationCards(items, engineLabel) {
+      const panel = document.getElementById('recommendationsPanel');
+      const statusText = document.getElementById('recommendStatusText');
+      const grid = document.getElementById('recommendCardsGrid');
+      if (!panel || !statusText || !grid) return;
+
+      state.lastRecommendedNames = items.map(i => i.filamentType);
+      statusText.innerHTML = engineLabel;
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full p-4 rounded-xl bg-slate-950/90 border border-rose-500/30 font-mono text-xs text-rose-300">No eligible filaments matched your current Limitations filter. Click "⚙ Limitations" to broaden your printer capabilities or selected categories.</div>`;
+        panel.classList.remove('hidden');
+        return;
+      }
+
+      grid.innerHTML = items.map((rec, idx) => {
+        const row = FILAMENT_DATA.find(r => r.filamentType.toLowerCase() === String(rec.filamentType).toLowerCase());
+        const style = getCategoryStyle(row ? row.category : '');
+        const score = rec.matchScore || 90;
+
+        return `
+          <div
+            data-rec-fil="${escapeHtml(rec.filamentType)}"
+            class="group p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 hover:border-cyan-400/60 transition cursor-pointer flex flex-col justify-between gap-2.5"
+          >
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md font-mono text-[10px] font-bold border" style="background:${style.badgeBg};border-color:${style.badgeBorder};color:${style.badgeText}">
+                  #${idx + 1} · ${escapeHtml(row ? row.category : 'Polymer')}
+                </span>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-mono text-[11px] font-bold">
+                  ${escapeHtml(score)}% Fit
+                </span>
+              </div>
+
+              <h3 class="font-display text-sm font-bold text-white group-hover:text-cyan-300 transition">
+                ${escapeHtml(rec.filamentType)}
+              </h3>
+
+              <!-- Why It Fits Your Use Case Box -->
+              <div class="p-2.5 rounded-lg bg-purple-950/30 border border-purple-500/30 space-y-1">
+                <div class="font-mono text-[10px] uppercase tracking-wider text-purple-300 font-bold">Why it fits your use case</div>
+                <p class="text-[11px] text-slate-200 leading-relaxed">${escapeHtml(rec.whyFits || rec.reason || '')}</p>
+              </div>
+
+              ${rec.caveat ? `<div class="text-[11px] font-mono text-amber-300/90">⚠ ${escapeHtml(rec.caveat)}</div>` : ''}
+            </div>
+
+            <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 font-mono text-[10px] text-slate-400">
+              <span>Tg: <strong class="text-slate-200">${escapeHtml(row ? row.tg : '-')}</strong> · ${escapeHtml(row ? row.priceRange : '-')}</span>
+              <span class="text-cyan-300 group-hover:underline font-bold">View Full Specs →</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-rec-fil]').forEach(card => {
+        card.addEventListener('click', () => {
+          openFilamentDetailModal(card.getAttribute('data-rec-fil'));
+        });
+      });
+
+      panel.classList.remove('hidden');
+    }
+
+    async function runPartRecommender() {
+      const input = document.getElementById('partDemandsInput');
+      const btn = document.getElementById('runRecommendBtn');
+      const query = String(input?.value || '').trim();
+      if (!query) {
+        showToast('Describe the part or engineering demands first.');
+        input?.focus();
+        return;
+      }
+
+      const pool = getEligibleFilamentsForRecommender();
+      if (pool.length === 0) {
+        renderRecommendationCards([], '⚠ 0 filaments meet your active Limitations.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⟳ Analyzing Datasheet...';
+
+      const condensedSheet = pool.map(r => ({
+        name: r.filamentType,
+        cat: r.category,
+        price: r.priceRange,
+        tg: r.tg,
+        hdt: r.hdt045 || '-',
+        tensile: r.tensileStrength,
+        zAdh: r.zAxisStrength,
+        stiff: r.stiffness,
+        elong: r.elongation,
+        enc: r.enclosure,
+        hardNoz: r.hardenedNozzle,
+        fumes: r.harmfulFumes,
+        uv: r.uvResistance || '-',
+        pros: r.pros,
+        use: r.useCases
+      }));
+
+      const prompt = [
+        `User part/engineering demands: "${query}"`,
+        `Choose the top 4 best-suited filaments strictly from this JSON list of eligible datasheet materials:`,
+        JSON.stringify(condensedSheet),
+        '',
+        'Return ONLY valid JSON with this exact format:',
+        '{"recommendations":[{"filamentType":"Exact name from list","matchScore":95,"whyFits":"Clear 1-2 sentence explanation citing specific datasheet specs explaining WHY this filament fits the described part/use case","caveat":"Optional brief print/hardware caveat or empty string"}]}'
+      ].join('\n');
+
+      try {
+        const res = await callGeminiUniversal({
+          contents: [{ parts: [{ text: prompt }] }]
+        });
+        const rawText = res?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '';
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('Invalid JSON from AI');
+        const parsed = JSON.parse(jsonMatch[0]);
+        const recs = (parsed.recommendations || []).filter(item =>
+          pool.some(r => r.filamentType.toLowerCase() === String(item.filamentType || '').toLowerCase())
+        );
+
+        if (recs.length === 0) throw new Error('No valid matching filaments returned');
+        renderRecommendationCards(
+          recs.slice(0, 4),
+          `<span class="text-emerald-300 font-bold">✦ Gemini AI Engineering Match</span> · Evaluated ${pool.length} eligible filament(s)`
+        );
+      } catch (err) {
+        const fallbackRecs = runLocalTelemetryRecommender(query, pool);
+        renderRecommendationCards(
+          fallbackRecs,
+          `<span class="text-cyan-300 font-bold">⚙ Datasheet Telemetry Engine</span> · Evaluated ${pool.length} eligible filament(s)`
+        );
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✦ Recommend Filaments';
+      }
+    }
+
+    // =========================================================================
+    // 11. 30-DAY "NEW" FILAMENTS SPOTLIGHT & GEMINI MAJOR BRAND SCANNER
+    // =========================================================================
+    function renderNewFilamentsBox() {
+      const box = document.getElementById('newFilamentsScrollBox');
+      const countBadge = document.getElementById('newCountBadge');
+      if (!box || !countBadge) return;
+
+      const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+      const nowMs = Date.now();
+
+      const activeNew = (NEW_FILAMENTS_DATA || []).filter(item => {
+        const addedMs = Date.parse(item.addedDate);
+        return isNaN(addedMs) || (nowMs - addedMs) <= THIRTY_DAYS_MS;
+      });
+
+      countBadge.textContent = `${activeNew.length} New`;
+
+      if (activeNew.length === 0) {
+        box.innerHTML = `
+          <div class="col-span-full p-4 rounded-xl bg-slate-950/70 border border-slate-800 font-mono text-xs text-slate-400">
+            No new filaments added in the last 30 days. Click <strong>"Scan Major Brands for New Filaments"</strong> to check for recent releases.
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = activeNew.map(item => {
+        const style = getCategoryStyle(item.category);
+        const addedMs = Date.parse(item.addedDate);
+        const daysElapsed = isNaN(addedMs) ? 0 : Math.max(0, Math.floor((nowMs - addedMs) / (24 * 60 * 60 * 1000)));
+        const daysLeft = Math.max(1, 30 - daysElapsed);
+
+        return `
+          <div
+            data-new-fil-card="${escapeHtml(item.filamentType)}"
+            class="group p-3.5 rounded-xl bg-slate-950/90 border border-emerald-500/30 hover:border-emerald-400/70 transition cursor-pointer flex flex-col justify-between gap-2"
+          >
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold border" style="background:${style.badgeBg};border-color:${style.badgeBorder};color:${style.badgeText}">
+                  ${escapeHtml(item.category || 'New Release')}
+                </span>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 font-mono text-[10px]">
+                  ${daysLeft}d left in NEW
+                </span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <h3 class="font-display text-sm font-bold text-white group-hover:text-emerald-300 transition">${escapeHtml(item.filamentType)}</h3>
+                <span class="font-mono text-[10px] text-slate-400 truncate">${escapeHtml(item.brand || '')}</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(item.shortDescription || '')}</p>
+            </div>
+            <div class="flex items-center justify-between pt-1.5 border-t border-slate-800/80 font-mono text-[10px] text-slate-500">
+              <span>Added: ${escapeHtml(item.addedDate || 'Recent')}</span>
+              <span class="text-emerald-300 group-hover:underline">Inspect Specs →</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.querySelectorAll('[data-new-fil-card]').forEach(card => {
+        card.addEventListener('click', () => {
+          openFilamentDetailModal(card.getAttribute('data-new-fil-card'));
+        });
+      });
+    }
+
+    function showScanBanner(message) {
+      const banner = document.getElementById('newFilamentScanBanner');
+      const text = document.getElementById('newFilamentScanBannerText');
+      if (!banner || !text) return;
+      text.textContent = message;
+      banner.classList.remove('hidden');
+    }
+
+    function getActiveBrandScanStatus() {
+      if (state.brandScanStatus) return state.brandScanStatus;
+      const hasBackend = (typeof google !== 'undefined' && google.script && google.script.run) || Boolean(String(APPS_SCRIPT_WEBAPP_URL || '').trim());
+      if (!hasBackend) {
+        const localTs = Number(safeGetStorage('filament_matrix_last_scan_ts') || 0);
+        const cooldownMs = 7 * 24 * 60 * 60 * 1000;
+        if (localTs && (Date.now() - localTs) < cooldownMs) {
+          const nextIso = new Date(localTs + cooldownMs).toISOString().slice(0, 10);
+          return {
+            alreadyActivatedThisWeek: true,
+            lastScanDate: new Date(localTs).toISOString().slice(0, 10),
+            nextAvailableDate: nextIso,
+            daysRemaining: Math.max(1, Math.ceil((cooldownMs - (Date.now() - localTs)) / (24 * 60 * 60 * 1000)))
+          };
+        }
+      }
+      return { alreadyActivatedThisWeek: false };
+    }
+
+    function updateBrandScanButtonUI(isScanning = false) {
+      const btn = document.getElementById('scanNewBrandsBtn');
+      if (!btn) return;
+
+      if (isScanning) {
+        btn.disabled = true;
+        btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-200 border border-emerald-400/50 font-mono text-xs font-bold transition flex items-center gap-1.5 opacity-70 cursor-wait';
+        btn.innerHTML = '<span>⟳</span><span>Scanning Major Brands...</span>';
+        return;
+      }
+
+      const status = getActiveBrandScanStatus();
+      if (status && status.alreadyActivatedThisWeek) {
+        btn.disabled = true;
+        btn.className = 'px-3 py-1.5 rounded-xl bg-slate-800/70 text-slate-400 border border-slate-700/80 font-mono text-xs font-semibold transition flex items-center gap-1.5 opacity-55 cursor-not-allowed';
+        btn.title = status.nextAvailableDate
+          ? `Already activated this week (${status.lastScanDate || 'recently'}). Next available: ${status.nextAvailableDate}`
+          : 'New filament search has already been activated this week (global 7-day limit for all users).';
+        const nextTag = status.nextAvailableDate ? ` · Next: ${status.nextAvailableDate}` : '';
+        btn.innerHTML = `<span>✓</span><span>Already Activated This Week${escapeHtml(nextTag)}</span>`;
+      } else {
+        btn.disabled = false;
+        btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/50 font-mono text-xs font-bold transition flex items-center gap-1.5';
+        btn.title = 'Scan major brands for newly released filaments (limited to once per week globally)';
+        btn.innerHTML = '<span>✦</span><span>Scan Major Brands for New Filaments</span>';
+      }
+    }
+
+    async function runBrandNewFilamentScan() {
+      const currentStatus = getActiveBrandScanStatus();
+      if (currentStatus.alreadyActivatedThisWeek) {
+        updateBrandScanButtonUI(false);
+        showScanBanner(`ℹ New filament search has already been activated this week${currentStatus.nextAvailableDate ? ` (next available: ${currentStatus.nextAvailableDate})` : ''}.`);
+        return;
+      }
+
+      updateBrandScanButtonUI(true);
+
+      try {
+        const hasAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
+        const externalUrl = String(APPS_SCRIPT_WEBAPP_URL || '').trim();
+
+        if (hasAppsScript || externalUrl) {
+          let result;
+          if (hasAppsScript) {
+            result = await new Promise((resolve, reject) => {
+              google.script.run
+                .withSuccessHandler(resolve)
+                .withFailureHandler(reject)
+                .scanBrandsForNewFilaments(state.clientApiKey || '', 'manual');
+            });
+          } else {
+            const resp = await fetch(externalUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'scanBrands',
+                clientApiKey: state.clientApiKey || ''
+              })
+            });
+            result = await resp.json();
+            if (result && result.error) throw new Error(result.error);
+          }
+
+          if (result && result.brandScanStatus) {
+            state.brandScanStatus = result.brandScanStatus;
+          }
+
+          if (result && result.updatedPayload) {
+            applyLiveSheetPayload(result.updatedPayload, true);
+          }
+
+          if (result && result.rateLimited) {
+            showScanBanner(`ℹ ${result.summary || 'New filament search has already been activated this week.'}`);
+          } else if (result && result.addedCount > 0) {
+            const names = (result.addedFilaments || []).map(f => f.filamentType).join(', ');
+            showScanBanner(`✦ ${result.addedCount} new filament(s) detected and added to your Google Sheet & NEW box: ${names}. ${result.summary || ''}`);
+            showToast(`Added ${result.addedCount} new filament(s): ${names}`);
+          } else {
+            showScanBanner(`✓ Scan complete: ${result?.summary || 'No unlisted new filaments detected.'}`);
+          }
+        } else {
+          const existingNames = FILAMENT_DATA.map(r => r.filamentType).join(', ');
+          const prompt = `Search for 1-2 genuinely newly released distinct 3D printing filaments from major brands (Polymaker, Bambu Lab, Prusament, eSUN, Siraya Tech, Fiberlogy, 3DXTech) NOT in this list: ${existingNames}. Return ONLY JSON: {"summary":"1-sentence summary","newFilaments":[{"filamentType":"Name","category":"Engineering","brand":"Brand","shortDescription":"1-2 sentence highlight","priceRange":"$XX-$YY","tg":"XX°C","bedTemp":"XX-YY","hotendTemp":"XXX-YYY","tensileStrength":"XX","zAxisStrength":"XX","stiffness":"X.X","elongation":"X%","enclosure":"-","specialPrinter":"-","hardenedNozzle":"-","harmfulFumes":"-","pros":"Key pros","cons":"Key cons","useCases":"Use cases"}]}`;
+
+          const res = await callGeminiUniversal({
+            contents: [{ parts: [{ text: prompt }] }],
+            tools: [{ google_search: {} }]
+          });
+          const rawText = res?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '';
+          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+          if (!jsonMatch) throw new Error('Could not parse scan output.');
+          const parsed = JSON.parse(jsonMatch[0]);
+          const todayIso = new Date().toISOString().slice(0, 10);
+          safeSetStorage('filament_matrix_last_scan_ts', String(Date.now()));
+          let added = 0;
+
+          (parsed.newFilaments || []).forEach(nf => {
+            if (!nf.filamentType) return;
+            const exists = FILAMENT_DATA.some(r => r.filamentType.toLowerCase() === nf.filamentType.toLowerCase());
+            if (exists) return;
+            FILAMENT_DATA.push({
+              category: nf.category || 'Specialty',
+              filamentType: nf.filamentType,
+              priceRange: nf.priceRange || '-',
+              tg: nf.tg || '-',
+              bedTemp: nf.bedTemp || '-',
+              hotendTemp: nf.hotendTemp || '-',
+              chamberTemp: nf.chamberTemp || 'Ambient',
+              dryingTemp: nf.dryingTemp || '-',
+              annealingTemp: nf.annealingTemp || 'N/A',
+              tensileStrength: nf.tensileStrength || '-',
+              zAxisStrength: nf.zAxisStrength || '-',
+              stiffness: nf.stiffness || '-',
+              elongation: nf.elongation || '-',
+              enclosure: nf.enclosure || '-',
+              specialPrinter: nf.specialPrinter || '-',
+              hardenedNozzle: nf.hardenedNozzle || '-',
+              harmfulFumes: nf.harmfulFumes || '-',
+              pros: nf.pros || '-',
+              cons: nf.cons || '-',
+              useCases: nf.useCases || '-'
+            });
+            NEW_FILAMENTS_DATA.unshift({
+              filamentType: nf.filamentType,
+              category: nf.category || 'Specialty',
+              brand: nf.brand || 'Major Brand',
+              shortDescription: nf.shortDescription || 'Newly released filament.',
+              addedDate: todayIso
+            });
+            added++;
+          });
+
+          renderNewFilamentsBox();
+          renderCategoryFilterBar();
+          renderMainTable();
+          showScanBanner(added > 0
+            ? `✦ Added ${added} new filament(s) to preview & NEW box. ${parsed.summary || ''}`
+            : `✓ Scan complete: ${parsed.summary || 'No new unlisted filaments found.'}`);
+        }
+      } catch (err) {
+        const msg = String(err && err.message ? err.message : err);
+        showScanBanner(msg.includes('NO_API_KEY')
+          ? '⚠ Add your Gemini API key in Project Settings > Script Properties (GEMINI_API_KEY) to scan major brands.'
+          : `⚠ Brand scan unavailable: ${msg}`);
+      } finally {
+        updateBrandScanButtonUI(false);
+      }
+    }
+
+    async function runBrandNewFilamentScan() {
+      if (state.brandScanStatus && state.brandScanStatus.alreadyActivatedThisWeek) {
+        updateBrandScanButtonUI();
+        showScanBanner('ℹ New filament search has already been activated this week.');
+        return;
+      }
+
+      const btn = document.getElementById('scanNewBrandsBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span>⟳</span><span>Scanning Major Brands...</span>';
+
+      try {
+        const hasAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
+
+        if (hasAppsScript || APPS_SCRIPT_WEBAPP_URL) {
+          const result = hasAppsScript
+            ? await new Promise((resolve, reject) => {
+                google.script.run
+                  .withSuccessHandler(resolve)
+                  .withFailureHandler(reject)
+                  .scanBrandsForNewFilaments(state.clientApiKey || '', 'manual');
+              })
+            : await (async () => {
+                const resp = await fetch(APPS_SCRIPT_WEBAPP_URL, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify({ action: 'scanBrands', clientApiKey: state.clientApiKey || '' })
+                });
+                const data = await resp.json();
+                if (data && data.error) throw new Error(data.error);
+                return data;
+              })();
+
+          if (result && result.brandScanStatus) {
+            state.brandScanStatus = result.brandScanStatus;
+            if (result.brandScanStatus.alreadyActivatedThisWeek) {
+              safeSetStorage('filament_matrix_last_brand_scan_ts', String(Date.now()));
+            }
+          }
+
+          if (result && result.updatedPayload) {
+            applyLiveSheetPayload(result.updatedPayload, true);
+          }
+
+          if (result && result.rateLimited) {
+            showScanBanner(`ℹ ${result.summary || 'New filament search has already been activated this week.'}`);
+          } else if (result && result.addedCount > 0) {
+            const names = (result.addedFilaments || []).map(f => f.filamentType).join(', ');
+            const mailNote = result.emailSent ? ' An email alert has been sent to you.' : '';
+            showScanBanner(`✦ ${result.addedCount} new filament(s) detected and added to your Google Sheet & NEW box: ${names}.${mailNote} ${result.summary || ''}`);
+            showToast(`Added ${result.addedCount} new filament(s): ${names}`);
+          } else {
+            showScanBanner(`✓ Scan complete: ${result?.summary || 'No unlisted new filaments detected.'}`);
+          }
+        } else {
+          const existingNames = FILAMENT_DATA.map(r => r.filamentType).join(', ');
+          const prompt = `Search for 1-2 genuinely newly released distinct 3D printing filaments from major brands (Polymaker, Bambu Lab, Prusament, eSUN, Siraya Tech, Fiberlogy, 3DXTech) NOT in this list: ${existingNames}. Return ONLY JSON: {"summary":"1-sentence summary","newFilaments":[{"filamentType":"Name","category":"Engineering","brand":"Brand","shortDescription":"1-2 sentence highlight","priceRange":"$XX-$YY","tg":"XX°C","bedTemp":"XX-YY","hotendTemp":"XXX-YYY","tensileStrength":"XX","zAxisStrength":"XX","stiffness":"X.X","elongation":"X%","enclosure":"-","specialPrinter":"-","hardenedNozzle":"-","harmfulFumes":"-","pros":"Key pros","cons":"Key cons","useCases":"Use cases"}]}`;
+
+          const res = await callGeminiUniversal({
+            contents: [{ parts: [{ text: prompt }] }],
+            tools: [{ google_search: {} }]
+          });
+          const nowMs = Date.now();
+          safeSetStorage('filament_matrix_last_brand_scan_ts', String(nowMs));
+          loadLocalBrandScanStatus();
+
+          const rawText = res?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '';
+          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+          if (!jsonMatch) throw new Error('Could not parse scan output.');
+          const parsed = JSON.parse(jsonMatch[0]);
+          const todayIso = new Date().toISOString().slice(0, 10);
+          let added = 0;
+
+          (parsed.newFilaments || []).forEach(nf => {
+            if (!nf.filamentType) return;
+            const exists = FILAMENT_DATA.some(r => r.filamentType.toLowerCase() === nf.filamentType.toLowerCase());
+            if (exists) return;
+            FILAMENT_DATA.push({
+              category: nf.category || 'Specialty',
+              filamentType: nf.filamentType,
+              priceRange: nf.priceRange || '-',
+              tg: nf.tg || '-',
+              bedTemp: nf.bedTemp || '-',
+              hotendTemp: nf.hotendTemp || '-',
+              chamberTemp: nf.chamberTemp || 'Ambient',
+              dryingTemp: nf.dryingTemp || '-',
+              annealingTemp: nf.annealingTemp || 'N/A',
+              tensileStrength: nf.tensileStrength || '-',
+              zAxisStrength: nf.zAxisStrength || '-',
+              stiffness: nf.stiffness || '-',
+              elongation: nf.elongation || '-',
+              enclosure: nf.enclosure || '-',
+              specialPrinter: nf.specialPrinter || '-',
+              hardenedNozzle: nf.hardenedNozzle || '-',
+              harmfulFumes: nf.harmfulFumes || '-',
+              pros: nf.pros || '-',
+              cons: nf.cons || '-',
+              useCases: nf.useCases || '-'
+            });
+            NEW_FILAMENTS_DATA.unshift({
+              filamentType: nf.filamentType,
+              category: nf.category || 'Specialty',
+              brand: nf.brand || 'Major Brand',
+              shortDescription: nf.shortDescription || 'Newly released filament.',
+              addedDate: todayIso
+            });
+            added++;
+          });
+
+          renderNewFilamentsBox();
+          renderCategoryFilterBar();
+          renderMainTable();
+          showScanBanner(added > 0
+            ? `✦ Added ${added} new filament(s) to preview & NEW box. ${parsed.summary || ''}`
+            : `✓ Scan complete: ${parsed.summary || 'No new unlisted filaments found.'}`);
+        }
+      } catch (err) {
+        const msg = String(err && err.message ? err.message : err);
+        showScanBanner(msg.includes('NO_API_KEY')
+          ? '⚠ Add your Gemini API key in Project Settings > Script Properties (GEMINI_API_KEY) to scan major brands.'
+          : `⚠ Brand scan unavailable: ${msg}`);
+      } finally {
+        updateBrandScanButtonUI();
+      }
+    }
+
+    // =========================================================================
+    // 12. SORTING, COLUMN REORDERING, FILTERING, COMPARE & MAIN TABLE RENDERING
+    // =========================================================================
+    function populateParamDropdowns() {
+      const searchSelect = document.getElementById('searchParamSelect');
+      const sortSelect = document.getElementById('sortParamSelect');
+      if (!searchSelect || !sortSelect) return;
+
+      const optionsHtml = ORIGINAL_COLUMNS.map(c =>
+        `<option value="${escapeHtml(c.key)}">${escapeHtml(c.label)}</option>`
+      ).join('');
+
+      searchSelect.innerHTML = optionsHtml;
+      sortSelect.innerHTML = `<option value="">-- Original Sheet Order --</option>${optionsHtml}`;
+
+      if (!ORIGINAL_COLUMNS.some(c => c.key === state.searchColumnKey)) {
+        state.searchColumnKey = ORIGINAL_COLUMNS[2]?.key || ORIGINAL_COLUMNS[0]?.key || 'category';
+      }
+      searchSelect.value = state.searchColumnKey;
+      sortSelect.value = state.sortColumnKey || '';
+    }
+
+    function applySortAndReorder(columnKey, forceDirection = null) {
+      if (!columnKey) {
+        resetColumnOrderAndSort();
+        return;
+      }
+
+      if (forceDirection) {
+        state.sortDirection = forceDirection;
+      } else if (state.sortColumnKey === columnKey) {
+        state.sortDirection = state.sortDirection === 'desc' ? 'asc' : 'desc';
+      } else {
+        state.sortDirection = 'desc';
+      }
+
+      state.sortColumnKey = columnKey;
+
+      // Reorder columns so the selected sort parameter is FIRST
+      const targetCol = ORIGINAL_COLUMNS.find(c => c.key === columnKey);
+      if (targetCol) {
+        state.columns = [targetCol, ...ORIGINAL_COLUMNS.filter(c => c.key !== columnKey)];
+      }
+
+      syncControlsUI();
+      renderMainTable();
+    }
+
+    function resetColumnOrderAndSort() {
+      state.sortColumnKey = null;
+      state.sortDirection = 'desc';
+      state.columns = [...ORIGINAL_COLUMNS];
+      syncControlsUI();
+      renderMainTable();
+    }
+
+    function syncControlsUI() {
+      const sortSelect = document.getElementById('sortParamSelect');
+      const sortDirBtn = document.getElementById('sortDirToggleBtn');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const compareBtn = document.getElementById('compareModeBtn');
+      const exitCompareBtn = document.getElementById('exitCompareBtn');
+
+      if (sortSelect) sortSelect.value = state.sortColumnKey || '';
+      if (sortDirBtn) {
+        sortDirBtn.textContent = state.sortDirection === 'asc' ? '↑ ASC' : '↓ DESC';
+      }
+      if (clearSearchBtn) {
+        clearSearchBtn.classList.toggle('hidden', !state.searchQuery.trim());
+      }
+
+      if (compareBtn && exitCompareBtn) {
+        if (state.isCompareIsolated) {
+          compareBtn.textContent = `⇄ Comparing (${state.comparedFilaments.size})`;
+          compareBtn.className = 'flex-1 px-3.5 py-2 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/60 font-mono text-xs font-bold transition whitespace-nowrap';
+          exitCompareBtn.classList.remove('hidden');
+        } else if (state.isCompareSelectMode) {
+          compareBtn.textContent = `Compare (${state.comparedFilaments.size})`;
+          compareBtn.className = 'flex-1 px-3.5 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/60 font-mono text-xs font-bold transition whitespace-nowrap';
+          exitCompareBtn.classList.remove('hidden');
+        } else {
+          compareBtn.textContent = '☑ Compare Filaments';
+          compareBtn.className = 'flex-1 px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/50 font-mono text-xs font-bold transition whitespace-nowrap';
+          exitCompareBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderCategoryFilterBar() {
+      const bar = document.getElementById('categoryFilterBar');
+      if (!bar) return;
+
+      const counts = new Map();
+      FILAMENT_DATA.forEach(r => {
+        const cat = r.category || 'Uncategorized';
+        counts.set(cat, (counts.get(cat) || 0) + 1);
+      });
+
+      const allActive = state.selectedCategory === 'ALL';
+      let html = `
+        <button
+          type="button"
+          data-cat-filter="ALL"
+          class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold border transition ${allActive ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400/60' : 'bg-slate-900/80 text-slate-400 border-slate-800 hover:border-slate-600 hover:text-slate-200'}"
+        >
+          ALL (${FILAMENT_DATA.length})
+        </button>
+      `;
+
+      counts.forEach((count, cat) => {
+        const style = getCategoryStyle(cat);
+        const active = state.selectedCategory === cat;
+        html += `
+          <button
+            type="button"
+            data-cat-filter="${escapeHtml(cat)}"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold border transition"
+            style="${active
+              ? `background:${style.badgeBg};border-color:${style.badgeBorder};color:${style.badgeText};box-shadow:0 0 12px ${style.badgeBg};`
+              : 'background:rgba(15,23,42,0.8);border-color:rgba(30,41,59,0.9);color:#94a3b8;'}"
+          >
+            <span class="w-2 h-2 rounded-full" style="background-color:${style.dot}"></span>
+            <span>${escapeHtml(cat)}</span>
+            <span class="opacity-70">(${count})</span>
+          </button>
+        `;
+      });
+
+      bar.innerHTML = html;
+
+      bar.querySelectorAll('[data-cat-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.getAttribute('data-cat-filter');
+          renderCategoryFilterBar();
+          renderMainTable();
+        });
+      });
+    }
+
+    function getComparableValue(row, colObj) {
+      const val = row[colObj.key];
+      if (colObj.type === 'numeric') {
+        const stats = extractRangeStats(val);
+        return stats ? stats.avg : null;
+      }
+      if (colObj.type === 'bool') {
+        return String(val || '').toUpperCase().startsWith('V') ? 1 : 0;
+      }
+      return String(val ?? '').toLowerCase();
+    }
+
+    function renderMainTable() {
+      const thead = document.getElementById('filamentTableHead');
+      const tbody = document.getElementById('filamentTableBody');
+      const summary = document.getElementById('tableCountSummary');
+      if (!thead || !tbody) return;
+
+      // 1. Filter rows
+      let workingRows = [...FILAMENT_DATA];
+      if (state.isCompareIsolated && state.comparedFilaments.size > 0) {
+        workingRows = workingRows.filter(r => state.comparedFilaments.has(r.filamentType));
+      } else if (state.selectedCategory !== 'ALL') {
+        workingRows = workingRows.filter(r => (r.category || 'Uncategorized') === state.selectedCategory);
+      }
+
+      // 2. Best-Match Parameter Search scoring
+      const searchColObj = ORIGINAL_COLUMNS.find(c => c.key === state.searchColumnKey);
+      const isSearching = Boolean(state.searchQuery.trim() && searchColObj);
+      const scoreMap = new Map();
+
+      if (isSearching) {
+        workingRows.forEach(row => {
+          scoreMap.set(row.filamentType, computeMatchScore(row, searchColObj, state.searchQuery));
+        });
+      }
+
+      // 3. Ordering (Best-Match Search takes priority when active unless user explicitly sorted after)
+      if (state.sortColumnKey) {
+        const sortColObj = ORIGINAL_COLUMNS.find(c => c.key === state.sortColumnKey);
+        if (sortColObj) {
+          workingRows.sort((a, b) => {
+            const va = getComparableValue(a, sortColObj);
+            const vb = getComparableValue(b, sortColObj);
+            if (va === null && vb === null) return 0;
+            if (va === null) return 1;
+            if (vb === null) return -1;
+            let cmp = 0;
+            if (typeof va === 'number' && typeof vb === 'number') cmp = va - vb;
+            else cmp = String(va).localeCompare(String(vb));
+            return state.sortDirection === 'asc' ? cmp : -cmp;
+          });
+        }
+      } else if (isSearching) {
+        workingRows.sort((a, b) => (scoreMap.get(b.filamentType) ?? 0) - (scoreMap.get(a.filamentType) ?? 0));
+      }
+
+      // 4. Render Table Header (0.5s hover shows "property information", click sorts & pins column first)
+      thead.innerHTML = `
+        <tr>
+          ${state.columns.map((col, idx) => {
+            const isSorted = state.sortColumnKey === col.key;
+            const isSearched = isSearching && state.searchColumnKey === col.key;
+            const arrow = isSorted ? (state.sortDirection === 'asc' ? ' ↑' : ' ↓') : '';
+            return `
+              <th
+                data-sort-col="${escapeHtml(col.key)}"
+                data-prop-hover="${escapeHtml(col.label)}"
+                class="px-3.5 py-3 cursor-pointer select-none whitespace-nowrap hover:bg-slate-900/90 transition ${isSorted ? 'text-emerald-300 bg-emerald-950/25' : isSearched ? 'text-cyan-300 bg-cyan-950/25' : ''} ${idx === 0 ? 'border-l-2 border-cyan-400/50' : ''}"
+                title="Click to sort & pin first · Hold 0.5s for property info"
+              >
+                <div class="dwell-target gap-1">
+                  <span>${escapeHtml(col.label)}</span>
+                  ${arrow ? `<span class="text-emerald-400 font-bold">${arrow}</span>` : ''}
+                  ${isSearched ? `<span class="text-[9px] px-1 py-0.2 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">MATCH</span>` : ''}
+                  <span class="dwell-bar"></span>
+                </div>
+              </th>
+            `;
+          }).join('')}
+        </tr>
+      `;
+
+      // 5. Render Table Rows
+      if (workingRows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${state.columns.length}" class="px-6 py-10 text-center font-mono text-xs text-slate-400">
+              No filaments match the current filter.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = workingRows.map(row => {
+          const style = getCategoryStyle(row.category);
+          const hasBrandsPlus = Boolean(lookupCaseInsensitive(BRANDS_COMPARISON_DATA, row.filamentType));
+          const isChecked = state.comparedFilaments.has(row.filamentType);
+
+          return `
+            <tr class="matrix-row" style="background-color:${style.rowTint};">
+              ${state.columns.map((col, idx) => {
+                const rawVal = row[col.key] ?? '-';
+                const showMatch = isSearching && col.key === state.searchColumnKey;
+                const matchHtml = showMatch ? renderMatchBadge(scoreMap.get(row.filamentType)) : '';
+                const firstCellBorder = idx === 0 ? `style="border-left: 3px solid ${style.accentBar};"` : '';
+
+                if (col.key === 'category') {
+                  return `
+                    <td class="px-3.5 py-2.5 whitespace-nowrap" ${firstCellBorder}>
+                      <div
+                        data-cat-hover="${escapeHtml(row.category)}"
+                        class="dwell-target px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold border cursor-help"
+                        style="background:${style.badgeBg};border-color:${style.badgeBorder};color:${style.badgeText};"
+                      >
+                        <span class="w-2 h-2 rounded-full mr-1.5" style="background-color:${style.dot}"></span>
+                        <span>${escapeHtml(rawVal)}</span>
+                        <span class="dwell-bar"></span>
+                      </div>
+                      ${matchHtml}
+                    </td>
+                  `;
+                }
+
+                if (col.key === 'filamentType') {
+                  const checkboxHtml = state.isCompareSelectMode
+                    ? `<input type="checkbox" class="compare-row-chk w-4 h-4 mr-2 rounded accent-purple-500 cursor-pointer shrink-0" data-compare-fil="${escapeHtml(row.filamentType)}" ${isChecked ? 'checked' : ''} />`
+                    : '';
+
+                  const brandBadgeHtml = hasBrandsPlus
+                    ? `<button type="button" data-open-brands="${escapeHtml(row.filamentType)}" title="Open full BRANDS+ comparison matrix" class="brand-indicator ml-2 px-1.5 py-0.5 rounded bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-300 border border-cyan-400/50 font-mono text-[10px] font-bold transition shrink-0">◈ BRANDS+</button>`
+                    : `<button type="button" data-open-brands="${escapeHtml(row.filamentType)}" title="Open manufacturer price comparison" class="ml-2 px-1.5 py-0.5 rounded bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-600/80 font-mono text-[10px] font-semibold transition shrink-0">◇ BRANDS</button>`;
+
+                  return `
+                    <td class="px-3.5 py-2.5 whitespace-nowrap" ${firstCellBorder}>
+                      <div class="flex items-center">
+                        ${checkboxHtml}
+                        <button
+                          type="button"
+                          data-open-detail="${escapeHtml(row.filamentType)}"
+                          data-fil-hover="${escapeHtml(row.filamentType)}"
+                          class="dwell-target font-display text-xs font-bold text-white hover:text-cyan-300 transition text-left"
+                          title="Click for full single-screen datasheet · Hold 0.5s for technical summary"
+                        >
+                          <span>${escapeHtml(rawVal)}</span>
+                          <span class="dwell-bar"></span>
+                        </button>
+                        ${brandBadgeHtml}
+                        ${matchHtml}
+                      </div>
+                    </td>
+                  `;
+                }
+
+                if (col.type === 'bool') {
+                  const isYes = String(rawVal).toUpperCase().startsWith('V');
+                  return `
+                    <td class="px-3.5 py-2.5 font-mono text-xs whitespace-nowrap text-center" ${firstCellBorder}>
+                      ${isYes
+                        ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 font-bold text-[11px]">✓ ${escapeHtml(rawVal)}</span>`
+                        : `<span class="text-slate-600">—</span>`}
+                      ${matchHtml}
+                    </td>
+                  `;
+                }
+
+                if (col.type === 'numeric') {
+                  return `
+                    <td class="px-3.5 py-2.5 font-mono text-xs whitespace-nowrap text-slate-200" ${firstCellBorder}>
+                      <span>${escapeHtml(rawVal)}</span>${matchHtml}
+                    </td>
+                  `;
+                }
+
+                const isLongText = ['pros', 'cons', 'useCases'].includes(col.key);
+                return `
+                  <td class="px-3.5 py-2.5 text-xs text-slate-300 ${isLongText ? 'min-w-[220px] max-w-[340px] leading-relaxed' : 'whitespace-nowrap'}" ${firstCellBorder}>
+                    <span>${escapeHtml(rawVal)}</span>${matchHtml}
+                  </td>
+                `;
+              }).join('')}
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 6. Summary Counter
+      if (summary) {
+        const modeTag = state.isCompareIsolated
+          ? `COMPARISON VIEW (${workingRows.length} isolated)`
+          : isSearching
+            ? `RANKED BY MATCH TO "${state.searchQuery}" (${workingRows.length} shown)`
+            : `Showing ${workingRows.length} of ${FILAMENT_DATA.length} filaments · ${state.columns.length} properties`;
+        summary.textContent = modeTag;
+      }
+
+      // 7. Attach Event Listeners for Headers, Hovers, Clicks & Checkboxes
+      thead.querySelectorAll('th[data-sort-col]').forEach(th => {
+        const colKey = th.getAttribute('data-sort-col');
+        const propLabel = th.getAttribute('data-prop-hover');
+        th.addEventListener('click', () => applySortAndReorder(colKey));
+        th.addEventListener('mouseenter', () => startDwellHover(th, 'property', propLabel));
+        th.addEventListener('mouseleave', () => { cancelDwellTimer(); scheduleHideHoverWindow(); });
+      });
+
+      tbody.querySelectorAll('[data-cat-hover]').forEach(el => {
+        const cat = el.getAttribute('data-cat-hover');
+        el.addEventListener('mouseenter', () => startDwellHover(el, 'category', cat));
+        el.addEventListener('mouseleave', () => { cancelDwellTimer(); scheduleHideHoverWindow(); });
+      });
+
+      tbody.querySelectorAll('[data-fil-hover]').forEach(el => {
+        const fil = el.getAttribute('data-fil-hover');
+        el.addEventListener('mouseenter', () => startDwellHover(el, 'filament', fil));
+        el.addEventListener('mouseleave', () => { cancelDwellTimer(); scheduleHideHoverWindow(); });
+      });
+
+      tbody.querySelectorAll('[data-open-detail]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          cancelDwellTimer();
+          hideHoverInfoWindow();
+          openFilamentDetailModal(btn.getAttribute('data-open-detail'));
+        });
+      });
+
+      tbody.querySelectorAll('[data-open-brands]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          cancelDwellTimer();
+          hideHoverInfoWindow();
+          openBrandsComparisonModal(btn.getAttribute('data-open-brands'));
+        });
+      });
+
+      tbody.querySelectorAll('.compare-row-chk').forEach(chk => {
+        chk.addEventListener('change', (e) => {
+          e.stopPropagation();
+          const name = chk.getAttribute('data-compare-fil');
+          if (chk.checked) state.comparedFilaments.add(name);
+          else state.comparedFilaments.delete(name);
+          syncControlsUI();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 13. LIVE GOOGLE SHEETS SYNCHRONIZATION
+    // =========================================================================
+    function applyLiveSheetPayload(payload, silent = false) {
+      if (!payload || payload.error) {
+        if (payload && payload.error) {
+          document.getElementById('sourceMetaText').textContent = `FALLBACK DATA · ${payload.error}`;
+        }
+        return;
+      }
+
+      if (Array.isArray(payload.columns) && payload.columns.length > 0) {
+        ORIGINAL_COLUMNS = payload.columns;
+        if (state.sortColumnKey && ORIGINAL_COLUMNS.some(c => c.key === state.sortColumnKey)) {
+          const targetCol = ORIGINAL_COLUMNS.find(c => c.key === state.sortColumnKey);
+          state.columns = [targetCol, ...ORIGINAL_COLUMNS.filter(c => c.key !== state.sortColumnKey)];
+        } else {
+          state.columns = [...ORIGINAL_COLUMNS];
+        }
+      }
+
+      if (Array.isArray(payload.filaments) && payload.filaments.length > 0) {
+        FILAMENT_DATA = payload.filaments;
+      }
+
+      if (payload.categoryInformation && Object.keys(payload.categoryInformation).length > 0) {
+        CATEGORY_INFO_SHEET = { ...CATEGORY_INFO_SHEET, ...payload.categoryInformation };
+      }
+
+      if (payload.filamentInformation && Object.keys(payload.filamentInformation).length > 0) {
+        FILAMENT_INFO_SHEET = { ...FILAMENT_INFO_SHEET, ...payload.filamentInformation };
+      }
+
+      if (payload.propertyInformation && Object.keys(payload.propertyInformation).length > 0) {
+        PROPERTY_INFO_SHEET = { ...PROPERTY_INFO_SHEET, ...payload.propertyInformation };
+      }
+
+      if (payload.brandsComparison && Object.keys(payload.brandsComparison).length > 0) {
+        BRANDS_COMPARISON_DATA = { ...BRANDS_COMPARISON_DATA, ...payload.brandsComparison };
+      }
+
+      if (Array.isArray(payload.newFilaments) && payload.newFilaments.length > 0) {
+        NEW_FILAMENTS_DATA = payload.newFilaments;
+      }
+
+      if (payload.brandScanStatus) {
+        state.brandScanStatus = payload.brandScanStatus;
+      }
+
+      populateParamDropdowns();
+      renderNewFilamentsBox();
+      updateBrandScanButtonUI(false);
+      renderCategoryFilterBar();
+      syncControlsUI();
+      updateLimitsSummaryUI();
+      renderMainTable();
+
+      const metaText = `LIVE GOOGLE SHEET SYNCED · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} COLUMNS`;
+      document.getElementById('sourceMetaText').textContent = metaText;
+      document.getElementById('endpointStatusMsg').textContent = `Connected directly to your Google Sheet (${FILAMENT_DATA.length} rows, ${ORIGINAL_COLUMNS.length} columns loaded).`;
+
+      if (!silent) showToast(`Synced ${FILAMENT_DATA.length} filaments from Google Sheet!`);
+    }
+
+    function loadLiveGoogleSheetData(showToastOnDone = false) {
+      const hasAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
+      const externalUrl = String(APPS_SCRIPT_WEBAPP_URL || '').trim();
+      const refreshBtn = document.getElementById('refreshLiveSheetBtn');
+
+      if (!hasAppsScript && externalUrl) {
+        if (refreshBtn) refreshBtn.classList.remove('hidden');
+        document.getElementById('sourceMetaText').textContent = 'SYNCING LIVE GOOGLE SHEET...';
+        const fetchUrl = externalUrl + (externalUrl.includes('?') ? '&' : '?') + 'format=json';
+        fetch(fetchUrl)
+          .then(r => r.json())
+          .then(payload => applyLiveSheetPayload(payload, !showToastOnDone))
+          .catch(err => {
+            const msg = String(err && err.message ? err.message : err);
+            document.getElementById('sourceMetaText').textContent = `BUILT-IN FALLBACK (${FILAMENT_DATA.length} ROWS) · SYNC WARNING`;
+            document.getElementById('endpointStatusMsg').textContent = `Could not fetch live sheet from Web App URL: ${msg}`;
+          });
+        return;
+      }
+
+      if (!hasAppsScript) {
+        document.getElementById('sourceMetaText').textContent = `PREVIEW MODE · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} COLUMNS`;
+        document.getElementById('endpointStatusMsg').textContent = 'Running in standalone preview mode. Deploy via Extensions > Apps Script or set APPS_SCRIPT_WEBAPP_URL for GitHub Pages.';
+        return;
+      }
+
+      if (!hasAppsScript) {
+        document.getElementById('sourceMetaText').textContent = `PREVIEW MODE · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} COLUMNS`;
+        document.getElementById('endpointStatusMsg').textContent = 'Running in standalone preview mode. Paste your Apps Script /exec URL into APPS_SCRIPT_WEBAPP_URL for GitHub Pages / Cloudflare Pages, or deploy via Extensions > Apps Script.';
+        return;
+      }
+
+      if (refreshBtn) refreshBtn.classList.remove('hidden');
+      document.getElementById('sourceMetaText').textContent = 'SYNCING LIVE GOOGLE SHEET...';
+
+      google.script.run
+        .withSuccessHandler((payload) => applyLiveSheetPayload(payload, !showToastOnDone))
+        .withFailureHandler((err) => {
+          const msg = String(err && err.message ? err.message : err);
+          document.getElementById('sourceMetaText').textContent = `BUILT-IN FALLBACK (${FILAMENT_DATA.length} ROWS) · SYNC WARNING`;
+          document.getElementById('endpointStatusMsg').textContent = `Could not fetch live sheet: ${msg}`;
+        })
+        .getSheetDataForApp();
+    }
+
+    // =========================================================================
+    // 14. INITIALIZATION & EVENT WIRING
+    // =========================================================================
+    function initApp() {
+      // Render immediately with built-in data so table is ALWAYS visible on load
+      populateParamDropdowns();
+      renderNewFilamentsBox();
+      updateBrandScanButtonUI(false);
+      renderCategoryFilterBar();
+      syncControlsUI();
+      updateLimitsSummaryUI();
+      renderMainTable();
+
+      // Sync Modal & API Key
+      const apiInput = document.getElementById('clientApiKeyInput');
+      if (apiInput && state.clientApiKey) apiInput.value = state.clientApiKey;
+
+      document.getElementById('openSyncModalBtn').addEventListener('click', () => {
+        const m = document.getElementById('syncModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+      document.getElementById('closeSyncModalBtn').addEventListener('click', () => {
+        const m = document.getElementById('syncModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+      document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
+        state.clientApiKey = String(document.getElementById('clientApiKeyInput').value || '').trim();
+        safeSetStorage('filament_matrix_gemini_key', state.clientApiKey);
+        showToast(state.clientApiKey ? 'Browser Gemini API key saved.' : 'Browser key cleared (using Apps Script Property).');
+      });
+
+      document.getElementById('refreshLiveSheetBtn').addEventListener('click', () => loadLiveGoogleSheetData(true));
+
+      // NEW Spotlight Brand Scanner
+      document.getElementById('scanNewBrandsBtn').addEventListener('click', runBrandNewFilamentScan);
+      document.getElementById('dismissScanBannerBtn').addEventListener('click', () => {
+        document.getElementById('newFilamentScanBanner').classList.add('hidden');
+      });
+
+      // Recommender Events
+      document.getElementById('runRecommendBtn').addEventListener('click', runPartRecommender);
+      document.getElementById('partDemandsInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') runPartRecommender();
+      });
+      document.querySelectorAll('.preset-demand-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('partDemandsInput').value = btn.getAttribute('data-prompt') || '';
+          runPartRecommender();
+        });
+      });
+      document.getElementById('clearRecommendBtn').addEventListener('click', () => {
+        document.getElementById('recommendationsPanel').classList.add('hidden');
+        state.lastRecommendedNames = [];
+      });
+      document.getElementById('compareRecommendedBtn').addEventListener('click', () => {
+        if (state.lastRecommendedNames.length === 0) return;
+        state.comparedFilaments = new Set(state.lastRecommendedNames);
+        state.isCompareSelectMode = false;
+        state.isCompareIsolated = true;
+        syncControlsUI();
+        renderMainTable();
+        showToast(`Isolated ${state.comparedFilaments.size} recommended filaments for side-by-side comparison.`);
+      });
+
+      // Limitations Modal Events
+      document.getElementById('openLimitsModalBtn').addEventListener('click', openLimitsModal);
+      document.getElementById('closeLimitsModalBtn').addEventListener('click', closeLimitsModal);
+      document.getElementById('applyLimitsModalBtn').addEventListener('click', () => {
+        closeLimitsModal();
+        showToast(`Limitations applied (${getEligibleFilamentsForRecommender().length} eligible filaments).`);
+      });
+      document.getElementById('resetAllLimitsBtn').addEventListener('click', resetAllRecommenderLimits);
+      document.getElementById('quickResetLimitsBtn').addEventListener('click', () => {
+        resetAllRecommenderLimits();
+        showToast('All recommender limitations cleared.');
+      });
+      document.getElementById('limitsSelectAllBtn').addEventListener('click', () => {
+        state.limits.excludedFilaments.clear();
+        renderLimitsCategoryTree();
+        updateLimitsSummaryUI();
+      });
+      document.getElementById('limitsClearAllBtn').addEventListener('click', () => {
+        FILAMENT_DATA.forEach(r => state.limits.excludedFilaments.add(r.filamentType));
+        renderLimitsCategoryTree();
+        updateLimitsSummaryUI();
+      });
+
+      // Hardware Checkboxes & Sliders
+      const bindHardwareChange = (id, handler) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          handler(el);
+          syncHardwareControlsDOM();
+          updateLimitsSummaryUI();
+        });
+        el.addEventListener('change', () => {
+          handler(el);
+          syncHardwareControlsDOM();
+          updateLimitsSummaryUI();
+        });
+      };
+
+      bindHardwareChange('limitEnableHardwareChk', (el) => { state.limits.enforceHardware = el.checked; });
+      bindHardwareChange('limitClosedPrinterChk', (el) => { state.limits.enforceHardware = true; state.limits.closedPrinter = el.checked; });
+      bindHardwareChange('limitHardenedNozzleChk', (el) => { state.limits.enforceHardware = true; state.limits.hardenedNozzle = el.checked; });
+      bindHardwareChange('limitVocFilterChk', (el) => { state.limits.enforceHardware = true; state.limits.vocFiltration = el.checked; });
+      bindHardwareChange('limitSpecialPrinterChk', (el) => { state.limits.enforceHardware = true; state.limits.specialPrinter = el.checked; });
+      bindHardwareChange('limitMaxNozzleSlider', (el) => { state.limits.enforceHardware = true; state.limits.maxNozzleTemp = Number(el.value); });
+      bindHardwareChange('limitMaxBedSlider', (el) => { state.limits.enforceHardware = true; state.limits.maxBedTemp = Number(el.value); });
+      bindHardwareChange('limitChamberHeaterChk', (el) => {
+        state.limits.enforceHardware = true;
+        state.limits.chamberHeater = el.checked;
+        if (el.checked) state.limits.closedPrinter = true;
+      });
+      bindHardwareChange('limitChamberTempSlider', (el) => { state.limits.enforceHardware = true; state.limits.maxChamberTemp = Number(el.value); });
+
+      // Search & Sort Controls
+      document.getElementById('searchParamSelect').addEventListener('change', (e) => {
+        state.searchColumnKey = e.target.value;
+        if (state.searchQuery.trim()) {
+          state.sortColumnKey = null;
+          renderMainTable();
+        }
+      });
+      document.getElementById('searchValueInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        if (state.searchQuery.trim()) state.sortColumnKey = null;
+        syncControlsUI();
+        renderMainTable();
+      });
+      document.getElementById('clearSearchBtn').addEventListener('click', () => {
+        state.searchQuery = '';
+        document.getElementById('searchValueInput').value = '';
+        syncControlsUI();
+        renderMainTable();
+      });
+
+      document.getElementById('sortParamSelect').addEventListener('change', (e) => {
+        applySortAndReorder(e.target.value, state.sortDirection);
+      });
+      document.getElementById('sortDirToggleBtn').addEventListener('click', () => {
+        const nextDir = state.sortDirection === 'asc' ? 'desc' : 'asc';
+        if (state.sortColumnKey) applySortAndReorder(state.sortColumnKey, nextDir);
+        else {
+          state.sortDirection = nextDir;
+          syncControlsUI();
+        }
+      });
+      document.getElementById('resetSortBtn').addEventListener('click', resetColumnOrderAndSort);
+
+      // Compare Mode Controls
+      document.getElementById('compareModeBtn').addEventListener('click', () => {
+        if (!state.isCompareSelectMode && !state.isCompareIsolated) {
+          state.isCompareSelectMode = true;
+          state.comparedFilaments.clear();
+          syncControlsUI();
+          renderMainTable();
+          showToast('Check the filaments you want to compare, then click "Compare".');
+        } else if (state.isCompareSelectMode) {
+          if (state.comparedFilaments.size < 2) {
+            showToast('Select at least 2 filaments using the checkboxes first.');
+            return;
+          }
+          state.isCompareSelectMode = false;
+          state.isCompareIsolated = true;
+          syncControlsUI();
+          renderMainTable();
+        } else if (state.isCompareIsolated) {
+          state.isCompareIsolated = false;
+          state.isCompareSelectMode = true;
+          syncControlsUI();
+          renderMainTable();
+        }
+      });
+      document.getElementById('exitCompareBtn').addEventListener('click', () => {
+        state.isCompareSelectMode = false;
+        state.isCompareIsolated = false;
+        state.comparedFilaments.clear();
+        syncControlsUI();
+        renderMainTable();
+      });
+
+      // Hover Window & Modals Close Events
+      const hoverWin = document.getElementById('hoverInfoWindow');
+      hoverWin.addEventListener('mouseenter', cancelHideHoverWindow);
+      hoverWin.addEventListener('mouseleave', scheduleHideHoverWindow);
+      document.getElementById('closeHoverWindowBtn').addEventListener('click', hideHoverInfoWindow);
+
+      document.getElementById('closeDetailModalBtn').addEventListener('click', closeFilamentDetailModal);
+      document.getElementById('closeBrandsModalBtn').addEventListener('click', closeBrandsModal);
+      document.getElementById('verifyLivePricesBtn').addEventListener('click', verifyLivePricesForActiveFilament);
+
+      // Backdrop click & Escape key to close modals
+      [
+        ['filamentDetailModal', closeFilamentDetailModal],
+        ['brandsModal', closeBrandsModal],
+        ['limitsModal', closeLimitsModal],
+        ['syncModal', () => {
+          const m = document.getElementById('syncModal');
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+        }]
+      ].forEach(([id, closeFn]) => {
+        const el = document.getElementById(id);
+        el.addEventListener('click', (e) => {
+          if (e.target === el) closeFn();
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeFilamentDetailModal();
+          closeBrandsModal();
+          closeLimitsModal();
+          const sm = document.getElementById('syncModal');
+          sm.classList.add('hidden');
+          sm.classList.remove('flex');
+          hideHoverInfoWindow();
+        }
+      });
+
+      // Finally, pull live data from Google Sheets if running inside Apps Script
+      loadLiveGoogleSheetData(false);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
