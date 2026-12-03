@@ -155,20 +155,13 @@
           </h1>
           <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span id="sourceMetaText">INITIALIZING DATASHEET...</span>
+            <span id="sourceMetaText">POLYMER DATASHEET</span>
           </div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="refreshLiveSheetBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 font-mono text-xs font-semibold transition flex items-center gap-1.5">
-          <span>↻</span>
-          <span>Sync Sheet</span>
-        </button>
-        <button id="openSyncModalBtn" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/40 font-mono text-xs font-semibold transition flex items-center gap-1.5">
-          <span>⚡</span>
-          <span>Sheet Sync &amp; AI Key</span>
-        </button>
+      <div class="text-[11px] font-mono text-slate-400 hidden sm:block">
+        Hold cursor 0.5s over any category, filament, or property for details
       </div>
     </div>
   </header>
@@ -181,7 +174,7 @@
   <!-- ===================================================================== -->
   <main class="max-w-[1680px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
 
-    <!-- 0. "NEW" FILAMENTS 30-DAY SPOTLIGHT & GEMINI BRAND SCANNER -->
+    <!-- 0. "NEW" FILAMENTS 30-DAY SPOTLIGHT & BRAND SCANNER -->
     <section id="newFilamentsSection" class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3 border-emerald-400/35">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2.5">
@@ -206,13 +199,7 @@
         </div>
       </div>
 
-      <!-- Weekly Cooldown Status Notice -->
-      <div id="scanCooldownNotice" class="hidden text-[11px] font-mono text-slate-400 flex items-center gap-1.5">
-        <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
-        <span id="scanCooldownNoticeText"></span>
-      </div>
-
-      <!-- Notification Banner When Gemini Detects / Scans New Filaments -->
+      <!-- Notification Banner When Brand Scan Runs -->
       <div id="newFilamentScanBanner" class="hidden px-3.5 py-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/40 text-emerald-200 font-mono text-xs flex flex-wrap items-center justify-between gap-2">
         <span id="newFilamentScanBannerText"></span>
         <button id="dismissScanBannerBtn" type="button" class="text-emerald-300 hover:text-white text-xs px-1.5 py-0.5 rounded bg-emerald-900/60">✕</button>
@@ -377,7 +364,7 @@
   <!-- ===================================================================== -->
   <div id="hoverInfoWindow" class="fixed z-50 hidden w-80 sm:w-96 max-w-[92vw] rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-cyan-400/50 shadow-2xl shadow-cyan-950/60 overflow-hidden pointer-events-auto">
     <div class="px-4 py-2.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-2">
-      <span id="hoverSheetSourceBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase border">SHEET</span>
+      <span id="hoverSheetSourceBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase border">SPECIFICATION</span>
       <button id="closeHoverWindowBtn" type="button" class="text-slate-400 hover:text-white text-xs px-1.5 py-0.5 rounded bg-slate-800/80">✕</button>
     </div>
     <div class="p-4 space-y-2.5 text-xs text-slate-300 leading-relaxed max-h-[60vh] overflow-y-auto">
@@ -423,7 +410,7 @@
         <div>
           <div class="flex items-center gap-2">
             <span id="brandsModalTypeBadge" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase border"></span>
-            <span class="text-[11px] font-mono text-slate-400">Same Telemetry Grid · Live Verification Ready</span>
+            <span class="text-[11px] font-mono text-slate-400">Manufacturer Specifications &amp; Pricing</span>
           </div>
           <h2 id="brandsModalTitle" class="font-display text-lg font-bold text-white mt-1"></h2>
         </div>
@@ -448,52 +435,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 3: GOOGLE SHEET SYNC & OPTIONAL GEMINI API KEY                  -->
-  <!-- ===================================================================== -->
-  <div id="syncModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-5">
-    <div class="glass-panel w-full max-w-2xl max-h-[90vh] rounded-2xl overflow-hidden flex flex-col border-cyan-400/40">
-      <div class="px-5 py-4 bg-slate-950/95 border-b border-slate-800 flex items-center justify-between">
-        <div>
-          <h2 class="font-display text-base sm:text-lg font-bold text-white">Google Sheets Sync &amp; AI Key</h2>
-          <p class="text-xs font-mono text-slate-400">Live connection status &amp; smart features configuration</p>
-        </div>
-        <button id="closeSyncModalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs">✕ Close</button>
-      </div>
-
-      <div class="p-5 overflow-y-auto space-y-4 text-xs">
-        <div class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1.5">
-          <div class="font-mono font-bold text-emerald-300 uppercase">Current Sync Status</div>
-          <p id="endpointStatusMsg" class="font-mono text-slate-300">Checking environment...</p>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-slate-950/90 border border-purple-500/30 space-y-2.5">
-          <div class="font-mono font-bold text-purple-300 uppercase">Optional Browser Gemini API Key (Fallback if not set in Script Properties)</div>
-          <p class="text-slate-400 leading-relaxed">
-            If you saved <code class="text-cyan-300">GEMINI_API_KEY</code> inside Apps Script <strong>Project Settings → Script Properties</strong>, leave this blank! Otherwise, you can store a key locally in this browser.
-          </p>
-          <div class="flex gap-2">
-            <input id="clientApiKeyInput" type="password" placeholder="AIzaSy..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs text-white focus:outline-none focus:border-purple-400" />
-            <button id="saveApiKeyBtn" type="button" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-mono text-xs font-bold transition">Save Key</button>
-          </div>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2">
-          <div class="font-mono font-bold text-cyan-300 uppercase">Supported Google Sheet Tabs (Auto-Detected)</div>
-          <ul class="list-disc list-inside text-slate-300 space-y-1 font-mono text-[11px]">
-            <li><span class="text-white">filament table</span> — All columns auto-detected (including any new properties you add)</li>
-            <li><span class="text-white">category information</span> — 0.5s hover explanations for Category badges</li>
-            <li><span class="text-white">filament information</span> — 0.5s hover technical dossiers &amp; Detail Modal notes</li>
-            <li><span class="text-white">property information</span> — 0.5s hover explanations on every Table Header &amp; Detail Card</li>
-            <li><span class="text-white">brands comparison</span> — Full manufacturer matrix (◈ BRANDS+)</li>
-            <li><span class="text-white">new filaments</span> — 30-day "NEW" spotlight box auto-updated by Gemini brand scans</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL 4: RECOMMENDER LIMITATIONS & PRINTER CAPABILITIES               -->
+  <!-- MODAL 3: RECOMMENDER LIMITATIONS & PRINTER CAPABILITIES               -->
   <!-- ===================================================================== -->
   <div id="limitsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-5">
     <div class="glass-panel w-full max-w-5xl max-h-[90vh] rounded-2xl overflow-hidden flex flex-col border-purple-400/40">
@@ -637,15 +579,10 @@
   <!-- APPLICATION LOGIC                                                     -->
   <!-- ===================================================================== -->
   <script>
-    // =========================================================================
-    // 0. EXTERNAL STATIC-HOST BRIDGE (FOR GITHUB PAGES / CLOUDFLARE / NETLIFY)
-    // =========================================================================
-    // Paste your deployed Google Apps Script Web App URL (ending in /exec) here
-    // when hosting index.html on GitHub Pages. Leave empty when inside Apps Script.
-    const APPS_SCRIPT_WEBAPP_URL = "[https://script.google.com/macros/s/AKfycbz7F1Fm5BPUvMrgWT-I6QM6vqOtH58pfYI_58_yc0nmGWzMipnq6TY4vrqj5QdaeW6bVA/exec]";
+    const APPS_SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz7F1Fm5BPUvMrgWT-I6QM6vqOtH58pfYI_58_yc0nmGWzMipnq6TY4vrqj5QdaeW6bVA/exec";
 
     // =========================================================================
-    // 1. DEFAULT COLUMN DEFINITIONS (AUTO-REPLACED BY LIVE GOOGLE SHEET COLUMNS)
+    // 1. DEFAULT COLUMN DEFINITIONS
     // =========================================================================
     let ORIGINAL_COLUMNS = [
       { key: 'category', label: 'Category', type: 'text' },
@@ -671,7 +608,7 @@
     ];
 
     // =========================================================================
-    // 2. CATEGORY COLOR PALETTE (MATCHES SHEET FAMILY COLORS + AUTO-FALLBACK)
+    // 2. CATEGORY COLOR PALETTE
     // =========================================================================
     const CATEGORY_PALETTE = {
       'Commodity': {
@@ -733,7 +670,7 @@
     }
 
     // =========================================================================
-    // 3. BUILT-IN FALLBACK DATA (AUTOMATICALLY OVERRIDDEN BY LIVE GOOGLE SHEET)
+    // 3. BUILT-IN BASELINE DATA
     // =========================================================================
     let FILAMENT_DATA = [
       { category: 'Commodity', filamentType: 'PLA', priceRange: '$15 - $25', tg: '55 - 60°C', bedTemp: '50 - 60', hotendTemp: '190 - 220', chamberTemp: 'Ambient', dryingTemp: '45°C (4h)', annealingTemp: '70 - 80°C (30m)', tensileStrength: '50 - 65', zAxisStrength: '25 - 35', stiffness: '3.2 - 3.5', elongation: '3 - 6%', enclosure: '-', specialPrinter: '-', hardenedNozzle: '-', harmfulFumes: '-', pros: 'Easiest to print, high stiffness, low warp, crisp detail', cons: 'Low heat resistance, brittle under impact, degrades outdoors', useCases: 'Visual prototypes, models, indoor organizers, fixtures' },
@@ -885,7 +822,6 @@
       activeBrandFilament: null,
       lastRecommendedNames: [],
       brandScanStatus: null,
-      clientApiKey: safeGetStorage('filament_matrix_gemini_key'),
       limits: {
         excludedFilaments: new Set(),
         expandedCategories: new Set(),
@@ -902,7 +838,7 @@
     };
 
     // =========================================================================
-    // 5. UTILITY HELPERS (ESCAPING, CASE-INSENSITIVE LOOKUP, NUMERIC PARSING)
+    // 5. UTILITY HELPERS
     // =========================================================================
     function escapeHtml(val) {
       return String(val ?? '')
@@ -1086,7 +1022,7 @@
       title.textContent = key;
 
       if (type === 'category') {
-        badge.textContent = 'SHEET: category information';
+        badge.textContent = 'CATEGORY PROFILE';
         badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase border bg-emerald-500/15 text-emerald-300 border-emerald-400/40';
         const info = lookupCaseInsensitive(CATEGORY_INFO_SHEET, key);
         if (info) {
@@ -1097,10 +1033,10 @@
             renderInfoBlock(info.difficultyLabel || 'Printability', info.printDifficulty, 'text-amber-300') +
             extras;
         } else {
-          content.innerHTML = renderInfoBlock('Category Overview', `No entry found yet for "${key}" in the "category information" tab.`, 'text-slate-400');
+          content.innerHTML = renderInfoBlock('Category Overview', `${key} polymer family.`, 'text-slate-400');
         }
       } else if (type === 'filament') {
-        badge.textContent = 'SHEET: filament information';
+        badge.textContent = 'POLYMER DOSSIER';
         badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase border bg-purple-500/15 text-purple-300 border-purple-400/40';
         const info = lookupCaseInsensitive(FILAMENT_INFO_SHEET, key);
         const row = FILAMENT_DATA.find(r => r.filamentType.toLowerCase() === String(key).toLowerCase());
@@ -1118,10 +1054,10 @@
             renderInfoBlock('Pros', row.pros, 'text-emerald-300') +
             renderInfoBlock('General Use Cases', row.useCases, 'text-cyan-300');
         } else {
-          content.innerHTML = renderInfoBlock('Filament Dossier', `Add a row for "${key}" in the "filament information" sheet.`, 'text-slate-400');
+          content.innerHTML = renderInfoBlock('Filament Dossier', `Detailed specifications for ${key}.`, 'text-slate-400');
         }
       } else if (type === 'property') {
-        badge.textContent = 'SHEET: property information';
+        badge.textContent = 'PROPERTY SPECIFICATION';
         badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase border bg-cyan-500/15 text-cyan-300 border-cyan-400/40';
         const info = lookupCaseInsensitive(PROPERTY_INFO_SHEET, key);
         if (info) {
@@ -1132,7 +1068,7 @@
             renderInfoBlock(info.impactLabel || 'Engineering & Print Impact', info.engineeringImpact, 'text-purple-300') +
             extras;
         } else {
-          content.innerHTML = renderInfoBlock('Property Explanation', `Add "${key}" to the "property information" sheet tab to display its custom explanation here.`, 'text-slate-400');
+          content.innerHTML = renderInfoBlock('Property Specification', `Measured material property: ${key}.`, 'text-slate-400');
         }
       }
 
@@ -1158,12 +1094,12 @@
     }
 
     // =========================================================================
-    // 7. FULL FILAMENT DATASHEET MODAL (SINGLE-SCREEN, NO SIDEWAYS SCROLL)
+    // 7. FULL FILAMENT DATASHEET MODAL
     // =========================================================================
     function openFilamentDetailModal(filamentName) {
       const row = FILAMENT_DATA.find(r => r.filamentType.toLowerCase() === String(filamentName).toLowerCase());
       if (!row) {
-        showToast(`Filament "${filamentName}" is not currently in the main table.`);
+        showToast(`Filament "${filamentName}" is not currently listed.`);
         return;
       }
 
@@ -1270,7 +1206,7 @@
         if (blocks) {
           dossierHtml = `
             <div class="space-y-2 pt-1">
-              <h3 class="font-mono text-[11px] font-bold uppercase tracking-wider text-purple-300 border-b border-purple-500/30 pb-1">Technical Dossier (filament information)</h3>
+              <h3 class="font-mono text-[11px] font-bold uppercase tracking-wider text-purple-300 border-b border-purple-500/30 pb-1">Technical Dossier &amp; Processing Notes</h3>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${blocks}</div>
             </div>
           `;
@@ -1331,7 +1267,7 @@
       state.activeBrandFilament = { filamentName, isBrandsPlus, items };
 
       const badge = document.getElementById('brandsModalTypeBadge');
-      badge.textContent = isBrandsPlus ? '◈ BRANDS+ (Full Sheet Matrix)' : '◇ BRANDS (Price Comparison)';
+      badge.textContent = isBrandsPlus ? '◈ BRANDS+ (Full Matrix)' : '◇ BRANDS (Price Comparison)';
       badge.className = isBrandsPlus
         ? 'px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase border bg-cyan-500/20 text-cyan-300 border-cyan-400/50'
         : 'px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase border bg-slate-800 text-slate-300 border-slate-600';
@@ -1415,7 +1351,7 @@
       btn.disabled = true;
       btn.innerHTML = '<span>⟳</span><span>Checking Live Prices...</span>';
       statusBar.classList.remove('hidden');
-      statusBar.textContent = `Querying current retail prices for ${filamentName} via Gemini...`;
+      statusBar.textContent = `Querying current retail prices for ${filamentName}...`;
 
       try {
         const listStr = items.map((b, i) => `${i}: ${b.brand} - ${b.product} (listed: ${b.price})`).join('\n');
@@ -1427,7 +1363,7 @@
         });
         const rawText = res?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '';
         const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-        if (!jsonMatch) throw new Error('Could not parse live price verification response.');
+        if (!jsonMatch) throw new Error('Could not parse price verification response.');
         const parsed = JSON.parse(jsonMatch[0]);
 
         (parsed.checks || []).forEach(chk => {
@@ -1445,7 +1381,7 @@
         const groundingChunks = res?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
         const isLiveWeb = !res?._groundingFallback && groundingChunks.length > 0;
         const badgeHtml = isLiveWeb
-          ? `<span class="inline-block px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold mr-2">✓ LIVE GOOGLE SEARCH</span>`
+          ? `<span class="inline-block px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold mr-2">✓ LIVE WEB SEARCH</span>`
           : `<span class="inline-block px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/40 font-bold mr-2">ℹ AI MARKET ESTIMATE</span>`;
 
         let sourcesHtml = '';
@@ -1460,10 +1396,7 @@
 
         statusBar.innerHTML = `<div>${badgeHtml}<span>${escapeHtml(parsed.summary || 'Price check complete.')} (${new Date().toLocaleTimeString()})</span></div>${sourcesHtml}`;
       } catch (err) {
-        const msg = String(err && err.message ? err.message : err);
-        statusBar.textContent = msg.includes('NO_API_KEY')
-          ? '⚠ Add your Gemini API key in Apps Script Project Settings > Script Properties (GEMINI_API_KEY) or in Sheet Sync & AI Key to run price checks.'
-          : `⚠ Live verification unavailable: ${msg}`;
+        statusBar.textContent = '⚠ Live price check is temporarily unavailable. Please try again later.';
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<span>✓</span><span>Verify Live Prices</span>';
@@ -1471,7 +1404,7 @@
     }
 
     // =========================================================================
-    // 9. UNIVERSAL GEMINI AI CALLER (APPS SCRIPT SERVER PROXY OR BROWSER KEY)
+    // 9. UNIVERSAL AI PROXY CALLER
     // =========================================================================
     async function callGeminiUniversal(payload) {
       if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -1479,20 +1412,19 @@
           google.script.run
             .withSuccessHandler(resolve)
             .withFailureHandler(reject)
-            .callGeminiFromAppsScript(payload, state.clientApiKey || '');
+            .callGeminiFromAppsScript(payload, '');
         });
       }
 
       const externalUrl = String(APPS_SCRIPT_WEBAPP_URL || '').trim();
       if (externalUrl) {
-        // Use text/plain so GitHub Pages -> Apps Script avoids CORS preflight rejection
         const resp = await fetch(externalUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'gemini',
             payload,
-            clientApiKey: state.clientApiKey || ''
+            clientApiKey: ''
           })
         });
         const data = await resp.json();
@@ -1500,45 +1432,7 @@
         return data;
       }
 
-      if (!state.clientApiKey) {
-        throw new Error('NO_API_KEY');
-      }
-
-      const modelsToTry = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
-      let lastErr = '';
-
-      for (const modelName of modelsToTry) {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(state.clientApiKey)}`;
-        const resp = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-
-        if (resp.ok) return resp.json();
-
-        const errText = await resp.text();
-        if (payload?.tools?.length && (resp.status === 400 || resp.status === 403 || resp.status === 429)) {
-          const { tools, ...noToolsPayload } = payload;
-          const retryResp = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(noToolsPayload)
-          });
-          if (retryResp.ok) {
-            const parsed = await retryResp.json();
-            parsed._groundingFallback = true;
-            return parsed;
-          }
-          lastErr = `GEMINI_HTTP_${retryResp.status}: ${await retryResp.text()}`;
-        } else {
-          lastErr = `GEMINI_HTTP_${resp.status}: ${errText}`;
-        }
-
-        if (resp.status !== 404) break;
-      }
-
-      throw new Error(lastErr || 'GEMINI_REQUEST_FAILED');
+      throw new Error('SERVICE_UNAVAILABLE');
     }
 
     // =========================================================================
@@ -1709,7 +1603,6 @@
         `;
       }).join('');
 
-      // Set indeterminate visual state & bind events
       container.querySelectorAll('.limit-cat-chk').forEach(chk => {
         if (chk.getAttribute('data-indeterminate') === '1') chk.indeterminate = true;
         chk.addEventListener('change', () => {
@@ -1802,7 +1695,6 @@
         const hdtStats = extractRangeStats(row.hdt045) || tgStats;
         const priceStats = extractRangeStats(row.priceRange);
         const stiffStats = extractRangeStats(row.stiffness);
-        const tensileStats = extractRangeStats(row.tensileStrength);
         const zStats = extractRangeStats(row.zAxisStrength);
         const elongStats = extractRangeStats(row.elongation);
 
@@ -1889,7 +1781,6 @@
           reasons.push(`solid Z-axis layer adhesion (${row.zAxisStrength} MPa)`);
         }
 
-        // Keyword overlap boost
         const words = q.split(/[^a-z0-9]+/).filter(w => w.length >= 4);
         let overlap = 0;
         words.forEach(w => { if (blob.includes(w)) overlap++; });
@@ -1958,7 +1849,6 @@
                 ${escapeHtml(rec.filamentType)}
               </h3>
 
-              <!-- Why It Fits Your Use Case Box -->
               <div class="p-2.5 rounded-lg bg-purple-950/30 border border-purple-500/30 space-y-1">
                 <div class="font-mono text-[10px] uppercase tracking-wider text-purple-300 font-bold">Why it fits your use case</div>
                 <p class="text-[11px] text-slate-200 leading-relaxed">${escapeHtml(rec.whyFits || rec.reason || '')}</p>
@@ -2045,7 +1935,7 @@
         if (recs.length === 0) throw new Error('No valid matching filaments returned');
         renderRecommendationCards(
           recs.slice(0, 4),
-          `<span class="text-emerald-300 font-bold">✦ Gemini AI Engineering Match</span> · Evaluated ${pool.length} eligible filament(s)`
+          `<span class="text-emerald-300 font-bold">✦ AI Engineering Match</span> · Evaluated ${pool.length} eligible filament(s)`
         );
       } catch (err) {
         const fallbackRecs = runLocalTelemetryRecommender(query, pool);
@@ -2060,7 +1950,7 @@
     }
 
     // =========================================================================
-    // 11. 30-DAY "NEW" FILAMENTS SPOTLIGHT & GEMINI MAJOR BRAND SCANNER
+    // 11. 30-DAY "NEW" FILAMENTS SPOTLIGHT & MAJOR BRAND SCANNER
     // =========================================================================
     function renderNewFilamentsBox() {
       const box = document.getElementById('newFilamentsScrollBox');
@@ -2137,19 +2027,16 @@
 
     function getActiveBrandScanStatus() {
       if (state.brandScanStatus) return state.brandScanStatus;
-      const hasBackend = (typeof google !== 'undefined' && google.script && google.script.run) || Boolean(String(APPS_SCRIPT_WEBAPP_URL || '').trim());
-      if (!hasBackend) {
-        const localTs = Number(safeGetStorage('filament_matrix_last_scan_ts') || 0);
-        const cooldownMs = 7 * 24 * 60 * 60 * 1000;
-        if (localTs && (Date.now() - localTs) < cooldownMs) {
-          const nextIso = new Date(localTs + cooldownMs).toISOString().slice(0, 10);
-          return {
-            alreadyActivatedThisWeek: true,
-            lastScanDate: new Date(localTs).toISOString().slice(0, 10),
-            nextAvailableDate: nextIso,
-            daysRemaining: Math.max(1, Math.ceil((cooldownMs - (Date.now() - localTs)) / (24 * 60 * 60 * 1000)))
-          };
-        }
+      const localTs = Number(safeGetStorage('filament_matrix_last_scan_ts') || 0);
+      const cooldownMs = 7 * 24 * 60 * 60 * 1000;
+      if (localTs && (Date.now() - localTs) < cooldownMs) {
+        const nextIso = new Date(localTs + cooldownMs).toISOString().slice(0, 10);
+        return {
+          alreadyActivatedThisWeek: true,
+          lastScanDate: new Date(localTs).toISOString().slice(0, 10),
+          nextAvailableDate: nextIso,
+          daysRemaining: Math.max(1, Math.ceil((cooldownMs - (Date.now() - localTs)) / (24 * 60 * 60 * 1000)))
+        };
       }
       return { alreadyActivatedThisWeek: false };
     }
@@ -2170,14 +2057,14 @@
         btn.disabled = true;
         btn.className = 'px-3 py-1.5 rounded-xl bg-slate-800/70 text-slate-400 border border-slate-700/80 font-mono text-xs font-semibold transition flex items-center gap-1.5 opacity-55 cursor-not-allowed';
         btn.title = status.nextAvailableDate
-          ? `Already activated this week (${status.lastScanDate || 'recently'}). Next available: ${status.nextAvailableDate}`
-          : 'New filament search has already been activated this week (global 7-day limit for all users).';
+          ? `Already activated this week. Next available: ${status.nextAvailableDate}`
+          : 'New filament search has already been activated this week.';
         const nextTag = status.nextAvailableDate ? ` · Next: ${status.nextAvailableDate}` : '';
         btn.innerHTML = `<span>✓</span><span>Already Activated This Week${escapeHtml(nextTag)}</span>`;
       } else {
         btn.disabled = false;
         btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/50 font-mono text-xs font-bold transition flex items-center gap-1.5';
-        btn.title = 'Scan major brands for newly released filaments (limited to once per week globally)';
+        btn.title = 'Scan major brands for newly released filaments (limited to once per week)';
         btn.innerHTML = '<span>✦</span><span>Scan Major Brands for New Filaments</span>';
       }
     }
@@ -2196,237 +2083,52 @@
         const hasAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
         const externalUrl = String(APPS_SCRIPT_WEBAPP_URL || '').trim();
 
-        if (hasAppsScript || externalUrl) {
-          let result;
-          if (hasAppsScript) {
-            result = await new Promise((resolve, reject) => {
+        if (!hasAppsScript && !externalUrl) {
+          throw new Error('SERVICE_UNAVAILABLE');
+        }
+
+        const result = hasAppsScript
+          ? await new Promise((resolve, reject) => {
               google.script.run
                 .withSuccessHandler(resolve)
                 .withFailureHandler(reject)
-                .scanBrandsForNewFilaments(state.clientApiKey || '', 'manual');
-            });
-          } else {
-            const resp = await fetch(externalUrl, {
-              method: 'POST',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({
-                action: 'scanBrands',
-                clientApiKey: state.clientApiKey || ''
-              })
-            });
-            result = await resp.json();
-            if (result && result.error) throw new Error(result.error);
-          }
+                .scanBrandsForNewFilaments('', 'manual');
+            })
+          : await (async () => {
+              const resp = await fetch(externalUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'scanBrands', clientApiKey: '' })
+              });
+              const data = await resp.json();
+              if (data && data.error) throw new Error(data.error);
+              return data;
+            })();
 
-          if (result && result.brandScanStatus) {
-            state.brandScanStatus = result.brandScanStatus;
+        if (result && result.brandScanStatus) {
+          state.brandScanStatus = result.brandScanStatus;
+          if (result.brandScanStatus.alreadyActivatedThisWeek) {
+            safeSetStorage('filament_matrix_last_scan_ts', String(Date.now()));
           }
+        }
 
-          if (result && result.updatedPayload) {
-            applyLiveSheetPayload(result.updatedPayload, true);
-          }
+        if (result && result.updatedPayload) {
+          applyLiveSheetPayload(result.updatedPayload, true);
+        }
 
-          if (result && result.rateLimited) {
-            showScanBanner(`ℹ ${result.summary || 'New filament search has already been activated this week.'}`);
-          } else if (result && result.addedCount > 0) {
-            const names = (result.addedFilaments || []).map(f => f.filamentType).join(', ');
-            showScanBanner(`✦ ${result.addedCount} new filament(s) detected and added to your Google Sheet & NEW box: ${names}. ${result.summary || ''}`);
-            showToast(`Added ${result.addedCount} new filament(s): ${names}`);
-          } else {
-            showScanBanner(`✓ Scan complete: ${result?.summary || 'No unlisted new filaments detected.'}`);
-          }
+        if (result && result.rateLimited) {
+          showScanBanner(`ℹ ${result.summary || 'New filament search has already been activated this week.'}`);
+        } else if (result && result.addedCount > 0) {
+          const names = (result.addedFilaments || []).map(f => f.filamentType).join(', ');
+          showScanBanner(`✦ ${result.addedCount} new filament(s) detected and added: ${names}. ${result.summary || ''}`);
+          showToast(`Added ${result.addedCount} new filament(s): ${names}`);
         } else {
-          const existingNames = FILAMENT_DATA.map(r => r.filamentType).join(', ');
-          const prompt = `Search for 1-2 genuinely newly released distinct 3D printing filaments from major brands (Polymaker, Bambu Lab, Prusament, eSUN, Siraya Tech, Fiberlogy, 3DXTech) NOT in this list: ${existingNames}. Return ONLY JSON: {"summary":"1-sentence summary","newFilaments":[{"filamentType":"Name","category":"Engineering","brand":"Brand","shortDescription":"1-2 sentence highlight","priceRange":"$XX-$YY","tg":"XX°C","bedTemp":"XX-YY","hotendTemp":"XXX-YYY","tensileStrength":"XX","zAxisStrength":"XX","stiffness":"X.X","elongation":"X%","enclosure":"-","specialPrinter":"-","hardenedNozzle":"-","harmfulFumes":"-","pros":"Key pros","cons":"Key cons","useCases":"Use cases"}]}`;
-
-          const res = await callGeminiUniversal({
-            contents: [{ parts: [{ text: prompt }] }],
-            tools: [{ google_search: {} }]
-          });
-          const rawText = res?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '';
-          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-          if (!jsonMatch) throw new Error('Could not parse scan output.');
-          const parsed = JSON.parse(jsonMatch[0]);
-          const todayIso = new Date().toISOString().slice(0, 10);
-          safeSetStorage('filament_matrix_last_scan_ts', String(Date.now()));
-          let added = 0;
-
-          (parsed.newFilaments || []).forEach(nf => {
-            if (!nf.filamentType) return;
-            const exists = FILAMENT_DATA.some(r => r.filamentType.toLowerCase() === nf.filamentType.toLowerCase());
-            if (exists) return;
-            FILAMENT_DATA.push({
-              category: nf.category || 'Specialty',
-              filamentType: nf.filamentType,
-              priceRange: nf.priceRange || '-',
-              tg: nf.tg || '-',
-              bedTemp: nf.bedTemp || '-',
-              hotendTemp: nf.hotendTemp || '-',
-              chamberTemp: nf.chamberTemp || 'Ambient',
-              dryingTemp: nf.dryingTemp || '-',
-              annealingTemp: nf.annealingTemp || 'N/A',
-              tensileStrength: nf.tensileStrength || '-',
-              zAxisStrength: nf.zAxisStrength || '-',
-              stiffness: nf.stiffness || '-',
-              elongation: nf.elongation || '-',
-              enclosure: nf.enclosure || '-',
-              specialPrinter: nf.specialPrinter || '-',
-              hardenedNozzle: nf.hardenedNozzle || '-',
-              harmfulFumes: nf.harmfulFumes || '-',
-              pros: nf.pros || '-',
-              cons: nf.cons || '-',
-              useCases: nf.useCases || '-'
-            });
-            NEW_FILAMENTS_DATA.unshift({
-              filamentType: nf.filamentType,
-              category: nf.category || 'Specialty',
-              brand: nf.brand || 'Major Brand',
-              shortDescription: nf.shortDescription || 'Newly released filament.',
-              addedDate: todayIso
-            });
-            added++;
-          });
-
-          renderNewFilamentsBox();
-          renderCategoryFilterBar();
-          renderMainTable();
-          showScanBanner(added > 0
-            ? `✦ Added ${added} new filament(s) to preview & NEW box. ${parsed.summary || ''}`
-            : `✓ Scan complete: ${parsed.summary || 'No new unlisted filaments found.'}`);
+          showScanBanner(`✓ Scan complete: ${result?.summary || 'No unlisted new filaments detected.'}`);
         }
       } catch (err) {
-        const msg = String(err && err.message ? err.message : err);
-        showScanBanner(msg.includes('NO_API_KEY')
-          ? '⚠ Add your Gemini API key in Project Settings > Script Properties (GEMINI_API_KEY) to scan major brands.'
-          : `⚠ Brand scan unavailable: ${msg}`);
+        showScanBanner('⚠ Brand scanner is temporarily unavailable. Please try again later.');
       } finally {
         updateBrandScanButtonUI(false);
-      }
-    }
-
-    async function runBrandNewFilamentScan() {
-      if (state.brandScanStatus && state.brandScanStatus.alreadyActivatedThisWeek) {
-        updateBrandScanButtonUI();
-        showScanBanner('ℹ New filament search has already been activated this week.');
-        return;
-      }
-
-      const btn = document.getElementById('scanNewBrandsBtn');
-      btn.disabled = true;
-      btn.innerHTML = '<span>⟳</span><span>Scanning Major Brands...</span>';
-
-      try {
-        const hasAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
-
-        if (hasAppsScript || APPS_SCRIPT_WEBAPP_URL) {
-          const result = hasAppsScript
-            ? await new Promise((resolve, reject) => {
-                google.script.run
-                  .withSuccessHandler(resolve)
-                  .withFailureHandler(reject)
-                  .scanBrandsForNewFilaments(state.clientApiKey || '', 'manual');
-              })
-            : await (async () => {
-                const resp = await fetch(APPS_SCRIPT_WEBAPP_URL, {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                  body: JSON.stringify({ action: 'scanBrands', clientApiKey: state.clientApiKey || '' })
-                });
-                const data = await resp.json();
-                if (data && data.error) throw new Error(data.error);
-                return data;
-              })();
-
-          if (result && result.brandScanStatus) {
-            state.brandScanStatus = result.brandScanStatus;
-            if (result.brandScanStatus.alreadyActivatedThisWeek) {
-              safeSetStorage('filament_matrix_last_brand_scan_ts', String(Date.now()));
-            }
-          }
-
-          if (result && result.updatedPayload) {
-            applyLiveSheetPayload(result.updatedPayload, true);
-          }
-
-          if (result && result.rateLimited) {
-            showScanBanner(`ℹ ${result.summary || 'New filament search has already been activated this week.'}`);
-          } else if (result && result.addedCount > 0) {
-            const names = (result.addedFilaments || []).map(f => f.filamentType).join(', ');
-            const mailNote = result.emailSent ? ' An email alert has been sent to you.' : '';
-            showScanBanner(`✦ ${result.addedCount} new filament(s) detected and added to your Google Sheet & NEW box: ${names}.${mailNote} ${result.summary || ''}`);
-            showToast(`Added ${result.addedCount} new filament(s): ${names}`);
-          } else {
-            showScanBanner(`✓ Scan complete: ${result?.summary || 'No unlisted new filaments detected.'}`);
-          }
-        } else {
-          const existingNames = FILAMENT_DATA.map(r => r.filamentType).join(', ');
-          const prompt = `Search for 1-2 genuinely newly released distinct 3D printing filaments from major brands (Polymaker, Bambu Lab, Prusament, eSUN, Siraya Tech, Fiberlogy, 3DXTech) NOT in this list: ${existingNames}. Return ONLY JSON: {"summary":"1-sentence summary","newFilaments":[{"filamentType":"Name","category":"Engineering","brand":"Brand","shortDescription":"1-2 sentence highlight","priceRange":"$XX-$YY","tg":"XX°C","bedTemp":"XX-YY","hotendTemp":"XXX-YYY","tensileStrength":"XX","zAxisStrength":"XX","stiffness":"X.X","elongation":"X%","enclosure":"-","specialPrinter":"-","hardenedNozzle":"-","harmfulFumes":"-","pros":"Key pros","cons":"Key cons","useCases":"Use cases"}]}`;
-
-          const res = await callGeminiUniversal({
-            contents: [{ parts: [{ text: prompt }] }],
-            tools: [{ google_search: {} }]
-          });
-          const nowMs = Date.now();
-          safeSetStorage('filament_matrix_last_brand_scan_ts', String(nowMs));
-          loadLocalBrandScanStatus();
-
-          const rawText = res?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('\n') || '';
-          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-          if (!jsonMatch) throw new Error('Could not parse scan output.');
-          const parsed = JSON.parse(jsonMatch[0]);
-          const todayIso = new Date().toISOString().slice(0, 10);
-          let added = 0;
-
-          (parsed.newFilaments || []).forEach(nf => {
-            if (!nf.filamentType) return;
-            const exists = FILAMENT_DATA.some(r => r.filamentType.toLowerCase() === nf.filamentType.toLowerCase());
-            if (exists) return;
-            FILAMENT_DATA.push({
-              category: nf.category || 'Specialty',
-              filamentType: nf.filamentType,
-              priceRange: nf.priceRange || '-',
-              tg: nf.tg || '-',
-              bedTemp: nf.bedTemp || '-',
-              hotendTemp: nf.hotendTemp || '-',
-              chamberTemp: nf.chamberTemp || 'Ambient',
-              dryingTemp: nf.dryingTemp || '-',
-              annealingTemp: nf.annealingTemp || 'N/A',
-              tensileStrength: nf.tensileStrength || '-',
-              zAxisStrength: nf.zAxisStrength || '-',
-              stiffness: nf.stiffness || '-',
-              elongation: nf.elongation || '-',
-              enclosure: nf.enclosure || '-',
-              specialPrinter: nf.specialPrinter || '-',
-              hardenedNozzle: nf.hardenedNozzle || '-',
-              harmfulFumes: nf.harmfulFumes || '-',
-              pros: nf.pros || '-',
-              cons: nf.cons || '-',
-              useCases: nf.useCases || '-'
-            });
-            NEW_FILAMENTS_DATA.unshift({
-              filamentType: nf.filamentType,
-              category: nf.category || 'Specialty',
-              brand: nf.brand || 'Major Brand',
-              shortDescription: nf.shortDescription || 'Newly released filament.',
-              addedDate: todayIso
-            });
-            added++;
-          });
-
-          renderNewFilamentsBox();
-          renderCategoryFilterBar();
-          renderMainTable();
-          showScanBanner(added > 0
-            ? `✦ Added ${added} new filament(s) to preview & NEW box. ${parsed.summary || ''}`
-            : `✓ Scan complete: ${parsed.summary || 'No new unlisted filaments found.'}`);
-        }
-      } catch (err) {
-        const msg = String(err && err.message ? err.message : err);
-        showScanBanner(msg.includes('NO_API_KEY')
-          ? '⚠ Add your Gemini API key in Project Settings > Script Properties (GEMINI_API_KEY) to scan major brands.'
-          : `⚠ Brand scan unavailable: ${msg}`);
-      } finally {
-        updateBrandScanButtonUI();
       }
     }
 
@@ -2443,7 +2145,7 @@
       ).join('');
 
       searchSelect.innerHTML = optionsHtml;
-      sortSelect.innerHTML = `<option value="">-- Original Sheet Order --</option>${optionsHtml}`;
+      sortSelect.innerHTML = `<option value="">-- Default Order --</option>${optionsHtml}`;
 
       if (!ORIGINAL_COLUMNS.some(c => c.key === state.searchColumnKey)) {
         state.searchColumnKey = ORIGINAL_COLUMNS[2]?.key || ORIGINAL_COLUMNS[0]?.key || 'category';
@@ -2468,7 +2170,6 @@
 
       state.sortColumnKey = columnKey;
 
-      // Reorder columns so the selected sort parameter is FIRST
       const targetCol = ORIGINAL_COLUMNS.find(c => c.key === columnKey);
       if (targetCol) {
         state.columns = [targetCol, ...ORIGINAL_COLUMNS.filter(c => c.key !== columnKey)];
@@ -2587,7 +2288,6 @@
       const summary = document.getElementById('tableCountSummary');
       if (!thead || !tbody) return;
 
-      // 1. Filter rows
       let workingRows = [...FILAMENT_DATA];
       if (state.isCompareIsolated && state.comparedFilaments.size > 0) {
         workingRows = workingRows.filter(r => state.comparedFilaments.has(r.filamentType));
@@ -2595,7 +2295,6 @@
         workingRows = workingRows.filter(r => (r.category || 'Uncategorized') === state.selectedCategory);
       }
 
-      // 2. Best-Match Parameter Search scoring
       const searchColObj = ORIGINAL_COLUMNS.find(c => c.key === state.searchColumnKey);
       const isSearching = Boolean(state.searchQuery.trim() && searchColObj);
       const scoreMap = new Map();
@@ -2606,7 +2305,6 @@
         });
       }
 
-      // 3. Ordering (Best-Match Search takes priority when active unless user explicitly sorted after)
       if (state.sortColumnKey) {
         const sortColObj = ORIGINAL_COLUMNS.find(c => c.key === state.sortColumnKey);
         if (sortColObj) {
@@ -2626,7 +2324,6 @@
         workingRows.sort((a, b) => (scoreMap.get(b.filamentType) ?? 0) - (scoreMap.get(a.filamentType) ?? 0));
       }
 
-      // 4. Render Table Header (0.5s hover shows "property information", click sorts & pins column first)
       thead.innerHTML = `
         <tr>
           ${state.columns.map((col, idx) => {
@@ -2652,7 +2349,6 @@
         </tr>
       `;
 
-      // 5. Render Table Rows
       if (workingRows.length === 0) {
         tbody.innerHTML = `
           <tr>
@@ -2754,7 +2450,6 @@
         }).join('');
       }
 
-      // 6. Summary Counter
       if (summary) {
         const modeTag = state.isCompareIsolated
           ? `COMPARISON VIEW (${workingRows.length} isolated)`
@@ -2764,7 +2459,6 @@
         summary.textContent = modeTag;
       }
 
-      // 7. Attach Event Listeners for Headers, Hovers, Clicks & Checkboxes
       thead.querySelectorAll('th[data-sort-col]').forEach(th => {
         const colKey = th.getAttribute('data-sort-col');
         const propLabel = th.getAttribute('data-prop-hover');
@@ -2815,15 +2509,10 @@
     }
 
     // =========================================================================
-    // 13. LIVE GOOGLE SHEETS SYNCHRONIZATION
+    // 13. AUTOMATIC DATASHEET SYNCHRONIZATION
     // =========================================================================
-    function applyLiveSheetPayload(payload, silent = false) {
-      if (!payload || payload.error) {
-        if (payload && payload.error) {
-          document.getElementById('sourceMetaText').textContent = `FALLBACK DATA · ${payload.error}`;
-        }
-        return;
-      }
+    function applyLiveSheetPayload(payload) {
+      if (!payload || payload.error) return;
 
       if (Array.isArray(payload.columns) && payload.columns.length > 0) {
         ORIGINAL_COLUMNS = payload.columns;
@@ -2871,54 +2560,39 @@
       updateLimitsSummaryUI();
       renderMainTable();
 
-      const metaText = `LIVE GOOGLE SHEET SYNCED · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} COLUMNS`;
-      document.getElementById('sourceMetaText').textContent = metaText;
-      document.getElementById('endpointStatusMsg').textContent = `Connected directly to your Google Sheet (${FILAMENT_DATA.length} rows, ${ORIGINAL_COLUMNS.length} columns loaded).`;
-
-      if (!silent) showToast(`Synced ${FILAMENT_DATA.length} filaments from Google Sheet!`);
+      const metaEl = document.getElementById('sourceMetaText');
+      if (metaEl) {
+        metaEl.textContent = `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
+      }
     }
 
-    function loadLiveGoogleSheetData(showToastOnDone = false) {
+    function loadLiveGoogleSheetData() {
       const hasAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
       const externalUrl = String(APPS_SCRIPT_WEBAPP_URL || '').trim();
-      const refreshBtn = document.getElementById('refreshLiveSheetBtn');
+      const metaEl = document.getElementById('sourceMetaText');
 
       if (!hasAppsScript && externalUrl) {
-        if (refreshBtn) refreshBtn.classList.remove('hidden');
-        document.getElementById('sourceMetaText').textContent = 'SYNCING LIVE GOOGLE SHEET...';
+        if (metaEl) metaEl.textContent = 'LOADING POLYMER DATASHEET...';
         const fetchUrl = externalUrl + (externalUrl.includes('?') ? '&' : '?') + 'format=json';
         fetch(fetchUrl)
           .then(r => r.json())
-          .then(payload => applyLiveSheetPayload(payload, !showToastOnDone))
-          .catch(err => {
-            const msg = String(err && err.message ? err.message : err);
-            document.getElementById('sourceMetaText').textContent = `BUILT-IN FALLBACK (${FILAMENT_DATA.length} ROWS) · SYNC WARNING`;
-            document.getElementById('endpointStatusMsg').textContent = `Could not fetch live sheet from Web App URL: ${msg}`;
+          .then(payload => applyLiveSheetPayload(payload))
+          .catch(() => {
+            if (metaEl) metaEl.textContent = `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
           });
         return;
       }
 
       if (!hasAppsScript) {
-        document.getElementById('sourceMetaText').textContent = `PREVIEW MODE · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} COLUMNS`;
-        document.getElementById('endpointStatusMsg').textContent = 'Running in standalone preview mode. Deploy via Extensions > Apps Script or set APPS_SCRIPT_WEBAPP_URL for GitHub Pages.';
+        if (metaEl) metaEl.textContent = `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
         return;
       }
 
-      if (!hasAppsScript) {
-        document.getElementById('sourceMetaText').textContent = `PREVIEW MODE · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} COLUMNS`;
-        document.getElementById('endpointStatusMsg').textContent = 'Running in standalone preview mode. Paste your Apps Script /exec URL into APPS_SCRIPT_WEBAPP_URL for GitHub Pages / Cloudflare Pages, or deploy via Extensions > Apps Script.';
-        return;
-      }
-
-      if (refreshBtn) refreshBtn.classList.remove('hidden');
-      document.getElementById('sourceMetaText').textContent = 'SYNCING LIVE GOOGLE SHEET...';
-
+      if (metaEl) metaEl.textContent = 'LOADING POLYMER DATASHEET...';
       google.script.run
-        .withSuccessHandler((payload) => applyLiveSheetPayload(payload, !showToastOnDone))
-        .withFailureHandler((err) => {
-          const msg = String(err && err.message ? err.message : err);
-          document.getElementById('sourceMetaText').textContent = `BUILT-IN FALLBACK (${FILAMENT_DATA.length} ROWS) · SYNC WARNING`;
-          document.getElementById('endpointStatusMsg').textContent = `Could not fetch live sheet: ${msg}`;
+        .withSuccessHandler((payload) => applyLiveSheetPayload(payload))
+        .withFailureHandler(() => {
+          if (metaEl) metaEl.textContent = `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
         })
         .getSheetDataForApp();
     }
@@ -2927,7 +2601,6 @@
     // 14. INITIALIZATION & EVENT WIRING
     // =========================================================================
     function initApp() {
-      // Render immediately with built-in data so table is ALWAYS visible on load
       populateParamDropdowns();
       renderNewFilamentsBox();
       updateBrandScanButtonUI(false);
@@ -2936,27 +2609,10 @@
       updateLimitsSummaryUI();
       renderMainTable();
 
-      // Sync Modal & API Key
-      const apiInput = document.getElementById('clientApiKeyInput');
-      if (apiInput && state.clientApiKey) apiInput.value = state.clientApiKey;
-
-      document.getElementById('openSyncModalBtn').addEventListener('click', () => {
-        const m = document.getElementById('syncModal');
-        m.classList.remove('hidden');
-        m.classList.add('flex');
-      });
-      document.getElementById('closeSyncModalBtn').addEventListener('click', () => {
-        const m = document.getElementById('syncModal');
-        m.classList.add('hidden');
-        m.classList.remove('flex');
-      });
-      document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
-        state.clientApiKey = String(document.getElementById('clientApiKeyInput').value || '').trim();
-        safeSetStorage('filament_matrix_gemini_key', state.clientApiKey);
-        showToast(state.clientApiKey ? 'Browser Gemini API key saved.' : 'Browser key cleared (using Apps Script Property).');
-      });
-
-      document.getElementById('refreshLiveSheetBtn').addEventListener('click', () => loadLiveGoogleSheetData(true));
+      const metaEl = document.getElementById('sourceMetaText');
+      if (metaEl) {
+        metaEl.textContent = `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
+      }
 
       // NEW Spotlight Brand Scanner
       document.getElementById('scanNewBrandsBtn').addEventListener('click', runBrandNewFilamentScan);
@@ -3118,16 +2774,10 @@
       document.getElementById('closeBrandsModalBtn').addEventListener('click', closeBrandsModal);
       document.getElementById('verifyLivePricesBtn').addEventListener('click', verifyLivePricesForActiveFilament);
 
-      // Backdrop click & Escape key to close modals
       [
         ['filamentDetailModal', closeFilamentDetailModal],
         ['brandsModal', closeBrandsModal],
-        ['limitsModal', closeLimitsModal],
-        ['syncModal', () => {
-          const m = document.getElementById('syncModal');
-          m.classList.add('hidden');
-          m.classList.remove('flex');
-        }]
+        ['limitsModal', closeLimitsModal]
       ].forEach(([id, closeFn]) => {
         const el = document.getElementById(id);
         el.addEventListener('click', (e) => {
@@ -3140,15 +2790,11 @@
           closeFilamentDetailModal();
           closeBrandsModal();
           closeLimitsModal();
-          const sm = document.getElementById('syncModal');
-          sm.classList.add('hidden');
-          sm.classList.remove('flex');
           hideHoverInfoWindow();
         }
       });
 
-      // Finally, pull live data from Google Sheets if running inside Apps Script
-      loadLiveGoogleSheetData(false);
+      loadLiveGoogleSheetData();
     }
 
     if (document.readyState === 'loading') {
