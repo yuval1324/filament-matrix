@@ -38,10 +38,10 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Futuristic Fonts: Inter, Orbitron, JetBrains Mono -->
+  <!-- Industrial Technical Typography: Space Grotesk, IBM Plex Mono, Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
@@ -50,8 +50,8 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
-            display: ['Orbitron', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'monospace']
           }
         }
       }
@@ -59,31 +59,40 @@
   </script>
 
   <style>
-    body {
-      background-color: #050814;
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.08), transparent 36%),
-        radial-gradient(circle at 85% 18%, rgba(168, 85, 247, 0.09), transparent 36%),
-        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
-      color: #e2e8f0;
+    :root {
+      --bg-canvas: #0c0d10;
+      --bg-surface: #14161a;
+      --bg-recessed: #0f1014;
+      --border-hairline: #272b33;
+      --accent-orange: #ff5500;
+      --text-chalk: #f3f1ec;
     }
 
-    .glass-panel {
-      background: rgba(10, 16, 32, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(56, 189, 248, 0.18);
-      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.52);
+    body {
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--text-chalk);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    /* Machined Instrument Panel */
+    .spec-panel {
+      background: linear-gradient(180deg, #17191e 0%, #131519 100%);
+      border: 1px solid var(--border-hairline);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 14px 36px rgba(0, 0, 0, 0.48);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
 
     .matrix-row {
-      transition: background-color 140ms ease, filter 140ms ease;
+      transition: background-color 120ms ease;
     }
 
     .matrix-row:hover {
-      filter: brightness(1.18);
+      background-color: rgba(255, 255, 255, 0.045) !important;
     }
 
     /* 0.5s Dwell-Time Progress Bar */
@@ -99,125 +108,136 @@
       bottom: -3px;
       height: 2px;
       width: 0%;
-      border-radius: 9999px;
-      background: linear-gradient(90deg, #22d3ee, #a855f7);
+      background: #ff5500;
       pointer-events: none;
     }
 
-    /* Glowing Brands+ Indicator */
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0px rgba(34, 211, 238, 0.2); }
-      50% { box-shadow: 0 0 12px rgba(34, 211, 238, 0.55); }
+    /* Precision Pulse for Brands+ Indicator */
+    @keyframes pulseBeacon {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 85, 0, 0.35); }
+      50% { box-shadow: 0 0 0 4px rgba(255, 85, 0, 0); }
     }
     .brand-indicator {
-      animation: pulseGlow 2.4s infinite ease-in-out;
+      animation: pulseBeacon 2.6s infinite ease-in-out;
     }
 
-    /* Custom Scrollbars */
+    /* Machined Scrollbars */
     ::-webkit-scrollbar {
       width: 9px;
       height: 9px;
     }
     ::-webkit-scrollbar-track {
-      background: #070d1d;
+      background: #0d0e11;
     }
     ::-webkit-scrollbar-thumb {
-      background: #1e293b;
-      border-radius: 9999px;
-      border: 2px solid #070d1d;
+      background: #2b303a;
+      border-radius: 4px;
+      border: 2px solid #0d0e11;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #38bdf8;
+      background: #ff5500;
     }
 
-    /* Futuristic Range Sliders */
+    /* Industrial Caliper Range Sliders */
     input[type="range"].matrix-slider {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 6px;
-      border-radius: 9999px;
-      background: #1e293b;
+      height: 5px;
+      border-radius: 3px;
+      background: #272b33;
       outline: none;
     }
     input[type="range"].matrix-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 9999px;
-      background: linear-gradient(135deg, #22d3ee, #a855f7);
-      border: 2px solid #e2e8f0;
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      background: #ff5500;
+      border: 2px solid #f3f1ec;
       cursor: pointer;
-      box-shadow: 0 0 10px rgba(34, 211, 238, 0.55);
+      box-shadow: 0 2px 8px rgba(255, 85, 0, 0.45);
     }
     input[type="range"].matrix-slider::-moz-range-thumb {
-      width: 16px;
-      height: 16px;
-      border-radius: 9999px;
-      background: linear-gradient(135deg, #22d3ee, #a855f7);
-      border: 2px solid #e2e8f0;
+      width: 15px;
+      height: 15px;
+      border-radius: 3px;
+      background: #ff5500;
+      border: 2px solid #f3f1ec;
       cursor: pointer;
-      box-shadow: 0 0 10px rgba(34, 211, 238, 0.55);
+      box-shadow: 0 2px 8px rgba(255, 85, 0, 0.45);
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200 flex flex-col">
+<body class="min-h-screen antialiased selection:bg-orange-500/30 selection:text-orange-100 flex flex-col">
 
   <!-- ===================================================================== -->
-  <!-- TOP TELEMETRY HEADER                                                  -->
+  <!-- TOP INSTRUMENT HEADER                                                 -->
   <!-- ===================================================================== -->
-  <header class="sticky top-0 z-30 border-b border-cyan-500/20 bg-slate-950/85 backdrop-blur-xl">
+  <header class="sticky top-0 z-30 border-b border-zinc-800 bg-[#0c0d10]/95 backdrop-blur-md">
     <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/25 to-purple-500/25 border border-cyan-400/50 flex items-center justify-center font-display font-extrabold text-cyan-300 text-sm shadow-lg shadow-cyan-500/15">
+      <div class="flex items-center gap-3.5">
+        <div class="w-9 h-9 rounded-lg bg-[#ff5500] text-[#0c0d10] flex items-center justify-center font-display font-bold text-sm tracking-tight shadow-sm">
           FM
         </div>
         <div>
-          <h1 class="font-display text-base sm:text-lg font-extrabold tracking-wider text-white flex items-center gap-2">
+          <h1 class="font-display text-base sm:text-lg font-bold tracking-tight text-[#f3f1ec] flex items-center gap-2.5">
             <span>FILAMENT MATRIX</span>
-            <span class="hidden sm:inline-block px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-[10px] font-mono text-cyan-300 font-semibold tracking-normal">POLYMER TELEMETRY</span>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-[10px] font-mono text-zinc-300 font-medium tracking-wider uppercase">TDS // SPEC SHEET</span>
           </h1>
-          <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <div class="flex items-center gap-2 text-[11px] font-mono text-zinc-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             <span id="sourceMetaText">POLYMER DATASHEET</span>
           </div>
         </div>
       </div>
 
-      <div class="text-[11px] font-mono text-slate-400 hidden sm:block">
-        Hold cursor 0.5s over any category, filament, or property for details
+      <div class="flex items-center gap-3">
+        <span class="text-[11px] font-mono text-zinc-500 hidden xl:inline">
+          Hold cursor 0.5s over any category, filament, or property for notes
+        </span>
+        <button
+          id="openAllBrandsBtn"
+          type="button"
+          class="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 hover:border-orange-500/60 text-zinc-100 font-mono text-xs font-semibold transition flex items-center gap-2"
+        >
+          <span class="w-2 h-2 rounded-full bg-[#ff5500]"></span>
+          <span>Brands</span>
+          <span id="headerBrandsCount" class="px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 text-[10px]">0</span>
+        </button>
       </div>
     </div>
   </header>
 
   <!-- Inline Toast Banner (Replaces alert()) -->
-  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-md px-4 py-3 rounded-xl bg-slate-900/95 border border-cyan-400/50 text-cyan-100 font-mono text-xs shadow-2xl"></div>
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-md px-4 py-3 rounded-lg bg-zinc-900 border border-orange-500/60 text-zinc-100 font-mono text-xs shadow-2xl"></div>
 
   <!-- ===================================================================== -->
   <!-- MAIN WORKSPACE                                                        -->
   <!-- ===================================================================== -->
   <main class="max-w-[1680px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
 
-    <!-- 0. "NEW" FILAMENTS 30-DAY SPOTLIGHT & BRAND SCANNER -->
-    <section id="newFilamentsSection" class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3 border-emerald-400/35">
+    <!-- 01. "NEW" FILAMENTS 30-DAY SPOTLIGHT & BRAND SCANNER -->
+    <section id="newFilamentsSection" class="spec-panel rounded-xl p-4 sm:p-5 space-y-3 border-t-2 border-t-emerald-500/70">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2.5">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 font-display text-xs font-extrabold tracking-widest uppercase shadow-md shadow-emerald-500/20">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span class="text-[11px] font-mono text-zinc-500 font-semibold">01 /</span>
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-mono text-[11px] font-bold tracking-wider uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             NEW
           </span>
-          <h2 class="font-display text-sm sm:text-base font-bold text-white tracking-wide">
+          <h2 class="font-display text-sm sm:text-base font-bold text-[#f3f1ec] tracking-tight">
             New Filaments Spotlight
           </h2>
-          <span class="text-[11px] font-mono text-slate-400">
-            Displayed for 30 days after release · Click any card for full specs
+          <span class="text-[11px] font-mono text-zinc-500">
+            30-day release feed · click any card for full specs
           </span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <span id="newCountBadge" class="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 font-mono text-[11px] text-emerald-300">0 New</span>
-          <button id="scanNewBrandsBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/50 font-mono text-xs font-bold transition flex items-center gap-1.5">
+          <span id="newCountBadge" class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 font-mono text-[11px] text-emerald-300">0 New</span>
+          <button id="scanNewBrandsBtn" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-emerald-300 border border-emerald-500/40 font-mono text-xs font-semibold transition flex items-center gap-1.5">
             <span>✦</span>
             <span>Scan Major Brands for New Filaments</span>
           </button>
@@ -225,74 +245,75 @@
       </div>
 
       <!-- Notification Banner When Brand Scan Runs -->
-      <div id="newFilamentScanBanner" class="hidden px-3.5 py-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/40 text-emerald-200 font-mono text-xs flex flex-wrap items-center justify-between gap-2">
+      <div id="newFilamentScanBanner" class="hidden px-3.5 py-2.5 rounded-lg bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 font-mono text-xs flex flex-wrap items-center justify-between gap-2">
         <span id="newFilamentScanBannerText"></span>
-        <button id="dismissScanBannerBtn" type="button" class="text-emerald-300 hover:text-white text-xs px-1.5 py-0.5 rounded bg-emerald-900/60">✕</button>
+        <button id="dismissScanBannerBtn" type="button" class="text-emerald-300 hover:text-white text-xs px-1.5 py-0.5 rounded bg-zinc-900">✕</button>
       </div>
 
       <!-- Scrollable Container for New Filaments -->
       <div id="newFilamentsScrollBox" class="max-h-52 overflow-y-auto pr-1 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
     </section>
 
-    <!-- 1. AI PART & ENGINEERING DEMANDS RECOMMENDER -->
-    <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3 border-purple-500/25">
+    <!-- 02. AI PART & ENGINEERING DEMANDS RECOMMENDER -->
+    <section class="spec-panel rounded-xl p-4 sm:p-5 space-y-3 border-t-2 border-t-[#ff5500]">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-400/40 font-mono text-[11px] font-bold">AI + TELEMETRY ENGINE</span>
-          <h2 class="font-display text-sm sm:text-base font-bold text-white tracking-wide">Part &amp; Engineering Demands Recommender</h2>
+        <div class="flex items-center gap-2.5">
+          <span class="text-[11px] font-mono text-zinc-500 font-semibold">02 /</span>
+          <span class="px-2 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/40 font-mono text-[10px] font-bold uppercase tracking-wider">AI + TELEMETRY</span>
+          <h2 class="font-display text-sm sm:text-base font-bold text-[#f3f1ec] tracking-tight">Part &amp; Engineering Demands Recommender</h2>
         </div>
-        <span class="text-[11px] font-mono text-slate-400">Describe the part, environment, strength, heat, or set printer limitations</span>
+        <span class="text-[11px] font-mono text-zinc-500">Describe environment, load, heat, or set printer hardware limits</span>
       </div>
 
       <div class="flex flex-col md:flex-row gap-2.5">
         <!-- Input Box with Limitations Button at the End -->
-        <div class="flex flex-1 items-stretch rounded-xl bg-slate-950/90 border border-slate-700 focus-within:border-purple-400 focus-within:ring-1 focus-within:ring-purple-400 overflow-hidden transition">
+        <div class="flex flex-1 items-stretch rounded-lg bg-[#0d0e11] border border-zinc-700 focus-within:border-[#ff5500] overflow-hidden transition">
           <input
             id="partDemandsInput"
             type="text"
             placeholder="e.g., Outdoor drone arm needing high stiffness, UV resistance, low weight, and 80°C heat tolerance..."
-            class="flex-1 min-w-0 px-4 py-2.5 bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none"
+            class="flex-1 min-w-0 px-4 py-2.5 bg-transparent text-sm text-[#f3f1ec] placeholder-zinc-500 focus:outline-none"
           />
           <button
             id="openLimitsModalBtn"
             type="button"
             title="Select category, filament, and printer hardware limitations"
-            class="px-3.5 py-2 bg-slate-900/95 hover:bg-slate-800 border-l border-slate-700/90 text-cyan-300 hover:text-cyan-200 font-mono text-xs font-semibold transition flex items-center gap-1.5 shrink-0"
+            class="px-3.5 py-2 bg-zinc-900 hover:bg-zinc-800 border-l border-zinc-700 text-zinc-200 hover:text-white font-mono text-xs font-semibold transition flex items-center gap-1.5 shrink-0"
           >
             <span>⚙</span>
             <span>Limitations</span>
-            <span id="limitsActivePill" class="hidden px-1.5 py-0.5 rounded-full bg-purple-500/30 text-purple-200 border border-purple-400/50 text-[10px] font-bold">ON</span>
+            <span id="limitsActivePill" class="hidden px-1.5 py-0.5 rounded bg-[#ff5500]/20 text-orange-300 border border-[#ff5500]/50 text-[10px] font-bold">ON</span>
           </button>
         </div>
-        <button id="runRecommendBtn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white font-display text-xs font-bold tracking-wider uppercase transition shadow-lg shadow-purple-500/20 shrink-0">
+        <button id="runRecommendBtn" type="button" class="px-5 py-2.5 rounded-lg bg-[#ff5500] hover:bg-[#ff6a1f] text-[#0c0d10] font-display text-xs font-bold tracking-wider uppercase transition shrink-0">
           ✦ Recommend Filaments
         </button>
       </div>
 
       <!-- Active Limitations Summary Bar -->
-      <div id="activeLimitsSummaryBar" class="hidden px-3 py-2 rounded-xl bg-purple-950/30 border border-purple-500/30 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-        <div id="activeLimitsSummaryText" class="text-purple-200 flex flex-wrap items-center gap-1.5"></div>
-        <button id="quickResetLimitsBtn" type="button" class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">↺ Clear Limits</button>
+      <div id="activeLimitsSummaryBar" class="hidden px-3 py-2 rounded-lg bg-orange-950/25 border border-orange-500/35 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+        <div id="activeLimitsSummaryText" class="text-orange-200 flex flex-wrap items-center gap-1.5"></div>
+        <button id="quickResetLimitsBtn" type="button" class="px-2 py-0.5 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 transition">↺ Clear Limits</button>
       </div>
 
       <!-- Quick Preset Prompts -->
       <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-        <span class="text-slate-500">Presets:</span>
-        <button type="button" class="preset-demand-btn px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition" data-prompt="Outdoor automotive bracket exposed to direct sunlight and 85°C heat inside a car, needs strong impact resistance">Outdoor Car Bracket (85°C + UV)</button>
-        <button type="button" class="preset-demand-btn px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition" data-prompt="Ultralight stiff drone frame arm with very high stiffness modulus and low density">Stiff Lightweight Drone Arm</button>
-        <button type="button" class="preset-demand-btn px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition" data-prompt="Easy snap-fit enclosure printed on an open-frame printer with no enclosure, low fumes, budget friendly under $30/kg">Open-Frame Budget Snap-Fit</button>
-        <button type="button" class="preset-demand-btn px-2.5 py-1 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition" data-prompt="Soft shock-absorbing flexible gasket with high elongation and chemical resistance">Flexible Shock Gasket</button>
+        <span class="text-zinc-500 uppercase tracking-wider text-[10px]">Presets:</span>
+        <button type="button" class="preset-demand-btn px-2.5 py-1 rounded bg-[#0f1115] hover:bg-zinc-800 text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition" data-prompt="Outdoor automotive bracket exposed to direct sunlight and 85°C heat inside a car, needs strong impact resistance">Outdoor Car Bracket (85°C + UV)</button>
+        <button type="button" class="preset-demand-btn px-2.5 py-1 rounded bg-[#0f1115] hover:bg-zinc-800 text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition" data-prompt="Ultralight stiff drone frame arm with very high stiffness modulus and low density">Stiff Lightweight Drone Arm</button>
+        <button type="button" class="preset-demand-btn px-2.5 py-1 rounded bg-[#0f1115] hover:bg-zinc-800 text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition" data-prompt="Easy snap-fit enclosure printed on an open-frame printer with no enclosure, low fumes, budget friendly under $30/kg">Open-Frame Budget Snap-Fit</button>
+        <button type="button" class="preset-demand-btn px-2.5 py-1 rounded bg-[#0f1115] hover:bg-zinc-800 text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition" data-prompt="Soft shock-absorbing flexible gasket with high elongation and chemical resistance">Flexible Shock Gasket</button>
       </div>
 
       <!-- Recommendations Output Container -->
-      <div id="recommendationsPanel" class="hidden pt-2 border-t border-slate-800/80 space-y-3">
+      <div id="recommendationsPanel" class="hidden pt-3 border-t border-zinc-800 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div id="recommendStatusText" class="text-xs font-mono text-purple-300"></div>
+          <div id="recommendStatusText" class="text-xs font-mono text-orange-300"></div>
           <div class="flex flex-wrap items-center gap-2">
-            <button id="compareRecommendedBtn" type="button" class="px-3 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/50 font-mono text-xs font-bold transition">
+            <button id="compareRecommendedBtn" type="button" class="px-3 py-1.5 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 text-orange-200 border border-orange-500/45 font-mono text-xs font-semibold transition">
               ⇄ Compare Recommended
             </button>
-            <button id="clearRecommendBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-mono text-xs transition">
+            <button id="clearRecommendBtn" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 font-mono text-xs transition">
               ✕ Clear
             </button>
           </div>
@@ -301,40 +322,40 @@
       </div>
     </section>
 
-    <!-- 2. SEARCH, SORT & COMPARE CONTROL BAR -->
-    <section class="glass-panel rounded-2xl p-4 space-y-4">
+    <!-- 03. SEARCH, SORT & COMPARE CONTROL BAR -->
+    <section class="spec-panel rounded-xl p-4 space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
 
         <!-- Best-Match Parameter Search (5 cols) -->
         <div class="lg:col-span-5 space-y-1.5">
-          <label class="block text-[11px] font-mono uppercase tracking-wider text-cyan-300">
-            Best-Match Parameter Search (Ranked High → Low Match)
+          <label class="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">
+            03 / Best-Match Parameter Search (High → Low)
           </label>
           <div class="flex flex-col sm:flex-row gap-2">
-            <select id="searchParamSelect" class="sm:w-56 px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-cyan-400 text-xs font-mono text-slate-200 focus:outline-none"></select>
+            <select id="searchParamSelect" class="sm:w-56 px-3 py-2 rounded-lg bg-[#0d0e11] border border-zinc-700 focus:border-[#ff5500] text-xs font-mono text-zinc-200 focus:outline-none"></select>
             <div class="relative flex-1">
               <input
                 id="searchValueInput"
                 type="text"
-                placeholder="Enter desired value (e.g., 100, 30, V, UV...)"
-                class="w-full px-3.5 py-2 pr-9 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-cyan-400 text-xs font-mono text-white placeholder-slate-500 focus:outline-none"
+                placeholder="Desired value (e.g., 100, 30, V, UV...)"
+                class="w-full px-3.5 py-2 pr-9 rounded-lg bg-[#0d0e11] border border-zinc-700 focus:border-[#ff5500] text-xs font-mono text-[#f3f1ec] placeholder-zinc-500 focus:outline-none"
               />
-              <button id="clearSearchBtn" type="button" title="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs px-1.5 py-0.5 rounded bg-slate-800">✕</button>
+              <button id="clearSearchBtn" type="button" title="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white text-xs px-1.5 py-0.5 rounded bg-zinc-800">✕</button>
             </div>
           </div>
         </div>
 
         <!-- Sort & Move Column First (4 cols) -->
         <div class="lg:col-span-4 space-y-1.5">
-          <label class="block text-[11px] font-mono uppercase tracking-wider text-emerald-300">
-            Sort Parameter &amp; Pin Column First
+          <label class="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">
+            Sort Parameter &amp; Pin First
           </label>
           <div class="flex gap-2">
-            <select id="sortParamSelect" class="flex-1 px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 text-xs font-mono text-slate-200 focus:outline-none"></select>
-            <button id="sortDirToggleBtn" type="button" title="Toggle Ascending / Descending" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-300 font-mono text-xs font-bold whitespace-nowrap transition">
+            <select id="sortParamSelect" class="flex-1 px-3 py-2 rounded-lg bg-[#0d0e11] border border-zinc-700 focus:border-emerald-400 text-xs font-mono text-zinc-200 focus:outline-none"></select>
+            <button id="sortDirToggleBtn" type="button" title="Toggle Ascending / Descending" class="px-3 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-emerald-300 font-mono text-xs font-bold whitespace-nowrap transition">
               ↓ DESC
             </button>
-            <button id="resetSortBtn" type="button" title="Reset column order & sort" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono text-xs whitespace-nowrap transition">
+            <button id="resetSortBtn" type="button" title="Reset column order & sort" class="px-3 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 font-mono text-xs whitespace-nowrap transition">
               ↺ Reset
             </button>
           </div>
@@ -342,14 +363,14 @@
 
         <!-- Compare Mode Controls (3 cols) -->
         <div class="lg:col-span-3 space-y-1.5">
-          <label class="block text-[11px] font-mono uppercase tracking-wider text-purple-300">
+          <label class="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">
             Side-by-Side Isolation
           </label>
           <div class="flex gap-2">
-            <button id="compareModeBtn" type="button" class="flex-1 px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/50 font-mono text-xs font-bold transition whitespace-nowrap">
+            <button id="compareModeBtn" type="button" class="flex-1 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-[#f3f1ec] border border-zinc-600 hover:border-[#ff5500] font-mono text-xs font-semibold transition whitespace-nowrap">
               ☑ Compare Filaments
             </button>
-            <button id="exitCompareBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-400/50 font-mono text-xs font-bold transition whitespace-nowrap">
+            <button id="exitCompareBtn" type="button" class="hidden px-3 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/45 font-mono text-xs font-bold transition whitespace-nowrap">
               ✕ Exit
             </button>
           </div>
@@ -357,18 +378,18 @@
       </div>
 
       <!-- Category Filter Pills -->
-      <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+      <div class="pt-3 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2">
         <div id="categoryFilterBar" class="flex flex-wrap items-center gap-1.5"></div>
-        <div id="tableCountSummary" class="text-[11px] font-mono text-slate-400"></div>
+        <div id="tableCountSummary" class="text-[11px] font-mono text-zinc-400 tabular-nums"></div>
       </div>
     </section>
 
-    <!-- 3. MAIN FUTURISTIC FILAMENT TABLE -->
-    <section class="glass-panel rounded-2xl overflow-hidden">
+    <!-- 04. MAIN INDUSTRIAL FILAMENT SPEC TABLE -->
+    <section class="spec-panel rounded-xl overflow-hidden">
       <div class="overflow-x-auto max-h-[68vh]">
         <table class="w-full text-left border-collapse">
-          <thead id="filamentTableHead" class="sticky top-0 z-20 bg-slate-950/95 backdrop-blur-md text-[11px] font-mono uppercase tracking-wider text-slate-300 border-b border-cyan-500/30"></thead>
-          <tbody id="filamentTableBody" class="divide-y divide-slate-800/70"></tbody>
+          <thead id="filamentTableHead" class="sticky top-0 z-20 bg-[#101216] text-[11px] font-mono uppercase tracking-wider text-zinc-400 border-b border-zinc-700"></thead>
+          <tbody id="filamentTableBody" class="divide-y divide-zinc-800/80 tabular-nums"></tbody>
         </table>
       </div>
     </section>
@@ -377,23 +398,23 @@
   <!-- ===================================================================== -->
   <!-- FOOTER CREDIT                                                         -->
   <!-- ===================================================================== -->
-  <footer class="mt-6 border-t border-cyan-500/20 bg-slate-950/85 backdrop-blur-xl">
-    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400">
-      <span class="text-slate-500">FILAMENT MATRIX // Polymer Telemetry System</span>
-      <span class="text-cyan-300 font-semibold tracking-wide">made by Yuval Hindri</span>
+  <footer class="mt-6 border-t border-zinc-800 bg-[#0c0d10]">
+    <div class="max-w-[1680px] mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-500">
+      <span>FILAMENT MATRIX // Polymer Technical Datasheet</span>
+      <span class="text-zinc-200 font-semibold tracking-wide">made by Yuval Hindri</span>
     </div>
   </footer>
 
   <!-- ===================================================================== -->
   <!-- FLOATING 0.5s HOVER INFORMATION WINDOW                                -->
   <!-- ===================================================================== -->
-  <div id="hoverInfoWindow" class="fixed z-50 hidden w-80 sm:w-96 max-w-[92vw] rounded-2xl bg-slate-900/95 backdrop-blur-xl border border-cyan-400/50 shadow-2xl shadow-cyan-950/60 overflow-hidden pointer-events-auto">
-    <div class="px-4 py-2.5 bg-slate-950/90 border-b border-slate-800 flex items-center justify-between gap-2">
+  <div id="hoverInfoWindow" class="fixed z-50 hidden w-80 sm:w-96 max-w-[92vw] rounded-xl bg-[#15171c] border border-zinc-600 shadow-2xl overflow-hidden pointer-events-auto">
+    <div class="px-4 py-2.5 bg-[#0f1115] border-b border-zinc-800 flex items-center justify-between gap-2">
       <span id="hoverSheetSourceBadge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase border">SPECIFICATION</span>
-      <button id="closeHoverWindowBtn" type="button" class="text-slate-400 hover:text-white text-xs px-1.5 py-0.5 rounded bg-slate-800/80">✕</button>
+      <button id="closeHoverWindowBtn" type="button" class="text-zinc-400 hover:text-white text-xs px-1.5 py-0.5 rounded bg-zinc-800">✕</button>
     </div>
-    <div class="p-4 space-y-2.5 text-xs text-slate-300 leading-relaxed max-h-[60vh] overflow-y-auto">
-      <h3 id="hoverWindowTitle" class="font-display font-bold text-sm text-white"></h3>
+    <div class="p-4 space-y-2.5 text-xs text-zinc-300 leading-relaxed max-h-[60vh] overflow-y-auto">
+      <h3 id="hoverWindowTitle" class="font-display font-bold text-sm text-[#f3f1ec]"></h3>
       <div id="hoverWindowContent" class="space-y-2"></div>
     </div>
   </div>
@@ -401,24 +422,24 @@
   <!-- ===================================================================== -->
   <!-- MODAL 1: FULL FILAMENT DATASHEET OVERVIEW (NO SIDEWAYS SCROLL)        -->
   <!-- ===================================================================== -->
-  <div id="filamentDetailModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-5">
-    <div class="glass-panel w-full max-w-6xl max-h-[92vh] rounded-2xl overflow-hidden flex flex-col border-cyan-400/40">
-      <div class="px-5 py-4 bg-slate-950/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+  <div id="filamentDetailModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5">
+    <div class="spec-panel w-full max-w-6xl max-h-[92vh] rounded-xl overflow-hidden flex flex-col border-zinc-700">
+      <div class="px-5 py-4 bg-[#0f1115] border-b border-zinc-800 flex flex-wrap items-center justify-between gap-3">
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
-            <span id="detailModalCatBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg font-mono text-xs font-semibold border">
+            <span id="detailModalCatBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded font-mono text-xs font-semibold border">
               <span id="detailModalCatDot" class="w-2 h-2 rounded-full"></span>
               <span id="detailModalCatText"></span>
             </span>
-            <span id="detailModalPriceBadge" class="px-2.5 py-0.5 rounded-lg bg-slate-900 border border-slate-700 font-mono text-xs text-emerald-300"></span>
+            <span id="detailModalPriceBadge" class="px-2.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 font-mono text-xs text-emerald-300 tabular-nums"></span>
           </div>
-          <h2 id="detailModalTitle" class="font-display text-lg sm:text-xl font-bold text-white"></h2>
-          <p id="detailModalChemistry" class="text-xs font-mono text-slate-400"></p>
+          <h2 id="detailModalTitle" class="font-display text-lg sm:text-xl font-bold text-[#f3f1ec]"></h2>
+          <p id="detailModalChemistry" class="text-xs font-mono text-zinc-400"></p>
         </div>
 
         <div class="flex items-center gap-2">
-          <button id="detailModalOpenBrandsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/50 font-mono text-xs font-bold transition"></button>
-          <button id="closeDetailModalBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs transition">✕ Close</button>
+          <button id="detailModalOpenBrandsBtn" type="button" class="px-3.5 py-2 rounded-lg bg-[#ff5500] hover:bg-[#ff6a1f] text-[#0c0d10] font-mono text-xs font-bold transition"></button>
+          <button id="closeDetailModalBtn" type="button" class="px-3 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-mono text-xs transition">✕ Close</button>
         </div>
       </div>
 
@@ -427,33 +448,41 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 2: BRANDS COMPARISON & LIVE PRICE VERIFICATION                  -->
+  <!-- MODAL 2: BRANDS COMPARISON & DIRECTORY + LIVE PRICE VERIFICATION      -->
   <!-- ===================================================================== -->
-  <div id="brandsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-5">
-    <div class="glass-panel w-full max-w-5xl max-h-[90vh] rounded-2xl overflow-hidden flex flex-col border-cyan-400/40">
-      <div class="px-5 py-4 bg-slate-950/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+  <div id="brandsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5">
+    <div class="spec-panel w-full max-w-6xl max-h-[90vh] rounded-xl overflow-hidden flex flex-col border-zinc-700">
+      <div class="px-5 py-4 bg-[#0f1115] border-b border-zinc-800 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
             <span id="brandsModalTypeBadge" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase border"></span>
-            <span class="text-[11px] font-mono text-slate-400">Manufacturer Specifications &amp; Pricing</span>
+            <span class="text-[11px] font-mono text-zinc-400">Manufacturer Specifications &amp; Pricing</span>
           </div>
-          <h2 id="brandsModalTitle" class="font-display text-lg font-bold text-white mt-1"></h2>
+          <h2 id="brandsModalTitle" class="font-display text-lg font-bold text-[#f3f1ec] mt-1"></h2>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="verifyLivePricesBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/50 font-mono text-xs font-bold transition flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="brandsSearchWrap" class="hidden">
+            <input
+              id="brandsSearchInput"
+              type="text"
+              placeholder="Filter brand or filament..."
+              class="px-3 py-1.5 rounded-lg bg-[#0c0d10] border border-zinc-700 focus:border-[#ff5500] text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none w-52"
+            />
+          </div>
+          <button id="verifyLivePricesBtn" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/45 font-mono text-xs font-bold transition flex items-center gap-1.5">
             <span>✓</span>
             <span>Verify Live Prices</span>
           </button>
-          <button id="closeBrandsModalBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs transition">✕ Close</button>
+          <button id="closeBrandsModalBtn" type="button" class="px-3 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-mono text-xs transition">✕ Close</button>
         </div>
       </div>
 
-      <div id="priceVerifyStatusBar" class="hidden px-5 py-2.5 bg-slate-900/90 border-b border-slate-800 font-mono text-xs text-cyan-200 space-y-1"></div>
+      <div id="priceVerifyStatusBar" class="hidden px-5 py-2.5 bg-zinc-900 border-b border-zinc-800 font-mono text-xs text-zinc-200 space-y-1"></div>
 
       <div class="p-4 sm:p-5 overflow-auto">
         <table class="w-full text-left border-collapse">
-          <thead id="brandsTableHead" class="bg-slate-950/90 text-[11px] font-mono uppercase tracking-wider text-cyan-300 border-b border-cyan-500/30"></thead>
-          <tbody id="brandsTableBody" class="divide-y divide-slate-800/70 text-xs"></tbody>
+          <thead id="brandsTableHead" class="bg-[#0f1115] text-[11px] font-mono uppercase tracking-wider text-zinc-400 border-b border-zinc-700"></thead>
+          <tbody id="brandsTableBody" class="divide-y divide-zinc-800/80 text-xs tabular-nums"></tbody>
         </table>
       </div>
     </div>
@@ -462,19 +491,19 @@
   <!-- ===================================================================== -->
   <!-- MODAL 3: RECOMMENDER LIMITATIONS & PRINTER CAPABILITIES               -->
   <!-- ===================================================================== -->
-  <div id="limitsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/80 backdrop-blur-md p-3 sm:p-5">
-    <div class="glass-panel w-full max-w-5xl max-h-[90vh] rounded-2xl overflow-hidden flex flex-col border-purple-400/40">
-      <div class="px-5 py-4 bg-slate-950/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+  <div id="limitsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5">
+    <div class="spec-panel w-full max-w-5xl max-h-[90vh] rounded-xl overflow-hidden flex flex-col border-zinc-700">
+      <div class="px-5 py-4 bg-[#0f1115] border-b border-zinc-800 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h2 class="font-display text-base sm:text-lg font-bold text-white">Recommender Limitations &amp; Printer Profile</h2>
-            <span id="limitsEligibleBadge" class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 border border-cyan-400/40 font-mono text-[11px] font-bold">Eligible: 0 / 0</span>
+            <h2 class="font-display text-base sm:text-lg font-bold text-[#f3f1ec]">Recommender Limitations &amp; Printer Profile</h2>
+            <span id="limitsEligibleBadge" class="px-2.5 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/40 font-mono text-[11px] font-bold">Eligible: 0 / 0</span>
           </div>
-          <p class="text-xs font-mono text-slate-400 mt-0.5">
+          <p class="text-xs font-mono text-zinc-400 mt-0.5">
             By default, every filament is eligible. Select specific categories/filaments or define your printer hardware below.
           </p>
         </div>
-        <button id="closeLimitsModalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs">✕ Close</button>
+        <button id="closeLimitsModalBtn" type="button" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-mono text-xs">✕ Close</button>
       </div>
 
       <div class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
@@ -482,105 +511,105 @@
         <!-- Left Column (6 cols): Category & Filament Selection Tree -->
         <div class="lg:col-span-6 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-mono font-bold uppercase tracking-wider text-cyan-300">Categories &amp; Specific Filaments</h3>
+            <h3 class="font-mono font-bold uppercase tracking-wider text-zinc-300">Categories &amp; Specific Filaments</h3>
             <div class="flex items-center gap-1.5 font-mono text-[11px]">
-              <button id="limitsSelectAllBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700 transition">Select All</button>
-              <button id="limitsClearAllBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Clear All</button>
+              <button id="limitsSelectAllBtn" type="button" class="px-2 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-orange-300 border border-zinc-700 transition">Select All</button>
+              <button id="limitsClearAllBtn" type="button" class="px-2 py-1 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 transition">Clear All</button>
             </div>
           </div>
-          <p class="text-[11px] text-slate-400 font-mono">Click the arrow (▸) next to any category name to open its drop-down and pick specific filaments.</p>
+          <p class="text-[11px] text-zinc-400 font-mono">Click the arrow (▸) next to any category name to open its drop-down and pick specific filaments.</p>
           <div id="limitsCategoryTree" class="space-y-2 max-h-[52vh] overflow-y-auto pr-1"></div>
         </div>
 
         <!-- Right Column (6 cols): Printer Hardware & Temperature Sliders -->
         <div class="lg:col-span-6 space-y-4">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="font-mono font-bold uppercase tracking-wider text-purple-300">Printer Hardware Capabilities</h3>
-            <label class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-purple-500/15 border border-purple-400/40 cursor-pointer select-none font-mono text-[11px] text-purple-200 font-bold">
-              <input id="limitEnableHardwareChk" type="checkbox" class="w-4 h-4 rounded accent-purple-500 cursor-pointer" />
+            <h3 class="font-mono font-bold uppercase tracking-wider text-orange-300">Printer Hardware Capabilities</h3>
+            <label class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-orange-500/15 border border-orange-500/40 cursor-pointer select-none font-mono text-[11px] text-orange-200 font-bold">
+              <input id="limitEnableHardwareChk" type="checkbox" class="w-4 h-4 rounded accent-[#ff5500] cursor-pointer" />
               <span>Enforce Hardware Limits</span>
             </label>
           </div>
 
-          <div id="hardwareControlsCard" class="p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-4 transition">
-            <p id="hardwareModeHint" class="text-[11px] font-mono text-slate-400">
+          <div id="hardwareControlsCard" class="p-4 rounded-xl bg-[#0f1115] border border-zinc-800 space-y-4 transition">
+            <p id="hardwareModeHint" class="text-[11px] font-mono text-zinc-400">
               Adjusting any checkbox or slider below automatically enables hardware filtering.
             </p>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 cursor-pointer transition">
-                <input id="limitClosedPrinterChk" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-cyan-500 cursor-pointer" />
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#15171c] border border-zinc-800 hover:border-zinc-600 cursor-pointer transition">
+                <input id="limitClosedPrinterChk" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-[#ff5500] cursor-pointer" />
                 <div>
-                  <div class="font-mono font-semibold text-white">Closed / Enclosed Printer</div>
-                  <div class="text-[10px] text-slate-400">Allows filaments requiring an enclosure</div>
+                  <div class="font-mono font-semibold text-[#f3f1ec]">Closed / Enclosed Printer</div>
+                  <div class="text-[10px] text-zinc-400">Allows filaments requiring an enclosure</div>
                 </div>
               </label>
 
-              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 cursor-pointer transition">
-                <input id="limitHardenedNozzleChk" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-cyan-500 cursor-pointer" />
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#15171c] border border-zinc-800 hover:border-zinc-600 cursor-pointer transition">
+                <input id="limitHardenedNozzleChk" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-[#ff5500] cursor-pointer" />
                 <div>
-                  <div class="font-mono font-semibold text-white">Hardened Nozzle</div>
-                  <div class="text-[10px] text-slate-400">Allows abrasive CF, GF, metal &amp; glow blends</div>
+                  <div class="font-mono font-semibold text-[#f3f1ec]">Hardened Nozzle</div>
+                  <div class="text-[10px] text-zinc-400">Allows abrasive CF, GF, metal &amp; glow blends</div>
                 </div>
               </label>
 
-              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 cursor-pointer transition">
-                <input id="limitVocFilterChk" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-cyan-500 cursor-pointer" />
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#15171c] border border-zinc-800 hover:border-zinc-600 cursor-pointer transition">
+                <input id="limitVocFilterChk" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-[#ff5500] cursor-pointer" />
                 <div>
-                  <div class="font-mono font-semibold text-white">Exhaust / VOC Filtration</div>
-                  <div class="text-[10px] text-slate-400">Allows filaments emitting harmful fumes</div>
+                  <div class="font-mono font-semibold text-[#f3f1ec]">Exhaust / VOC Filtration</div>
+                  <div class="text-[10px] text-zinc-400">Allows filaments emitting harmful fumes</div>
                 </div>
               </label>
 
-              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 cursor-pointer transition">
-                <input id="limitSpecialPrinterChk" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-cyan-500 cursor-pointer" />
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#15171c] border border-zinc-800 hover:border-zinc-600 cursor-pointer transition">
+                <input id="limitSpecialPrinterChk" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-[#ff5500] cursor-pointer" />
                 <div>
-                  <div class="font-mono font-semibold text-white">Special / High-Temp Printer</div>
-                  <div class="text-[10px] text-slate-400">Allows industrial / dual-extruder profiles</div>
+                  <div class="font-mono font-semibold text-[#f3f1ec]">Special / High-Temp Printer</div>
+                  <div class="text-[10px] text-zinc-400">Allows industrial / dual-extruder profiles</div>
                 </div>
               </label>
             </div>
 
-            <div class="space-y-3 pt-2 border-t border-slate-800">
+            <div class="space-y-3 pt-2 border-t border-zinc-800">
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between font-mono">
-                  <label for="limitMaxNozzleSlider" class="text-slate-200 font-semibold">Max Nozzle Temperature</label>
-                  <span id="limitMaxNozzleValue" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 font-bold">300°C</span>
+                  <label for="limitMaxNozzleSlider" class="text-zinc-200 font-semibold">Max Nozzle Temperature</label>
+                  <span id="limitMaxNozzleValue" class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40 font-bold">300°C</span>
                 </div>
                 <input id="limitMaxNozzleSlider" type="range" min="190" max="450" step="5" value="300" class="matrix-slider" />
-                <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                <div class="flex justify-between text-[10px] font-mono text-zinc-500">
                   <span>190°C</span><span>260°C</span><span>300°C</span><span>380°C</span><span>450°C</span>
                 </div>
               </div>
 
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between font-mono">
-                  <label for="limitMaxBedSlider" class="text-slate-200 font-semibold">Max Bed Temperature</label>
-                  <span id="limitMaxBedValue" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/40 font-bold">110°C</span>
+                  <label for="limitMaxBedSlider" class="text-zinc-200 font-semibold">Max Bed Temperature</label>
+                  <span id="limitMaxBedValue" class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-200 border border-amber-500/40 font-bold">110°C</span>
                 </div>
                 <input id="limitMaxBedSlider" type="range" min="40" max="180" step="5" value="110" class="matrix-slider" />
-                <div class="flex justify-between text-[10px] font-mono text-slate-500">
+                <div class="flex justify-between text-[10px] font-mono text-zinc-500">
                   <span>40°C</span><span>80°C</span><span>110°C</span><span>140°C</span><span>180°C</span>
                 </div>
               </div>
             </div>
 
-            <div class="pt-2 border-t border-slate-800 space-y-3">
-              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-purple-400/50 cursor-pointer transition">
-                <input id="limitChamberHeaterChk" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-purple-500 cursor-pointer" />
+            <div class="pt-2 border-t border-zinc-800 space-y-3">
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#15171c] border border-zinc-800 hover:border-orange-500/50 cursor-pointer transition">
+                <input id="limitChamberHeaterChk" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-[#ff5500] cursor-pointer" />
                 <div>
-                  <div class="font-mono font-semibold text-white">Active Chamber Heater</div>
-                  <div class="text-[10px] text-slate-400">Check if your printer has an actively heated chamber to set its max temperature</div>
+                  <div class="font-mono font-semibold text-[#f3f1ec]">Active Chamber Heater</div>
+                  <div class="text-[10px] text-zinc-400">Check if your printer has an actively heated chamber to set its max temperature</div>
                 </div>
               </label>
 
-              <div id="chamberHeaterSliderWrap" class="hidden p-3 rounded-xl bg-purple-950/30 border border-purple-400/40 space-y-1.5">
+              <div id="chamberHeaterSliderWrap" class="hidden p-3 rounded-lg bg-orange-950/25 border border-orange-500/40 space-y-1.5">
                 <div class="flex items-center justify-between font-mono">
-                  <label for="limitChamberTempSlider" class="text-purple-200 font-semibold">Max Chamber Heater Temp</label>
-                  <span id="limitChamberTempValue" class="px-2 py-0.5 rounded bg-purple-500/25 text-purple-200 border border-purple-400/50 font-bold">65°C</span>
+                  <label for="limitChamberTempSlider" class="text-orange-200 font-semibold">Max Chamber Heater Temp</label>
+                  <span id="limitChamberTempValue" class="px-2 py-0.5 rounded bg-orange-500/20 text-orange-200 border border-orange-500/45 font-bold">65°C</span>
                 </div>
                 <input id="limitChamberTempSlider" type="range" min="30" max="160" step="5" value="65" class="matrix-slider" />
-                <div class="flex justify-between text-[10px] font-mono text-slate-400">
+                <div class="flex justify-between text-[10px] font-mono text-zinc-400">
                   <span>30°C</span><span>60°C</span><span>90°C</span><span>120°C</span><span>160°C</span>
                 </div>
               </div>
@@ -589,11 +618,11 @@
         </div>
       </div>
 
-      <div class="px-5 py-3.5 bg-slate-950/95 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
-        <button id="resetAllLimitsBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 font-mono text-xs transition">
+      <div class="px-5 py-3.5 bg-[#0f1115] border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+        <button id="resetAllLimitsBtn" type="button" class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 font-mono text-xs transition">
           ↺ Reset to All Filaments
         </button>
-        <button id="applyLimitsModalBtn" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-500 hover:to-cyan-500 text-white font-display text-xs font-bold uppercase tracking-wider transition">
+        <button id="applyLimitsModalBtn" type="button" class="px-5 py-2 rounded-lg bg-[#ff5500] hover:bg-[#ff6a1f] text-[#0c0d10] font-display text-xs font-bold uppercase tracking-wider transition">
           ✓ Apply Limitations
         </button>
       </div>
@@ -982,23 +1011,23 @@
     // 3. CATEGORY COLOR PALETTE & APPLICATION STATE
     // =========================================================================
     const CATEGORY_THEMES = [
-      { match: /commodity|standard|basic|pla/i, dot: '#38bdf8', badgeBg: 'rgba(56,189,248,0.14)', badgeBorder: 'rgba(56,189,248,0.45)', badgeText: '#7dd3fc', rowBg: 'rgba(14,165,233,0.055)' },
-      { match: /engineering|structural/i, dot: '#a855f7', badgeBg: 'rgba(168,85,247,0.14)', badgeBorder: 'rgba(168,85,247,0.45)', badgeText: '#d8b4fe', rowBg: 'rgba(168,85,247,0.055)' },
-      { match: /composite|carbon|glass|\bcf\b|\bgf\b/i, dot: '#f59e0b', badgeBg: 'rgba(245,158,11,0.14)', badgeBorder: 'rgba(245,158,11,0.45)', badgeText: '#fcd34d', rowBg: 'rgba(245,158,11,0.055)' },
-      { match: /flex|elastomer|tpu|tpe/i, dot: '#10b981', badgeBg: 'rgba(16,185,129,0.14)', badgeBorder: 'rgba(16,185,129,0.45)', badgeText: '#6ee7b7', rowBg: 'rgba(16,185,129,0.055)' },
-      { match: /super|high[- ]?temp|industrial|peek|pei/i, dot: '#f43f5e', badgeBg: 'rgba(244,63,94,0.14)', badgeBorder: 'rgba(244,63,94,0.45)', badgeText: '#fda4af', rowBg: 'rgba(244,63,94,0.055)' },
-      { match: /special|support|soluble|esd|metal|wood/i, dot: '#ec4899', badgeBg: 'rgba(236,72,153,0.14)', badgeBorder: 'rgba(236,72,153,0.45)', badgeText: '#f9a8d4', rowBg: 'rgba(236,72,153,0.055)' }
+      { match: /commodity|standard|basic|pla/i, dot: '#38bdf8', badgeBg: 'rgba(56,189,248,0.10)', badgeBorder: 'rgba(56,189,248,0.38)', badgeText: '#7dd3fc', rowBg: 'rgba(20,22,26,0.92)' },
+      { match: /engineering|structural/i, dot: '#f97316', badgeBg: 'rgba(249,115,22,0.12)', badgeBorder: 'rgba(249,115,22,0.42)', badgeText: '#fdba74', rowBg: 'rgba(20,22,26,0.92)' },
+      { match: /composite|carbon|glass|\bcf\b|\bgf\b/i, dot: '#eab308', badgeBg: 'rgba(234,179,8,0.12)', badgeBorder: 'rgba(234,179,8,0.40)', badgeText: '#fde047', rowBg: 'rgba(20,22,26,0.92)' },
+      { match: /flex|elastomer|tpu|tpe/i, dot: '#10b981', badgeBg: 'rgba(16,185,129,0.12)', badgeBorder: 'rgba(16,185,129,0.40)', badgeText: '#6ee7b7', rowBg: 'rgba(20,22,26,0.92)' },
+      { match: /super|high[- ]?temp|industrial|peek|pei/i, dot: '#f43f5e', badgeBg: 'rgba(244,63,94,0.12)', badgeBorder: 'rgba(244,63,94,0.42)', badgeText: '#fda4af', rowBg: 'rgba(20,22,26,0.92)' },
+      { match: /special|support|soluble|esd|metal|wood/i, dot: '#a3e635', badgeBg: 'rgba(163,230,53,0.11)', badgeBorder: 'rgba(163,230,53,0.38)', badgeText: '#d9f99d', rowBg: 'rgba(20,22,26,0.92)' }
     ];
 
     const FALLBACK_PALETTE = [
-      { dot: '#22d3ee', badgeBg: 'rgba(34,211,238,0.14)', badgeBorder: 'rgba(34,211,238,0.45)', badgeText: '#67e8f9', rowBg: 'rgba(34,211,238,0.05)' },
-      { dot: '#818cf8', badgeBg: 'rgba(129,140,248,0.14)', badgeBorder: 'rgba(129,140,248,0.45)', badgeText: '#c7d2fe', rowBg: 'rgba(129,140,248,0.05)' },
-      { dot: '#34d399', badgeBg: 'rgba(52,211,153,0.14)', badgeBorder: 'rgba(52,211,153,0.45)', badgeText: '#a7f3d0', rowBg: 'rgba(52,211,153,0.05)' },
-      { dot: '#fb923c', badgeBg: 'rgba(251,146,60,0.14)', badgeBorder: 'rgba(251,146,60,0.45)', badgeText: '#fed7aa', rowBg: 'rgba(251,146,60,0.05)' }
+      { dot: '#38bdf8', badgeBg: 'rgba(56,189,248,0.10)', badgeBorder: 'rgba(56,189,248,0.38)', badgeText: '#7dd3fc', rowBg: 'rgba(20,22,26,0.92)' },
+      { dot: '#fb923c', badgeBg: 'rgba(251,146,60,0.10)', badgeBorder: 'rgba(251,146,60,0.38)', badgeText: '#fed7aa', rowBg: 'rgba(20,22,26,0.92)' },
+      { dot: '#34d399', badgeBg: 'rgba(52,211,153,0.10)', badgeBorder: 'rgba(52,211,153,0.38)', badgeText: '#a7f3d0', rowBg: 'rgba(20,22,26,0.92)' },
+      { dot: '#facc15', badgeBg: 'rgba(250,204,21,0.10)', badgeBorder: 'rgba(250,204,21,0.38)', badgeText: '#fef08a', rowBg: 'rgba(20,22,26,0.92)' }
     ];
 
-    function getCategoryTheme(categoryName) {
-      const cat = String(categoryName || '').trim();
+    function getCategoryTheme(category) {
+      const cat = String(category || 'Specialty').trim();
       for (const theme of CATEGORY_THEMES) {
         if (theme.match.test(cat)) return theme;
       }
@@ -1088,13 +1117,18 @@
       return s === 'v' || s === 'yes' || s === 'true' || s === '✓' || s.startsWith('v ') || s.startsWith('yes');
     }
 
-    function findKeyInsensitive(obj, target) {
+    function findKeyInsensitive(obj, target, allowPartial = true) {
       if (!obj || !target) return null;
       if (obj[target] !== undefined) return obj[target];
       const lower = String(target).trim().toLowerCase();
       for (const k of Object.keys(obj)) {
         if (k.trim().toLowerCase() === lower) return obj[k];
       }
+      const norm = lower.replace(/[^a-z0-9]+/g, '');
+      for (const k of Object.keys(obj)) {
+        if (k.trim().toLowerCase().replace(/[^a-z0-9]+/g, '') === norm) return obj[k];
+      }
+      if (!allowPartial) return null;
       for (const k of Object.keys(obj)) {
         const kl = k.trim().toLowerCase();
         if (kl.includes(lower) || lower.includes(kl)) return obj[k];
@@ -1103,8 +1137,17 @@
     }
 
     function getBrandsForFilament(filamentType) {
-      const direct = findKeyInsensitive(BRANDS_COMPARISON_DATA, filamentType);
+      const direct = findKeyInsensitive(BRANDS_COMPARISON_DATA, filamentType, false);
       return Array.isArray(direct) ? direct : [];
+    }
+
+    function getTotalTrackedBrandEntries() {
+      return Object.values(BRANDS_COMPARISON_DATA || {}).reduce((sum, list) => sum + (Array.isArray(list) ? list.length : 0), 0);
+    }
+
+    function updateHeaderBrandsBadge() {
+      const badge = document.getElementById('headerBrandsCount');
+      if (badge) badge.textContent = String(getTotalTrackedBrandEntries());
     }
 
     function getFilamentRowByName(name) {
@@ -1347,25 +1390,25 @@
         const theme = getCategoryTheme(item.category);
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = 'text-left p-3.5 rounded-xl bg-slate-950/85 hover:bg-slate-900 border border-emerald-500/25 hover:border-emerald-400/60 transition flex flex-col justify-between gap-2 group';
+        card.className = 'text-left p-3.5 rounded-lg bg-[#0f1115] hover:bg-[#171a20] border border-zinc-800 hover:border-emerald-500/50 transition flex flex-col justify-between gap-2 group';
         card.innerHTML = `
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md font-mono text-[10px] font-semibold border" style="background:${theme.badgeBg};border-color:${theme.badgeBorder};color:${theme.badgeText};">
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-mono text-[10px] font-semibold border" style="background:${theme.badgeBg};border-color:${theme.badgeBorder};color:${theme.badgeText};">
                 <span class="w-1.5 h-1.5 rounded-full" style="background:${theme.dot};"></span>
                 ${escapeHtml(item.category || 'Specialty')}
               </span>
-              <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 font-mono text-[10px] text-emerald-300 font-semibold">
-                ${item.daysLeft}d left in NEW
+              <span class="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/35 font-mono text-[10px] text-emerald-300 font-semibold tabular-nums">
+                ${item.daysLeft}d left
               </span>
             </div>
-            <div class="font-display text-sm font-bold text-white group-hover:text-emerald-300 transition">
+            <div class="font-display text-sm font-bold text-[#f3f1ec] group-hover:text-emerald-300 transition">
               ${escapeHtml(item.filamentType)}
             </div>
-            <div class="text-[11px] font-mono text-cyan-300/90">${escapeHtml(item.brand || 'Major Brand')}</div>
-            <p class="text-xs text-slate-300 leading-relaxed line-clamp-2">${escapeHtml(item.shortDescription || '')}</p>
+            <div class="text-[11px] font-mono text-zinc-400">${escapeHtml(item.brand || 'Major Brand')}</div>
+            <p class="text-xs text-zinc-300 leading-relaxed line-clamp-2">${escapeHtml(item.shortDescription || '')}</p>
           </div>
-          <div class="pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono text-slate-400">
+          <div class="pt-1.5 border-t border-zinc-800 flex items-center justify-between text-[10px] font-mono text-zinc-500">
             <span>Added ${escapeHtml(item.addedDate || '')}</span>
             <span class="text-emerald-300 group-hover:translate-x-0.5 transition">Open Specs →</span>
           </div>
@@ -1886,24 +1929,24 @@
         const theme = getCategoryTheme(cat);
 
         const card = document.createElement('div');
-        card.className = 'p-3.5 rounded-xl bg-slate-950/90 border border-purple-500/30 hover:border-cyan-400/60 transition flex flex-col justify-between gap-2.5 cursor-pointer';
+        card.className = 'p-3.5 rounded-lg bg-[#0f1115] border border-zinc-800 hover:border-[#ff5500]/70 transition flex flex-col justify-between gap-2.5 cursor-pointer';
         card.innerHTML = `
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-200 border border-purple-400/40 font-mono text-[10px] font-bold">#${idx + 1} MATCH · ${rec.matchScore}%</span>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[10px] border" style="background:${theme.badgeBg};border-color:${theme.badgeBorder};color:${theme.badgeText};">
+              <span class="px-2 py-0.5 rounded bg-[#ff5500]/15 text-orange-300 border border-[#ff5500]/45 font-mono text-[10px] font-bold tabular-nums">#${idx + 1} · ${rec.matchScore}%</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-mono text-[10px] border" style="background:${theme.badgeBg};border-color:${theme.badgeBorder};color:${theme.badgeText};">
                 <span class="w-1.5 h-1.5 rounded-full" style="background:${theme.dot};"></span>
                 ${escapeHtml(cat)}
               </span>
             </div>
-            <div class="font-display text-sm font-bold text-white">${escapeHtml(rec.filamentType)}</div>
-            <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(rec.reason || '')}</p>
+            <div class="font-display text-sm font-bold text-[#f3f1ec]">${escapeHtml(rec.filamentType)}</div>
+            <p class="text-xs text-zinc-300 leading-relaxed">${escapeHtml(rec.reason || '')}</p>
             ${rec.tradeoff ? `<p class="text-[11px] font-mono text-amber-300/90">⚠ ${escapeHtml(rec.tradeoff)}</p>` : ''}
           </div>
           ${row ? `
-            <div class="pt-2 border-t border-slate-800/80 grid grid-cols-3 gap-1.5 text-[10px] font-mono text-slate-400">
-              <div>HDT: <span class="text-slate-200">${escapeHtml(row.hdt045 || '-')}°C</span></div>
-              <div>Tensile: <span class="text-slate-200">${escapeHtml(row.tensileStrength || '-')}</span></div>
+            <div class="pt-2 border-t border-zinc-800 grid grid-cols-3 gap-1.5 text-[10px] font-mono text-zinc-500 tabular-nums">
+              <div>HDT: <span class="text-zinc-200">${escapeHtml(row.hdt045 || '-')}°C</span></div>
+              <div>Tensile: <span class="text-zinc-200">${escapeHtml(row.tensileStrength || '-')}</span></div>
               <div>Price: <span class="text-emerald-300">$${escapeHtml(row.priceRange || '-')}</span></div>
             </div>
           ` : ''}
@@ -2062,10 +2105,10 @@
       const allBtn = document.createElement('button');
       allBtn.type = 'button';
       const isAll = state.selectedCategory === 'ALL';
-      allBtn.className = `px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold border transition ${
+      allBtn.className = `px-2.5 py-1 rounded font-mono text-[11px] font-semibold border transition ${
         isAll
-          ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400/60 shadow-sm shadow-cyan-500/20'
-          : 'bg-slate-900/90 text-slate-400 border-slate-700 hover:text-white'
+          ? 'bg-[#ff5500] text-[#0c0d10] border-[#ff5500]'
+          : 'bg-[#0f1115] text-zinc-400 border-zinc-800 hover:text-white hover:border-zinc-600'
       }`;
       allBtn.textContent = `ALL (${FILAMENT_DATA.length})`;
       allBtn.addEventListener('click', () => {
@@ -2081,13 +2124,13 @@
         const active = state.selectedCategory === cat;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold border transition';
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded font-mono text-[11px] font-semibold border transition';
         if (active) {
           btn.style.backgroundColor = theme.badgeBg;
           btn.style.borderColor = theme.badgeBorder;
           btn.style.color = theme.badgeText;
         } else {
-          btn.classList.add('bg-slate-900/80', 'text-slate-300', 'border-slate-700/90', 'hover:border-slate-500');
+          btn.classList.add('bg-[#0f1115]', 'text-zinc-300', 'border-zinc-800', 'hover:border-zinc-600');
         }
         btn.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${theme.dot};"></span><span>${escapeHtml(cat)} (${count})</span>`;
         btn.addEventListener('click', () => {
@@ -2260,8 +2303,8 @@
       if (col.key === 'category') {
         const theme = getCategoryTheme(str);
         return `
-          <span class="cat-dwell-trigger inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-mono text-[11px] font-semibold border whitespace-nowrap" style="background:${theme.badgeBg};border-color:${theme.badgeBorder};color:${theme.badgeText};">
-            <span class="w-2 h-2 rounded-full shrink-0" style="background:${theme.dot};"></span>
+          <span class="cat-dwell-trigger inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-mono text-[11px] font-semibold border whitespace-nowrap" style="background:${theme.badgeBg};border-color:${theme.badgeBorder};color:${theme.badgeText};">
+            <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${theme.dot};"></span>
             <span>${escapeHtml(str)}</span>
           </span>
         `;
@@ -2270,11 +2313,11 @@
       if (col.key === 'filamentType') {
         const brands = getBrandsForFilament(str);
         const brandBadge = brands.length > 0
-          ? `<button type="button" class="open-brands-inline-btn brand-indicator ml-2 px-1.5 py-0.5 rounded-md bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/50 font-mono text-[10px] font-bold transition whitespace-nowrap" title="Compare ${brands.length} manufacturer brands">Brands+ (${brands.length})</button>`
-          : '';
+          ? `<button type="button" class="open-brands-inline-btn brand-indicator ml-2 px-2 py-0.5 rounded bg-[#ff5500]/15 hover:bg-[#ff5500]/30 text-orange-300 border border-[#ff5500]/50 font-mono text-[10px] font-bold transition whitespace-nowrap" title="Compare ${brands.length} manufacturer brands">Brands+ (${brands.length})</button>`
+          : `<button type="button" class="open-brands-inline-btn ml-2 px-2 py-0.5 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 border border-zinc-700 font-mono text-[10px] font-medium transition whitespace-nowrap" title="View brands &amp; check live retail prices">Brands</button>`;
         return `
           <div class="flex items-center gap-1 whitespace-nowrap">
-            <span class="fil-dwell-trigger font-display font-bold text-xs sm:text-sm text-white hover:text-cyan-300 transition">${escapeHtml(str)}</span>
+            <span class="fil-dwell-trigger font-display font-bold text-xs sm:text-sm text-[#f3f1ec] hover:text-orange-300 transition">${escapeHtml(str)}</span>
             ${brandBadge}
           </div>
         `;
@@ -2282,21 +2325,21 @@
 
       if (col.type === 'bool') {
         if (isRequiredFlag(str)) {
-          return `<span class="inline-flex items-center justify-center px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 font-mono text-[11px] font-bold">V</span>`;
+          return `<span class="inline-flex items-center justify-center px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40 font-mono text-[11px] font-bold">V</span>`;
         }
-        return `<span class="text-slate-500 font-mono text-xs">-</span>`;
+        return `<span class="text-zinc-600 font-mono text-xs">-</span>`;
       }
 
       if (col.key === 'priceRange' && str !== '-') {
         const cleaned = str.startsWith('$') ? str : `$${str}`;
-        return `<span class="font-mono text-xs text-emerald-300 font-semibold whitespace-nowrap">${escapeHtml(cleaned)}</span>`;
+        return `<span class="font-mono text-xs text-emerald-300 font-semibold whitespace-nowrap tabular-nums">${escapeHtml(cleaned)}</span>`;
       }
 
       if (col.key === 'useCases' || col.key === 'pros' || col.key === 'cons') {
-        return `<div class="max-w-xs text-xs text-slate-300 leading-snug line-clamp-2">${escapeHtml(str)}</div>`;
+        return `<div class="max-w-xs text-xs text-zinc-300 leading-snug line-clamp-2">${escapeHtml(str)}</div>`;
       }
 
-      return `<span class="font-mono text-xs text-slate-200 whitespace-nowrap">${escapeHtml(str)}</span>`;
+      return `<span class="font-mono text-xs text-zinc-200 whitespace-nowrap tabular-nums">${escapeHtml(str)}</span>`;
     }
 
     function renderMainTable() {
@@ -2314,14 +2357,14 @@
 
       if (state.isCompareSelectMode) {
         const thChk = document.createElement('th');
-        thChk.className = 'px-3 py-3 text-center w-10 text-purple-300';
+        thChk.className = 'px-3 py-3 text-center w-10 text-orange-300';
         thChk.textContent = '☑';
         headRow.appendChild(thChk);
       }
 
       if (showMatchCol) {
         const thMatch = document.createElement('th');
-        thMatch.className = 'px-3 py-3 text-cyan-300 whitespace-nowrap';
+        thMatch.className = 'px-3 py-3 text-orange-300 whitespace-nowrap';
         thMatch.textContent = 'Match';
         headRow.appendChild(thMatch);
       }
@@ -2329,7 +2372,7 @@
       state.columns.forEach((col, idx) => {
         const th = document.createElement('th');
         const isSorted = state.sortColumnKey === col.key;
-        th.className = `px-3.5 py-3 cursor-pointer select-none whitespace-nowrap transition hover:text-cyan-300 ${
+        th.className = `px-3.5 py-3 cursor-pointer select-none whitespace-nowrap transition hover:text-[#f3f1ec] ${
           isSorted ? 'bg-emerald-500/10 text-emerald-300 border-b-2 border-emerald-400' : ''
         }`;
 
@@ -2354,7 +2397,7 @@
       if (processed.length === 0) {
         const emptyTr = document.createElement('tr');
         const colSpan = state.columns.length + (state.isCompareSelectMode ? 1 : 0) + (showMatchCol ? 1 : 0);
-        emptyTr.innerHTML = `<td colspan="${colSpan}" class="px-6 py-10 text-center font-mono text-xs text-slate-400">No filaments match your current filter or search criteria.</td>`;
+        emptyTr.innerHTML = `<td colspan="${colSpan}" class="px-6 py-10 text-center font-mono text-xs text-zinc-400">No filaments match your current filter or search criteria.</td>`;
         tbody.appendChild(emptyTr);
       } else {
         processed.forEach(({ row, matchScore }) => {
@@ -2362,13 +2405,14 @@
           const tr = document.createElement('tr');
           tr.className = 'matrix-row cursor-pointer';
           tr.style.backgroundColor = theme.rowBg;
+          tr.style.borderLeft = `3px solid ${theme.dot}`;
 
           if (state.isCompareSelectMode) {
             const tdChk = document.createElement('td');
             tdChk.className = 'px-3 py-2.5 text-center';
             const chk = document.createElement('input');
             chk.type = 'checkbox';
-            chk.className = 'w-4 h-4 rounded accent-purple-500 cursor-pointer';
+            chk.className = 'w-4 h-4 rounded accent-[#ff5500] cursor-pointer';
             chk.checked = state.comparedFilaments.has(row.filamentType);
             chk.addEventListener('click', (e) => e.stopPropagation());
             chk.addEventListener('change', () => {
@@ -2385,8 +2429,8 @@
             tdMatch.className = 'px-3 py-2.5 whitespace-nowrap';
             const pct = Math.round(matchScore || 0);
             const badgeColor = pct >= 80
-              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
-              : (pct >= 50 ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/40' : 'bg-slate-800 text-slate-300 border-slate-700');
+              ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+              : (pct >= 50 ? 'bg-orange-500/15 text-orange-300 border-orange-500/40' : 'bg-zinc-800 text-zinc-300 border-zinc-700');
             tdMatch.innerHTML = `<span class="px-2 py-0.5 rounded font-mono text-[11px] font-bold border ${badgeColor}">${pct}%</span>`;
             tr.appendChild(tdMatch);
           }
@@ -2435,7 +2479,7 @@
     }
 
     // =========================================================================
-    // 11. MODAL 1: FULL FILAMENT DATASHEET OVERVIEW
+    // 11. MODAL 1: FULL FILAMENT DATASHEET OVERVIEW (NO SIDEWAYS SCROLL)
     // =========================================================================
     function openFilamentDetailModal(row) {
       if (!row) return;
@@ -2451,89 +2495,165 @@
       const brandsBtn = document.getElementById('detailModalOpenBrandsBtn');
       const bodyEl = document.getElementById('detailModalBody');
 
-      catBadge.style.backgroundColor = theme.badgeBg;
-      catBadge.style.borderColor = theme.badgeBorder;
-      catBadge.style.color = theme.badgeText;
-      catDot.style.backgroundColor = theme.dot;
-      catText.textContent = row.category || 'Filament';
+      if (catBadge) {
+        catBadge.style.backgroundColor = theme.badgeBg;
+        catBadge.style.borderColor = theme.badgeBorder;
+        catBadge.style.color = theme.badgeText;
+      }
+      if (catDot) catDot.style.backgroundColor = theme.dot;
+      if (catText) catText.textContent = row.category || 'Filament';
 
-      const priceStr = String(row.priceRange || '-');
-      priceBadge.textContent = priceStr === '-' ? 'Price: -' : (priceStr.startsWith('$') ? `${priceStr}/kg` : `$${priceStr}/kg`);
-      titleEl.textContent = row.filamentType;
+      const priceStr = String(row.priceRange || '-').trim();
+      if (priceBadge) {
+        priceBadge.textContent = priceStr !== '-' ? (priceStr.startsWith('$') ? `${priceStr}/kg` : `$${priceStr}/kg`) : 'Price N/A';
+      }
+
+      if (titleEl) titleEl.textContent = row.filamentType || 'Filament Datasheet';
 
       const filInfo = findKeyInsensitive(FILAMENT_INFO_SHEET, row.filamentType);
-      chemEl.textContent = filInfo && filInfo.chemistry ? filInfo.chemistry : `${row.category || ''} Polymer Datasheet Profile`;
+      if (chemEl) {
+        chemEl.textContent = (filInfo && filInfo.chemistry) ? filInfo.chemistry : (row.useCases && row.useCases !== '-' ? row.useCases : '');
+      }
 
       const brands = getBrandsForFilament(row.filamentType);
-      brandsBtn.textContent = brands.length > 0 ? `⇄ Compare Brands (${brands.length})` : '⇄ Brands & Live Prices';
-      brandsBtn.onclick = () => {
-        closeFilamentDetailModal();
-        openBrandsModal(row);
-      };
+      if (brandsBtn) {
+        brandsBtn.textContent = brands.length > 0 ? `Brands+ (${brands.length}) & Prices` : 'Brands & Live Prices';
+        brandsBtn.onclick = () => {
+          closeFilamentDetailModal();
+          openBrandsModal(row);
+        };
+      }
 
-      // Group properties cleanly so there is zero horizontal scrolling
-      const metricCards = ORIGINAL_COLUMNS
-        .filter(c => c.key !== 'category' && c.key !== 'filamentType' && c.key !== 'useCases' && c.key !== 'pros' && c.key !== 'cons')
+      const skipKeys = new Set(['category', 'filamentType']);
+      const specCardsHtml = ORIGINAL_COLUMNS
+        .filter(col => !skipKeys.has(col.key))
         .map(col => {
-          const val = row[col.key] !== undefined && row[col.key] !== '' ? row[col.key] : '-';
-          const isFlag = col.type === 'bool' && isRequiredFlag(val);
+          const rawVal = row[col.key];
+          const valStr = String(rawVal === undefined || rawVal === null || rawVal === '' ? '-' : rawVal);
+          const isBool = col.type === 'bool';
+          const valueHtml = isBool
+            ? (isRequiredFlag(valStr)
+                ? '<span class="inline-flex px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40 font-mono font-bold">V (Required)</span>'
+                : '<span class="text-zinc-500 font-mono">No (-)</span>')
+            : `<div class="font-mono text-sm text-[#f3f1ec] font-semibold break-words">${escapeHtml(valStr)}</div>`;
+
           return `
-            <div class="p-3 rounded-xl bg-slate-950/85 border ${isFlag ? 'border-amber-400/40' : 'border-slate-800/90'} flex flex-col justify-between gap-1">
-              <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">${escapeHtml(col.label)}</div>
-              <div class="font-mono text-sm font-bold ${isFlag ? 'text-amber-300' : 'text-white'}">${escapeHtml(val)}</div>
+            <div class="p-3 rounded-lg bg-[#0f1115] border border-zinc-800 space-y-1">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-zinc-400">${escapeHtml(col.label)}</div>
+              ${valueHtml}
             </div>
           `;
-        }).join('');
+        })
+        .join('');
 
       let notesHtml = '';
       if (filInfo) {
-        notesHtml += `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">`;
+        const noteBlocks = [];
         if (filInfo.moistureNote) {
-          notesHtml += `<div class="p-3.5 rounded-xl bg-amber-950/20 border border-amber-500/30"><div class="text-[10px] font-mono uppercase text-amber-300 font-bold mb-1">${escapeHtml(filInfo.moistureLabel || 'Moisture & Drying')}</div><div class="text-slate-200 leading-relaxed">${escapeHtml(filInfo.moistureNote)}</div></div>`;
+          noteBlocks.push(`
+            <div class="p-3 rounded-lg bg-[#0f1115] border border-zinc-800">
+              <div class="text-[10px] font-mono uppercase text-amber-300 mb-1">${escapeHtml(filInfo.moistureLabel || 'Moisture & Drying')}</div>
+              <div class="text-zinc-300 leading-relaxed">${escapeHtml(filInfo.moistureNote)}</div>
+            </div>
+          `);
         }
         if (filInfo.adhesionTip) {
-          notesHtml += `<div class="p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-500/30"><div class="text-[10px] font-mono uppercase text-emerald-300 font-bold mb-1">${escapeHtml(filInfo.adhesionLabel || 'Print & Adhesion Tips')}</div><div class="text-slate-200 leading-relaxed">${escapeHtml(filInfo.adhesionTip)}</div></div>`;
+          noteBlocks.push(`
+            <div class="p-3 rounded-lg bg-[#0f1115] border border-zinc-800">
+              <div class="text-[10px] font-mono uppercase text-emerald-300 mb-1">${escapeHtml(filInfo.adhesionLabel || 'Print & Adhesion Notes')}</div>
+              <div class="text-zinc-300 leading-relaxed">${escapeHtml(filInfo.adhesionTip)}</div>
+            </div>
+          `);
         }
-        notesHtml += `</div>`;
+        if (Array.isArray(filInfo.extraFields)) {
+          filInfo.extraFields.forEach(ef => {
+            noteBlocks.push(`
+              <div class="p-3 rounded-lg bg-[#0f1115] border border-zinc-800">
+                <div class="text-[10px] font-mono uppercase text-zinc-400 mb-1">${escapeHtml(ef.label)}</div>
+                <div class="text-zinc-300 leading-relaxed">${escapeHtml(ef.value)}</div>
+              </div>
+            `);
+          });
+        }
+        if (noteBlocks.length > 0) {
+          notesHtml = `
+            <div class="space-y-2">
+              <h3 class="font-mono text-[11px] font-bold uppercase tracking-wider text-orange-300">Processing &amp; Polymer Notes</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${noteBlocks.join('')}</div>
+            </div>
+          `;
+        }
       }
 
-      const textSections = [
-        ['General Use Cases', row.useCases, 'text-cyan-300 border-cyan-500/30'],
-        ['Pros', row.pros, 'text-emerald-300 border-emerald-500/30'],
-        ['Cons', row.cons, 'text-rose-300 border-rose-500/30']
-      ].filter(([, v]) => v && v !== '-');
+      let brandsPreviewHtml = '';
+      if (brands.length > 0) {
+        brandsPreviewHtml = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-mono text-[11px] font-bold uppercase tracking-wider text-orange-300">Tracked Manufacturer Profiles (${brands.length})</h3>
+              <button type="button" id="detailInlineBrandsLink" class="font-mono text-[11px] text-orange-300 hover:text-orange-200 underline">Open Full Brands Table →</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${brands.map(b => `
+                <div class="p-3 rounded-lg bg-[#0f1115] border border-zinc-800 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-display font-bold text-[#f3f1ec]">${escapeHtml(b.brand)}</span>
+                    <span class="font-mono text-emerald-300 font-bold">${escapeHtml(b.price)}</span>
+                  </div>
+                  <div class="font-mono text-[11px] text-orange-300">${escapeHtml(b.product)}</div>
+                  <div class="text-[11px] font-mono text-zinc-400">${escapeHtml(b.hotend)} · Bed ${escapeHtml(b.bed)} · ${escapeHtml(b.tolerance)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
 
-      const textHtml = textSections.length > 0
-        ? `<div class="grid grid-cols-1 ${textSections.length > 1 ? 'md:grid-cols-2' : ''} gap-3">
-            ${textSections.map(([lbl, val, cls]) => `
-              <div class="p-3.5 rounded-xl bg-slate-950/90 border ${cls}">
-                <div class="text-[10px] font-mono uppercase font-bold mb-1 ${cls.split(' ')[0]}">${escapeHtml(lbl)}</div>
-                <div class="text-slate-200 leading-relaxed">${escapeHtml(val)}</div>
-              </div>
-            `).join('')}
-          </div>`
-        : '';
-
-      bodyEl.innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">${metricCards}</div>
-        ${textHtml}
-        ${notesHtml}
-      `;
+      if (bodyEl) {
+        bodyEl.innerHTML = `
+          <div class="space-y-2">
+            <h3 class="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-400">Complete Property Matrix (${ORIGINAL_COLUMNS.length - 2} Metrics)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">${specCardsHtml}</div>
+          </div>
+          ${notesHtml}
+          ${brandsPreviewHtml}
+        `;
+        const inlineBrandsLink = bodyEl.querySelector('#detailInlineBrandsLink');
+        if (inlineBrandsLink) {
+          inlineBrandsLink.addEventListener('click', () => {
+            closeFilamentDetailModal();
+            openBrandsModal(row);
+          });
+        }
+      }
 
       const modal = document.getElementById('filamentDetailModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
     }
 
     function closeFilamentDetailModal() {
       const modal = document.getElementById('filamentDetailModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
     }
 
     // =========================================================================
-    // 12. MODAL 2: BRANDS COMPARISON & LIVE PRICE VERIFICATION
+    // 12. MODAL 2: BRANDS COMPARISON & DIRECTORY + LIVE PRICE VERIFICATION
     // =========================================================================
+    function formatBrandNotesCell(b) {
+      const parts = [];
+      if (b.notes && b.notes !== '-') parts.push(escapeHtml(b.notes));
+      if (Array.isArray(b.extraFields) && b.extraFields.length > 0) {
+        parts.push(b.extraFields.map(ef => `<span class="inline-block mr-1.5 text-[10px] font-mono text-zinc-400"><strong class="text-zinc-300">${escapeHtml(ef.label)}:</strong> ${escapeHtml(ef.value)}</span>`).join(' '));
+      }
+      return parts.length > 0 ? parts.join('<div class="mt-1"></div>') : '-';
+    }
+
     function openBrandsModal(row) {
       if (!row) return;
       state.activeBrandsFilament = row;
@@ -2542,6 +2662,8 @@
       const badge = document.getElementById('brandsModalTypeBadge');
       const title = document.getElementById('brandsModalTitle');
       const statusBar = document.getElementById('priceVerifyStatusBar');
+      const searchWrap = document.getElementById('brandsSearchWrap');
+      const verifyBtn = document.getElementById('verifyLivePricesBtn');
       const thead = document.getElementById('brandsTableHead');
       const tbody = document.getElementById('brandsTableBody');
 
@@ -2551,6 +2673,8 @@
       badge.style.color = theme.badgeText;
       title.textContent = `${row.filamentType} — Brands & Pricing`;
 
+      if (searchWrap) searchWrap.classList.add('hidden');
+      if (verifyBtn) verifyBtn.classList.remove('hidden');
       statusBar.classList.add('hidden');
       statusBar.innerHTML = '';
 
@@ -2572,26 +2696,113 @@
       if (brands.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="9" class="px-4 py-8 text-center font-mono text-xs text-slate-400">
+            <td colspan="9" class="px-4 py-8 text-center font-mono text-xs text-zinc-400">
               No manufacturer rows listed yet for <strong class="text-white">${escapeHtml(row.filamentType)}</strong>. Click <strong>Verify Live Prices</strong> above to check current retail pricing.
             </td>
           </tr>
         `;
       } else {
         tbody.innerHTML = brands.map(b => `
-          <tr class="hover:bg-slate-900/70 transition">
-            <td class="px-3 py-2.5 font-display font-bold text-white whitespace-nowrap">${escapeHtml(b.brand)}</td>
-            <td class="px-3 py-2.5 font-mono text-cyan-200 whitespace-nowrap">${escapeHtml(b.product)}</td>
+          <tr class="hover:bg-zinc-900/80 transition">
+            <td class="px-3 py-2.5 font-display font-bold text-[#f3f1ec] whitespace-nowrap">${escapeHtml(b.brand)}</td>
+            <td class="px-3 py-2.5 font-mono text-orange-300 whitespace-nowrap">${escapeHtml(b.product)}</td>
             <td class="px-3 py-2.5 font-mono text-emerald-300 font-bold whitespace-nowrap">${escapeHtml(b.price)}</td>
-            <td class="px-3 py-2.5 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(b.tolerance)}</td>
-            <td class="px-3 py-2.5 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(b.hotend)}</td>
-            <td class="px-3 py-2.5 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(b.bed)}</td>
-            <td class="px-3 py-2.5 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(b.tensile)}</td>
-            <td class="px-3 py-2.5 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(b.spool)}</td>
-            <td class="px-3 py-2.5 text-slate-300 min-w-[180px]">${escapeHtml(b.notes || '-')}</td>
+            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.tolerance)}</td>
+            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.hotend)}</td>
+            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.bed)}</td>
+            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.tensile)}</td>
+            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.spool)}</td>
+            <td class="px-3 py-2.5 text-zinc-300 min-w-[180px]">${formatBrandNotesCell(b)}</td>
           </tr>
         `).join('');
       }
+
+      const modal = document.getElementById('brandsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderAllBrandsDirectoryRows(filterText = '') {
+      const thead = document.getElementById('brandsTableHead');
+      const tbody = document.getElementById('brandsTableBody');
+      const q = String(filterText || '').trim().toLowerCase();
+
+      thead.innerHTML = `
+        <tr>
+          <th class="px-3 py-2.5">Filament</th>
+          <th class="px-3 py-2.5">Brand</th>
+          <th class="px-3 py-2.5">Product Line</th>
+          <th class="px-3 py-2.5">Price</th>
+          <th class="px-3 py-2.5">Tolerance</th>
+          <th class="px-3 py-2.5">Hotend</th>
+          <th class="px-3 py-2.5">Bed</th>
+          <th class="px-3 py-2.5">Tensile</th>
+          <th class="px-3 py-2.5">Spool</th>
+          <th class="px-3 py-2.5">Notes</th>
+        </tr>
+      `;
+
+      const flatRows = [];
+      Object.keys(BRANDS_COMPARISON_DATA || {}).forEach(filKey => {
+        const list = BRANDS_COMPARISON_DATA[filKey];
+        if (!Array.isArray(list)) return;
+        list.forEach(b => flatRows.push({ filamentType: filKey, ...b }));
+      });
+
+      const filtered = q
+        ? flatRows.filter(item =>
+            `${item.filamentType} ${item.brand} ${item.product} ${item.notes || ''}`.toLowerCase().includes(q)
+          )
+        : flatRows;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="10" class="px-4 py-8 text-center font-mono text-xs text-zinc-400">
+              No manufacturer rows match "${escapeHtml(filterText)}".
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(b => `
+        <tr class="hover:bg-zinc-900/80 transition">
+          <td class="px-3 py-2.5 font-mono font-semibold text-zinc-200 whitespace-nowrap">${escapeHtml(b.filamentType)}</td>
+          <td class="px-3 py-2.5 font-display font-bold text-[#f3f1ec] whitespace-nowrap">${escapeHtml(b.brand)}</td>
+          <td class="px-3 py-2.5 font-mono text-orange-300 whitespace-nowrap">${escapeHtml(b.product)}</td>
+          <td class="px-3 py-2.5 font-mono text-emerald-300 font-bold whitespace-nowrap">${escapeHtml(b.price)}</td>
+          <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.tolerance)}</td>
+          <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.hotend)}</td>
+          <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.bed)}</td>
+          <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.tensile)}</td>
+          <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.spool)}</td>
+          <td class="px-3 py-2.5 text-zinc-300 min-w-[180px]">${formatBrandNotesCell(b)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function openAllBrandsDirectory() {
+      state.activeBrandsFilament = null;
+      const badge = document.getElementById('brandsModalTypeBadge');
+      const title = document.getElementById('brandsModalTitle');
+      const statusBar = document.getElementById('priceVerifyStatusBar');
+      const searchWrap = document.getElementById('brandsSearchWrap');
+      const searchInput = document.getElementById('brandsSearchInput');
+      const verifyBtn = document.getElementById('verifyLivePricesBtn');
+
+      badge.textContent = 'ALL BRANDS';
+      badge.style.backgroundColor = 'rgba(255,85,0,0.14)';
+      badge.style.borderColor = 'rgba(255,85,0,0.45)';
+      badge.style.color = '#fdba74';
+      title.textContent = `Brands Directory (${getTotalTrackedBrandEntries()} Manufacturer Profiles)`;
+
+      if (statusBar) statusBar.classList.add('hidden');
+      if (verifyBtn) verifyBtn.classList.add('hidden');
+      if (searchWrap) searchWrap.classList.remove('hidden');
+      if (searchInput) searchInput.value = '';
+
+      renderAllBrandsDirectoryRows('');
 
       const modal = document.getElementById('brandsModal');
       modal.classList.remove('hidden');
@@ -2675,6 +2886,7 @@
       const sig = JSON.stringify({
         c: payload.columns ? payload.columns.length : 0,
         f: payload.filaments,
+        b: payload.brandsComparison,
         n: payload.newFilaments,
         s: payload.brandScanStatus
       });
@@ -2721,7 +2933,17 @@
       }
 
       if (payload.brandsComparison && Object.keys(payload.brandsComparison).length > 0) {
-        BRANDS_COMPARISON_DATA = { ...BRANDS_COMPARISON_DATA, ...payload.brandsComparison };
+        const mergedBrands = { ...BRANDS_COMPARISON_DATA };
+        Object.keys(payload.brandsComparison).forEach(liveKey => {
+          const liveLower = liveKey.trim().toLowerCase();
+          Object.keys(mergedBrands).forEach(existingKey => {
+            if (existingKey.trim().toLowerCase() === liveLower && existingKey !== liveKey) {
+              delete mergedBrands[existingKey];
+            }
+          });
+          mergedBrands[liveKey] = payload.brandsComparison[liveKey];
+        });
+        BRANDS_COMPARISON_DATA = mergedBrands;
       }
 
       if (Array.isArray(payload.newFilaments) && payload.newFilaments.length > 0) {
@@ -2733,6 +2955,7 @@
       }
 
       populateParamDropdowns();
+      updateHeaderBrandsBadge();
       renderNewFilamentsBox();
       updateBrandScanButtonUI(false);
       renderCategoryFilterBar();
@@ -2853,6 +3076,7 @@
         applyLiveSheetPayload(cachedPayload, { fromCache: true });
       } else {
         populateParamDropdowns();
+        updateHeaderBrandsBadge();
         renderNewFilamentsBox();
         updateBrandScanButtonUI(false);
         renderCategoryFilterBar();
@@ -3025,16 +3249,23 @@
       document.getElementById('closeDetailModalBtn').addEventListener('click', closeFilamentDetailModal);
       document.getElementById('closeBrandsModalBtn').addEventListener('click', closeBrandsModal);
       document.getElementById('verifyLivePricesBtn').addEventListener('click', verifyLivePricesForActiveFilament);
+      document.getElementById('openAllBrandsBtn').addEventListener('click', openAllBrandsDirectory);
+      document.getElementById('brandsSearchInput').addEventListener('input', (e) => {
+        renderAllBrandsDirectoryRows(e.target.value);
+      });
 
+      // Click outside modal panels to close
       [
         ['filamentDetailModal', closeFilamentDetailModal],
         ['brandsModal', closeBrandsModal],
         ['limitsModal', closeLimitsModal]
       ].forEach(([id, closeFn]) => {
-        const el = document.getElementById(id);
-        el.addEventListener('click', (e) => {
-          if (e.target === el) closeFn();
-        });
+        const modalEl = document.getElementById(id);
+        if (modalEl) {
+          modalEl.addEventListener('click', (e) => {
+            if (e.target === modalEl) closeFn();
+          });
+        }
       });
 
       document.addEventListener('keydown', (e) => {
