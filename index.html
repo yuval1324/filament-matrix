@@ -602,6 +602,467 @@
     const APPS_SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz7F1Fm5BPUvMrgWT-I6QM6vqOtH58pfYI_58_yc0nmGWzMipnq6TY4vrqj5QdaeW6bVA/exec";
 
     // =========================================================================
+    // 1. DATA CONTAINERS (filled from the Google Sheet) & APP STATE
+    // =========================================================================
+    let ORIGINAL_COLUMNS = [], FILAMENT_DATA = [], NEW_FILAMENTS_DATA = [];
+    let CATEGORY_INFO_SHEET = {}, FILAMENT_INFO_SHEET = {}, PROPERTY_INFO_SHEET = {}, BRANDS_COMPARISON_DATA = {};
+    const DEFAULT_LIMITS = () => ({ excludedFilaments: new Set(), enforceHardware: false, closedPrinter: false, hardenedNozzle: false, vocFiltration: false, specialPrinter: false, maxNozzleTemp: 300, maxBedTemp: 110, chamberHeater: false, maxChamberTemp: 65 });
+    const state = {
+      columns: [], sortColumnKey: null, sortDirection: 'desc', searchColumnKey: '', searchQuery: '', activeCategory: 'ALL',
+      brandScanStatus: null, scanRunning: false, loadError: '', lastRecommendedNames: [], comparedFilaments: new Set(),
+      isCompareSelectMode: false, isCompareIsolated: false, activeBrandsFilament: '', openLimitCats: new Set(), limits: DEFAULT_LIMITS()
+    };
+
+    // =========================================================================
+    // 2. SMALL HELPERS
+    // =========================================================================
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const isBlank = (v) => v == null || String(v).trim() === '' || String(v).trim() === '-';
+    const isYes = (v) => /^(v|✓|✔|yes|y|true)\b/i.test(String(v || '').trim());
+    const numsIn = (v) => (String(v == null ? '' : v).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+    const numAvg = (v) => { const n = numsIn(v); return n.length ? n.reduce((a, b) => a + b, 0) / n.length : NaN; };
+    const numMax = (v) => { const n = numsIn(v); return n.length ? Math.max(...n) : NaN; };
+    const colByKey = (k) => ORIGINAL_COLUMNS.find((c) => c.key === k);
+    const colLabel = (k) => { const c = colByKey(k); return c ? c.label : k; };
+    const CAT_COLORS = ['#22d3ee', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#60a5fa', '#f472b6', '#a3e635', '#fb923c', '#2dd4bf'];
+    const catColor = (cat) => CAT_COLORS[[...String(cat)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % CAT_COLORS.length];
+    const catPill = (cat) => { const c = catColor(cat); return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border font-mono text-[11px] font-semibold" style="color:${c};border-color:${c}66;background:${c}1f"><span class="w-1.5 h-1.5 rounded-full" style="background:${c}"></span>${esc(cat)}</span>`; };
+    const extraPairs = (arr) => (arr || []).map((f) => [f.label, f.value]);
+    const infoRows = (pairs) => pairs.filter((p) => !isBlank(p[1])).map(([l, v]) => `<div><div class="text-[10px] font-mono uppercase tracking-wider text-cyan-300">${esc(l)}</div><div>${esc(v)}</div></div>`).join('');
+    const showModal = (id) => { $(id).classList.remove('hidden'); $(id).classList.add('flex'); };
+    const hideModal = (id) => { $(id).classList.add('hidden'); $(id).classList.remove('flex'); };
+    let toastTimer;
+    function showToast(msg, ms = 3500) {
+      const t = $('toastBanner'); t.textContent = msg; t.classList.remove('hidden');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), ms);
+    }
+
+    // =========================================================================
+    // 3. SEARCH / SORT / FILTER LOGIC
+    // =========================================================================
+    function matchScore(row, col, q) {
+      const raw = row[col.key]; if (isBlank(raw)) return 0;
+      if (col.type === 'numeric') {
+        const t = numAvg(q), v = numAvg(raw);
+        if (isNaN(t)) return String(raw).toLowerCase().includes(q.toLowerCase()) ? 1 : 0;
+        if (isNaN(v)) return 0;
+        return Math.max(0, 1 - Math.abs(v - t) / Math.max(Math.abs(t), 1));
+      }
+      if (col.type === 'bool') return isYes(raw) === /^(v|y|yes|true|✓)/i.test(q.trim()) ? 1 : 0;
+      const hay = String(raw).toLowerCase(), needle = q.toLowerCase().trim();
+      if (hay.includes(needle)) return 1;
+      const toks = needle.split(/\s+/).filter(Boolean);
+      return toks.length ? (toks.filter((t) => hay.includes(t)).length / toks.length) * 0.9 : 0;
+    }
+
+    function getVisibleRows() {
+      let rows = FILAMENT_DATA.map((r) => ({ r, score: null }));
+      if (state.isCompareIsolated) rows = rows.filter((x) => state.comparedFilaments.has(x.r.filamentType));
+      else if (state.activeCategory !== 'ALL') rows = rows.filter((x) => x.r.category === state.activeCategory);
+      const q = state.searchQuery.trim(), sc = colByKey(state.searchColumnKey);
+      if (q && sc) {
+        rows.forEach((x) => { x.score = matchScore(x.r, sc, q); });
+        rows.sort((a, b) => b.score - a.score);
+      } else if (state.sortColumnKey && colByKey(state.sortColumnKey)) {
+        const c = colByKey(state.sortColumnKey), d = state.sortDirection === 'asc' ? 1 : -1;
+        const val = (r) => c.type === 'numeric' ? numAvg(r[c.key]) : c.type === 'bool' ? (isYes(r[c.key]) ? 1 : 0) : String(r[c.key] || '').toLowerCase();
+        rows.sort((a, b) => {
+          const x = val(a.r), y = val(b.r), nx = typeof x === 'number' && isNaN(x), ny = typeof y === 'number' && isNaN(y);
+          if (nx || ny) return nx === ny ? 0 : nx ? 1 : -1;
+          return (x < y ? -1 : x > y ? 1 : 0) * d;
+        });
+      }
+      return rows;
+    }
+
+    function applySortAndReorder(key, dir) {
+      state.sortDirection = dir || 'desc';
+      state.sortColumnKey = key || null;
+      const col = key && colByKey(key);
+      state.columns = col ? [col, ...ORIGINAL_COLUMNS.filter((c) => c.key !== key)] : [...ORIGINAL_COLUMNS];
+      if (col) state.searchQuery = '';
+      syncControlsUI(); renderMainTable();
+    }
+    function resetColumnOrderAndSort() {
+      state.sortColumnKey = null; state.sortDirection = 'desc'; state.columns = [...ORIGINAL_COLUMNS];
+      syncControlsUI(); renderMainTable();
+    }
+
+    // =========================================================================
+    // 4. MAIN TABLE, CATEGORY PILLS & CONTROL SYNC
+    // =========================================================================
+    function populateParamDropdowns() {
+      const opts = ORIGINAL_COLUMNS.map((c) => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join('');
+      if (!colByKey(state.searchColumnKey)) { const f = ORIGINAL_COLUMNS.find((c) => c.type === 'numeric') || ORIGINAL_COLUMNS[0]; state.searchColumnKey = f ? f.key : ''; }
+      $('searchParamSelect').innerHTML = opts;
+      $('sortParamSelect').innerHTML = '<option value="">— Sort by parameter —</option>' + opts;
+    }
+
+    function renderCell(r, c, score, isSearchCol) {
+      const v = r[c.key]; let inner;
+      if (c.key === 'category') inner = `<span class="dwell-target" data-hover-type="category" data-hover-key="${esc(v)}">${catPill(v)}<span class="dwell-bar"></span></span>`;
+      else if (c.key === 'filamentType') inner = `<span class="dwell-target" data-hover-type="filament" data-hover-key="${esc(v)}"><button type="button" class="open-detail font-display font-bold text-white hover:text-cyan-300 text-left" data-name="${esc(v)}">${esc(v)}</button><span class="dwell-bar"></span></span>` + (BRANDS_COMPARISON_DATA[v] ? ` <button type="button" class="open-brands brand-indicator ml-1.5 px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/50 text-cyan-300 font-mono text-[10px] font-bold" data-name="${esc(v)}" title="Compare brands & prices">Brands+</button>` : '');
+      else if (c.type === 'bool') inner = isYes(v) ? '<span class="text-amber-300 font-bold">✓</span>' : '<span class="text-slate-600">—</span>';
+      else if (['pros', 'cons', 'useCases'].includes(c.key)) inner = `<div class="max-w-[260px] whitespace-normal text-slate-300 leading-snug">${esc(v)}</div>`;
+      else inner = esc(v);
+      const badge = isSearchCol && score != null ? ` <span class="ml-1 px-1 rounded bg-cyan-500/20 text-cyan-200 text-[10px]">${Math.round(score * 100)}%</span>` : '';
+      return `<td class="px-3 py-2 text-xs font-mono ${isSearchCol ? 'text-cyan-200' : 'text-slate-200'} whitespace-nowrap align-top">${inner}${badge}</td>`;
+    }
+
+    function renderMainTable() {
+      const head = $('filamentTableHead'), body = $('filamentTableBody');
+      const cols = state.columns.length ? state.columns : ORIGINAL_COLUMNS;
+      if (!FILAMENT_DATA.length) {
+        head.innerHTML = '';
+        body.innerHTML = `<tr><td class="px-6 py-10 text-center font-mono text-sm text-slate-300">${state.loadError ? `⚠ Could not load the datasheet (${esc(state.loadError)}).<br><button id="retryLoadBtn" type="button" class="mt-3 px-4 py-2 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-xs font-bold">↻ Retry</button>` : 'Loading polymer datasheet…'}</td></tr>`;
+        const rb = $('retryLoadBtn'); if (rb) rb.onclick = () => loadLiveGoogleSheetData();
+        $('tableCountSummary').textContent = ''; return;
+      }
+      const rows = getVisibleRows(), sel = state.isCompareSelectMode, q = state.searchQuery.trim();
+      head.innerHTML = '<tr>' + (sel ? '<th class="px-3 py-2.5 w-8"></th>' : '') + cols.map((c) => `<th class="px-3 py-2.5 whitespace-nowrap cursor-pointer select-none hover:text-cyan-300 ${c.key === state.sortColumnKey ? 'text-emerald-300' : ''}" data-sort-key="${esc(c.key)}"><span class="dwell-target" data-hover-type="property" data-hover-key="${esc(c.label)}">${esc(c.label)}${c.key === state.sortColumnKey ? (state.sortDirection === 'asc' ? ' ↑' : ' ↓') : ''}<span class="dwell-bar"></span></span></th>`).join('') + '</tr>';
+      body.innerHTML = rows.map(({ r, score }) => `<tr class="matrix-row" style="background:${catColor(r.category)}14">` + (sel ? `<td class="px-3 py-2"><input type="checkbox" class="cmp-chk w-4 h-4 accent-purple-500" data-name="${esc(r.filamentType)}" ${state.comparedFilaments.has(r.filamentType) ? 'checked' : ''}></td>` : '') + cols.map((c) => renderCell(r, c, score, Boolean(q) && c.key === state.searchColumnKey)).join('') + '</tr>').join('')
+        || `<tr><td colspan="${cols.length + 1}" class="px-6 py-8 text-center font-mono text-xs text-slate-400">No filaments match the current filters.</td></tr>`;
+      $('tableCountSummary').textContent = `Showing ${rows.length} of ${FILAMENT_DATA.length} filaments`;
+    }
+
+    function renderCategoryFilterBar() {
+      const cats = ['ALL', ...new Set(FILAMENT_DATA.map((r) => r.category).filter((c) => !isBlank(c)))];
+      if (!cats.includes(state.activeCategory)) state.activeCategory = 'ALL';
+      $('categoryFilterBar').innerHTML = cats.map((c) => {
+        const on = c === state.activeCategory, col = c === 'ALL' ? '#94a3b8' : catColor(c);
+        return `<button type="button" class="cat-pill dwell-target px-2.5 py-1 rounded-lg border font-mono text-[11px] font-semibold transition" data-cat="${esc(c)}" ${c !== 'ALL' ? `data-hover-type="category" data-hover-key="${esc(c)}"` : ''} style="color:${col};border-color:${col}${on ? 'cc' : '44'};background:${col}${on ? '33' : '10'}">${c === 'ALL' ? 'All' : esc(c)}<span class="dwell-bar"></span></button>`;
+      }).join('');
+    }
+
+    function syncControlsUI() {
+      $('searchParamSelect').value = state.searchColumnKey || '';
+      $('sortParamSelect').value = state.sortColumnKey || '';
+      if ($('searchValueInput').value !== state.searchQuery) $('searchValueInput').value = state.searchQuery;
+      $('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+      $('sortDirToggleBtn').textContent = state.sortDirection === 'asc' ? '↑ ASC' : '↓ DESC';
+      const sel = state.isCompareSelectMode, iso = state.isCompareIsolated;
+      $('compareModeBtn').textContent = sel ? `▶ Compare (${state.comparedFilaments.size} selected)` : iso ? '☑ Edit Selection' : '☑ Compare Filaments';
+      $('exitCompareBtn').classList.toggle('hidden', !(sel || iso));
+    }
+
+    // =========================================================================
+    // 5. NEW FILAMENTS SPOTLIGHT & BRAND SCANNER
+    // =========================================================================
+    function renderNewFilamentsBox() {
+      const list = NEW_FILAMENTS_DATA || [];
+      $('newCountBadge').textContent = `${list.length} New`;
+      $('newFilamentsScrollBox').innerHTML = list.length ? list.map((n) => `<button type="button" class="new-card text-left p-3 rounded-xl bg-slate-950/80 border border-emerald-400/30 hover:border-emerald-300/70 transition space-y-1" data-name="${esc(n.filamentType)}"><div class="flex items-center justify-between gap-2"><span class="font-display font-bold text-sm text-white">${esc(n.filamentType)}</span>${catPill(n.category)}</div><div class="text-[11px] font-mono text-emerald-300">${esc(n.brand)} · added ${esc(n.addedDate)}</div><p class="text-xs text-slate-300 leading-snug">${esc(n.shortDescription)}</p></button>`).join('') : '<div class="col-span-full text-xs font-mono text-slate-500">No new filaments in the last 30 days.</div>';
+    }
+
+    function updateBrandScanButtonUI(running) {
+      const b = $('scanNewBrandsBtn'), st = state.brandScanStatus || {}, cool = Boolean(st.alreadyActivatedThisWeek);
+      b.disabled = Boolean(running) || cool;
+      b.classList.toggle('opacity-50', b.disabled); b.classList.toggle('cursor-not-allowed', b.disabled);
+      b.lastElementChild.textContent = running ? 'Scanning brands…' : cool ? `Scan available again ${st.nextAvailableDate}` : 'Scan Major Brands for New Filaments';
+    }
+
+    function runBrandNewFilamentScan() {
+      if (state.scanRunning) return;
+      state.scanRunning = true; updateBrandScanButtonUI(true);
+      const banner = $('newFilamentScanBanner'), txt = $('newFilamentScanBannerText');
+      banner.classList.remove('hidden'); txt.textContent = 'Scanning major brands with Gemini + Google Search…';
+      backendCall('scanBrands', {}).then((res) => {
+        if (res.brandScanStatus) state.brandScanStatus = res.brandScanStatus;
+        if (res.updatedPayload && !res.updatedPayload.error) applyLiveSheetPayload(res.updatedPayload);
+        txt.textContent = `${res.summary || 'Scan complete.'}${res.addedCount ? ` Added ${res.addedCount} new filament(s).` : ''}`;
+      }).catch((err) => { txt.textContent = '⚠ ' + aiErrorText(err); })
+        .finally(() => { state.scanRunning = false; updateBrandScanButtonUI(false); });
+    }
+
+    // =========================================================================
+    // 6. BACKEND / GEMINI BRIDGE (Apps Script google.script.run OR web-app POST)
+    // =========================================================================
+    function backendCall(action, args) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        return new Promise((resolve, reject) => {
+          const run = google.script.run.withSuccessHandler(resolve).withFailureHandler((e) => reject(new Error((e && e.message) || String(e))));
+          if (action === 'gemini') run.callGeminiFromAppsScript(args.payload, ''); else run.scanBrandsForNewFilaments('', 'manual');
+        });
+      }
+      const url = String(APPS_SCRIPT_WEBAPP_URL || '').trim();
+      if (!url) return Promise.reject(new Error('NO_BACKEND_URL'));
+      return Promise.resolve().then(() => fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, ...args }) }))
+        .then((r) => r.json()).then((j) => { if (j && j.error) throw new Error(j.error); return j; });
+    }
+    function aiErrorText(err) {
+      const m = String((err && err.message) || err || '');
+      if (m.includes('NO_API_KEY')) return 'Gemini key not set. In Apps Script: Project Settings → Script Properties → add GEMINI_API_KEY.';
+      return m.length > 160 ? m.slice(0, 160) + '…' : m || 'Request failed';
+    }
+    function parseAiJson(resp) {
+      const text = ((resp.candidates || [])[0] || { content: { parts: [] } }).content.parts.map((p) => p.text || '').join('');
+      const m = text.match(/\{[\s\S]*\}/); if (!m) throw new Error('AI returned no JSON');
+      return JSON.parse(m[0]);
+    }
+
+    // =========================================================================
+    // 7. PART RECOMMENDER (Gemini first, local telemetry scoring as fallback)
+    // =========================================================================
+    function localRecommend(demands, pool) {
+      const d = demands.toLowerCase(), crit = [];
+      const heatKey = ['hdt18', 'hdt045', 'tg', 'continuousTemp'].find((k) => colByKey(k));
+      const add = (re, key, high, label) => { if (key && colByKey(key) && re.test(d)) crit.push({ key, high, label }); };
+      add(/heat|hot|temperature|thermal|°c|car|engine/, heatKey, true, 'heat resistance');
+      add(/strong|strength|load|structural|tough|mechanical/, 'tensileStrength', true, 'tensile strength');
+      add(/stiff|rigid|frame|modulus/, 'stiffness', true, 'stiffness');
+      add(/impact|shock|drop|crash/, 'impactStrength', true, 'impact strength');
+      add(/flex|soft|elastic|rubber|gasket|bend/, 'elongation', true, 'flexibility');
+      add(/light|weight|drone/, 'density', false, 'low density');
+      add(/layer|z-axis|adhesion/, 'zAxisStrength', true, 'layer adhesion');
+      add(/budget|cheap|low cost|affordable|price/, 'priceRange', false, 'low price');
+      add(/moisture|humid|water/, 'moistureAbsorption', false, 'low moisture uptake');
+      [[/uv|outdoor|sun|weather/, 'uvResistance', 'UV resistance'], [/chemical|oil|solvent|fuel/, 'chemicalResistance', 'chemical resistance']].forEach(([re, key, label]) => add(re, key, 'text', label));
+      if (/easy|beginner|snap|open.frame|no enclosure/.test(d)) crit.push({ key: 'enclosure', high: 'no', label: 'no enclosure needed' });
+      if (/fume|odor|indoor|low.?voc/.test(d)) crit.push({ key: 'harmfulFumes', high: 'no', label: 'low fumes' });
+      if (!crit.length) ['tensileStrength', heatKey].forEach((k) => k && colByKey(k) && crit.push({ key: k, high: true, label: colLabel(k) }));
+      const pct = (key, v, high) => {
+        const vals = pool.map((r) => numAvg(r[key])).filter((x) => !isNaN(x));
+        if (isNaN(v) || vals.length < 2) return 0.3;
+        const below = vals.filter((x) => x < v).length / (vals.length - 1); return high ? below : 1 - below;
+      };
+      const reqT = (d.match(/(\d{2,3})\s*°?\s*c\b/) || [])[1];
+      return pool.map((r) => {
+        const parts = crit.map((c) => {
+          const v = r[c.key];
+          if (c.high === 'text') return /excellent|very high|high|good|✓|yes/i.test(v) ? 1 : /medium|moderate|fair/i.test(v) ? 0.5 : 0;
+          if (c.high === 'no') return isYes(v) ? 0 : 1;
+          return pct(c.key, numAvg(v), c.high);
+        });
+        let s = parts.reduce((a, b) => a + b, 0) / parts.length;
+        if (reqT && heatKey && !isNaN(numAvg(r[heatKey])) && numAvg(r[heatKey]) < Number(reqT)) s *= 0.4;
+        const why = crit.slice(0, 3).map((c) => `${c.label}: ${r[c.key] || 'n/a'}`).join(' · ');
+        return { filamentType: r.filamentType, matchScore: Math.round(s * 100), reason: why };
+      }).sort((a, b) => b.matchScore - a.matchScore).slice(0, 4);
+    }
+
+    function renderRecommendations(list, status) {
+      $('recommendationsPanel').classList.remove('hidden');
+      $('recommendStatusText').textContent = status;
+      state.lastRecommendedNames = list.map((x) => x.filamentType);
+      $('recommendCardsGrid').innerHTML = list.map((x, i) => {
+        const r = FILAMENT_DATA.find((f) => f.filamentType === x.filamentType) || {};
+        return `<div class="p-3 rounded-xl bg-slate-950/80 border border-purple-400/30 space-y-1.5"><div class="flex items-center justify-between gap-2"><span class="font-mono text-[11px] text-purple-300 font-bold">#${i + 1} · ${esc(x.matchScore)}% match</span>${catPill(r.category || '')}</div><button type="button" class="open-detail font-display font-bold text-sm text-white hover:text-cyan-300 text-left" data-name="${esc(x.filamentType)}">${esc(x.filamentType)}</button><p class="text-xs text-slate-300 leading-snug">${esc(x.reason)}</p></div>`;
+      }).join('');
+    }
+
+    function runPartRecommender() {
+      const demands = $('partDemandsInput').value.trim(), pool = getEligibleFilamentsForRecommender();
+      if (!demands) return showToast('Describe the part or its demands first.');
+      if (!pool.length) return showToast('No eligible filaments — adjust your Limitations.');
+      $('recommendationsPanel').classList.remove('hidden');
+      $('recommendStatusText').textContent = 'Analyzing demands…'; $('recommendCardsGrid').innerHTML = '';
+      const list = pool.map((r) => [r.filamentType, r.category, ...['tg', 'hdt18', 'tensileStrength', 'stiffness', 'elongation', 'density', 'impactStrength', 'uvResistance', 'chemicalResistance', 'priceRange', 'enclosure', 'hotendTemp', 'bedTemp'].filter(colByKey).map((k) => `${colLabel(k)}=${r[k]}`)].join(' | ')).join('\n');
+      const prompt = `You are a 3D-printing materials engineer. Part/demands: "${demands}".\nChoose the 4 best filaments ONLY from this list (use the exact names):\n${list}\nReturn ONLY JSON: {"summary":"one sentence","recommendations":[{"filamentType":"exact name","matchScore":0-100,"reason":"1-2 sentences"}]}`;
+      backendCall('gemini', { payload: { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } } })
+        .then((resp) => {
+          const j = parseAiJson(resp), byName = {}; pool.forEach((r) => { byName[r.filamentType.toLowerCase()] = r.filamentType; });
+          const recs = (j.recommendations || []).map((x) => ({ ...x, filamentType: byName[String(x.filamentType).toLowerCase()] })).filter((x) => x.filamentType).slice(0, 4);
+          if (!recs.length) throw new Error('AI returned no matching filaments');
+          renderRecommendations(recs, `AI RECOMMENDATION · ${pool.length} eligible · ${j.summary || ''}`);
+        })
+        .catch((err) => renderRecommendations(localRecommend(demands, pool), `LOCAL TELEMETRY MATCH · ${pool.length} eligible (AI unavailable: ${aiErrorText(err)})`));
+    }
+
+    // =========================================================================
+    // 8. LIMITATIONS MODAL (category tree + printer hardware)
+    // =========================================================================
+    function getEligibleFilamentsForRecommender() {
+      const L = state.limits;
+      return FILAMENT_DATA.filter((r) => {
+        if (L.excludedFilaments.has(r.filamentType)) return false;
+        if (!L.enforceHardware) return true;
+        if (!L.closedPrinter && isYes(r.enclosure)) return false;
+        if (!L.hardenedNozzle && isYes(r.hardenedNozzle)) return false;
+        if (!L.vocFiltration && isYes(r.harmfulFumes)) return false;
+        if (!L.specialPrinter && isYes(r.specialPrinter)) return false;
+        const hot = numMax(r.hotendTemp), bed = numMax(r.bedTemp), ch = numMax(r.chamberTemp);
+        if (!isNaN(hot) && hot > L.maxNozzleTemp) return false;
+        if (!isNaN(bed) && bed > L.maxBedTemp) return false;
+        if (!isNaN(ch) && ch > (L.chamberHeater ? L.maxChamberTemp : 45)) return false;
+        return true;
+      });
+    }
+
+    function updateLimitsSummaryUI() {
+      const L = state.limits, eligible = getEligibleFilamentsForRecommender().length, total = FILAMENT_DATA.length;
+      const active = L.excludedFilaments.size > 0 || L.enforceHardware, chips = [`${eligible}/${total} eligible`];
+      if (L.enforceHardware) {
+        chips.push(L.closedPrinter ? 'Enclosed' : 'Open frame', L.hardenedNozzle ? 'Hardened nozzle' : 'Brass nozzle', L.vocFiltration ? 'VOC filtration' : 'No VOC filter');
+        if (L.specialPrinter) chips.push('Special printer');
+        chips.push(`Nozzle ≤ ${L.maxNozzleTemp}°C`, `Bed ≤ ${L.maxBedTemp}°C`);
+        if (L.chamberHeater) chips.push(`Chamber ≤ ${L.maxChamberTemp}°C`);
+      }
+      $('limitsEligibleBadge').textContent = `Eligible: ${eligible} / ${total}`;
+      $('limitsActivePill').classList.toggle('hidden', !active);
+      $('activeLimitsSummaryBar').classList.toggle('hidden', !active);
+      $('activeLimitsSummaryText').innerHTML = '<span class="text-purple-300 font-bold">LIMITS:</span> ' + chips.map((c) => `<span class="px-1.5 py-0.5 rounded bg-purple-500/20 border border-purple-400/30">${esc(c)}</span>`).join('');
+    }
+
+    function renderLimitsCategoryTree() {
+      const cats = {}, ex = state.limits.excludedFilaments;
+      FILAMENT_DATA.forEach((r) => { (cats[r.category] = cats[r.category] || []).push(r.filamentType); });
+      $('limitsCategoryTree').innerHTML = Object.keys(cats).map((cat) => {
+        const names = cats[cat], on = names.filter((n) => !ex.has(n)).length, open = state.openLimitCats.has(cat);
+        return `<div class="rounded-xl bg-slate-950/80 border border-slate-800"><div class="flex items-center gap-2 px-3 py-2"><button type="button" class="lim-toggle text-slate-300 w-5" data-cat="${esc(cat)}">${open ? '▾' : '▸'}</button><input type="checkbox" class="lim-cat w-4 h-4 accent-cyan-500" data-cat="${esc(cat)}" ${on === names.length ? 'checked' : ''}><span class="font-mono font-semibold" style="color:${catColor(cat)}">${esc(cat)}</span><span class="ml-auto font-mono text-[11px] text-slate-400">${on}/${names.length}</span></div>${open ? `<div class="px-3 pb-2 grid grid-cols-1 sm:grid-cols-2 gap-1">${names.map((n) => `<label class="flex items-center gap-2 font-mono text-slate-200 cursor-pointer"><input type="checkbox" class="lim-fil w-3.5 h-3.5 accent-cyan-500" data-name="${esc(n)}" ${ex.has(n) ? '' : 'checked'}>${esc(n)}</label>`).join('')}</div>` : ''}</div>`;
+      }).join('');
+    }
+
+    function syncHardwareControlsDOM() {
+      const L = state.limits;
+      $('limitEnableHardwareChk').checked = L.enforceHardware;
+      [['limitClosedPrinterChk', 'closedPrinter'], ['limitHardenedNozzleChk', 'hardenedNozzle'], ['limitVocFilterChk', 'vocFiltration'], ['limitSpecialPrinterChk', 'specialPrinter'], ['limitChamberHeaterChk', 'chamberHeater']].forEach(([id, k]) => { $(id).checked = L[k]; });
+      [['limitMaxNozzleSlider', 'limitMaxNozzleValue', 'maxNozzleTemp'], ['limitMaxBedSlider', 'limitMaxBedValue', 'maxBedTemp'], ['limitChamberTempSlider', 'limitChamberTempValue', 'maxChamberTemp']].forEach(([s, v, k]) => { $(s).value = L[k]; $(v).textContent = L[k] + '°C'; });
+      $('chamberHeaterSliderWrap').classList.toggle('hidden', !L.chamberHeater);
+      $('hardwareControlsCard').style.opacity = L.enforceHardware ? '1' : '0.6';
+    }
+
+    function openLimitsModal() { renderLimitsCategoryTree(); syncHardwareControlsDOM(); updateLimitsSummaryUI(); showModal('limitsModal'); }
+    function closeLimitsModal() { hideModal('limitsModal'); }
+    function resetAllRecommenderLimits() { state.limits = DEFAULT_LIMITS(); renderLimitsCategoryTree(); syncHardwareControlsDOM(); updateLimitsSummaryUI(); }
+
+    // =========================================================================
+    // 9. FILAMENT DETAIL MODAL & BRANDS MODAL (+ live price check)
+    // =========================================================================
+    function openFilamentDetailModal(name) {
+      const r = FILAMENT_DATA.find((x) => x.filamentType === name); if (!r) return;
+      const info = FILAMENT_INFO_SHEET[name] || {}, cat = CATEGORY_INFO_SHEET[r.category], c = catColor(r.category);
+      $('detailModalCatBadge').style.cssText = `color:${c};border-color:${c}66;background:${c}1f`;
+      $('detailModalCatDot').style.background = c; $('detailModalCatText').textContent = r.category;
+      $('detailModalPriceBadge').textContent = isBlank(r.priceRange) ? 'Price n/a' : r.priceRange;
+      $('detailModalTitle').textContent = name; $('detailModalChemistry').textContent = info.chemistry || '';
+      const n = (BRANDS_COMPARISON_DATA[name] || []).length, bb = $('detailModalOpenBrandsBtn');
+      bb.textContent = n ? `Brands+ (${n} products)` : 'No brand data'; bb.disabled = !n;
+      bb.onclick = () => { closeFilamentDetailModal(); openBrandsModal(name); };
+      const LONG = ['pros', 'cons', 'useCases'], skip = new Set(['category', 'filamentType', 'priceRange', ...LONG]);
+      const grid = ORIGINAL_COLUMNS.filter((col) => !skip.has(col.key)).map((col) => `<div class="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800"><div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">${esc(col.label)}</div><div class="mt-0.5 font-mono text-sm text-white break-words">${esc(col.type === 'bool' ? (isYes(r[col.key]) ? 'Yes' : 'No') : r[col.key])}</div></div>`).join('');
+      const long = LONG.filter((k) => !isBlank(r[k])).map((k) => `<div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800"><div class="text-[10px] font-mono uppercase tracking-wider text-cyan-300 mb-1">${esc(colLabel(k))}</div><div class="text-slate-200 leading-relaxed">${esc(r[k])}</div></div>`).join('');
+      const infoBlock = infoRows([[info.chemistryLabel, info.chemistry], [info.moistureLabel, info.moistureNote], [info.adhesionLabel, info.adhesionTip], ...extraPairs(info.extraFields)]);
+      const catBlock = cat ? infoRows([[`${r.category} — Summary`, cat.summary], [cat.hardwareLabel, cat.hardwareProfile], [cat.difficultyLabel, cat.printDifficulty], ...extraPairs(cat.extraFields)]) : '';
+      const box = (h) => `<div class="space-y-2 p-3 rounded-xl bg-slate-950/60 border border-slate-800">${h}</div>`;
+      $('detailModalBody').innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">${grid}</div>` + (long ? `<div class="grid grid-cols-1 md:grid-cols-3 gap-3">${long}</div>` : '') + (infoBlock ? box(infoBlock) : '') + (catBlock ? box(catBlock) : '');
+      hideHoverInfoWindow(); showModal('filamentDetailModal');
+    }
+    function closeFilamentDetailModal() { hideModal('filamentDetailModal'); }
+
+    function openBrandsModal(name) {
+      state.activeBrandsFilament = name;
+      const r = FILAMENT_DATA.find((x) => x.filamentType === name) || {}, c = catColor(r.category), rows = BRANDS_COMPARISON_DATA[name] || [];
+      const badge = $('brandsModalTypeBadge'); badge.textContent = r.category || 'Filament'; badge.style.cssText = `color:${c};border-color:${c}66;background:${c}1f`;
+      $('brandsModalTitle').textContent = `${name} — Brand Comparison`;
+      $('priceVerifyStatusBar').classList.add('hidden');
+      $('brandsTableHead').innerHTML = '<tr>' + ['Brand', 'Product', 'Price', 'Tolerance', 'Hotend', 'Bed', 'Tensile', 'Spool', 'Notes'].map((h) => `<th class="px-3 py-2 whitespace-nowrap">${h}</th>`).join('') + '</tr>';
+      $('brandsTableBody').innerHTML = rows.length ? rows.map((b, i) => `<tr data-brand-row="${i}">` + ['brand', 'product', 'price', 'tolerance', 'hotend', 'bed', 'tensile', 'spool', 'notes'].map((k) => `<td class="px-3 py-2 ${k === 'price' ? 'price-cell text-emerald-300 font-bold whitespace-nowrap' : k === 'notes' ? 'text-slate-400 min-w-[180px]' : 'text-slate-200 whitespace-nowrap'}">${esc(b[k])}</td>`).join('') + '</tr>').join('')
+        : '<tr><td colspan="9" class="px-3 py-6 text-center text-slate-400 font-mono">No rows in the "brands comparison" tab for this filament yet.</td></tr>';
+      $('verifyLivePricesBtn').disabled = !rows.length;
+      hideHoverInfoWindow(); showModal('brandsModal');
+    }
+    function closeBrandsModal() { hideModal('brandsModal'); }
+
+    function verifyLivePricesForActiveFilament() {
+      const name = state.activeBrandsFilament, rows = BRANDS_COMPARISON_DATA[name] || [], bar = $('priceVerifyStatusBar');
+      if (!rows.length) return;
+      const say = (html) => { bar.classList.remove('hidden'); bar.innerHTML = html; };
+      say('⏳ Checking live prices with Google Search grounding…');
+      const prompt = `Find the current retail price per spool for these "${name}" filament products. Return ONLY JSON: {"prices":[{"index":0,"price":"$xx.xx","source":"store name"}]}. Skip any product whose price you cannot confirm.\n` + rows.map((b, i) => `${i}: ${b.brand} — ${b.product} (${b.spool})`).join('\n');
+      backendCall('gemini', { payload: { contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] } }).then((resp) => {
+        let n = 0;
+        (parseAiJson(resp).prices || []).forEach((p) => {
+          const cell = document.querySelector(`[data-brand-row="${Number(p.index)}"] .price-cell`);
+          if (cell && p.price) { cell.innerHTML = `${esc(p.price)} <span class="text-[10px] text-cyan-300 font-normal">live${p.source ? ' · ' + esc(p.source) : ''}</span>`; n++; }
+        });
+        say(n ? `✓ Updated ${n} of ${rows.length} prices from live search.` : 'No live prices could be confirmed — showing sheet prices.');
+      }).catch((err) => say('⚠ ' + esc(aiErrorText(err))));
+    }
+
+    // =========================================================================
+    // 10. 0.5s HOVER INFORMATION WINDOW
+    // =========================================================================
+    let hoverTimer, hideTimer, hoverTarget, dwellAnim;
+    function cancelHideHoverWindow() { clearTimeout(hideTimer); }
+    function scheduleHideHoverWindow() { clearTimeout(hideTimer); hideTimer = setTimeout(hideHoverInfoWindow, 350); }
+    function hideHoverInfoWindow() { clearTimeout(hoverTimer); clearTimeout(hideTimer); $('hoverInfoWindow').classList.add('hidden'); }
+    function stopDwell() { clearTimeout(hoverTimer); if (dwellAnim) { dwellAnim.cancel(); dwellAnim = null; } }
+
+    function showHoverInfo(el) {
+      const type = el.dataset.hoverType, key = el.dataset.hoverKey; let pairs = [], badge, title = key;
+      if (type === 'category') {
+        const i = CATEGORY_INFO_SHEET[key]; badge = 'Category Information';
+        if (i) pairs = [['Summary', i.summary], [i.hardwareLabel, i.hardwareProfile], [i.difficultyLabel, i.printDifficulty], ...extraPairs(i.extraFields)];
+      } else if (type === 'filament') {
+        const i = FILAMENT_INFO_SHEET[key]; badge = 'Filament Information';
+        if (i) pairs = [[i.chemistryLabel, i.chemistry], [i.moistureLabel, i.moistureNote], [i.adhesionLabel, i.adhesionTip], ...extraPairs(i.extraFields)];
+      } else {
+        const lk = key.toLowerCase(), k = Object.keys(PROPERTY_INFO_SHEET).find((n) => n.toLowerCase() === lk) || Object.keys(PROPERTY_INFO_SHEET).find((n) => lk.includes(n.toLowerCase()) || n.toLowerCase().includes(lk));
+        const i = k && PROPERTY_INFO_SHEET[k]; badge = 'Property Information';
+        if (i) pairs = [['Description', i.description], [i.unitsLabel, i.unitsGuide], [i.impactLabel, i.engineeringImpact], ...extraPairs(i.extraFields)];
+      }
+      const w = $('hoverInfoWindow');
+      $('hoverSheetSourceBadge').textContent = badge;
+      $('hoverSheetSourceBadge').className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase border text-cyan-300 border-cyan-400/50 bg-cyan-500/10';
+      $('hoverWindowTitle').textContent = title;
+      $('hoverWindowContent').innerHTML = infoRows(pairs) || '<div class="text-slate-400">No extra notes for this item in the sheet yet.</div>';
+      w.style.visibility = 'hidden'; w.classList.remove('hidden');
+      const r = el.getBoundingClientRect();
+      w.style.left = Math.max(8, Math.min(r.left, innerWidth - w.offsetWidth - 8)) + 'px';
+      w.style.top = Math.max(8, Math.min(r.bottom + 8, innerHeight - w.offsetHeight - 8)) + 'px';
+      w.style.visibility = '';
+    }
+
+    function setupHoverDelegation() {
+      document.addEventListener('mouseover', (e) => {
+        const t = e.target.closest && e.target.closest('[data-hover-type]');
+        if (!t || t === hoverTarget) return;
+        stopDwell(); hoverTarget = t; cancelHideHoverWindow();
+        const bar = t.querySelector('.dwell-bar');
+        if (bar && bar.animate) dwellAnim = bar.animate([{ width: '0%' }, { width: '100%' }], { duration: 500, fill: 'forwards' });
+        hoverTimer = setTimeout(() => showHoverInfo(t), 500);
+      });
+      document.addEventListener('mouseout', (e) => {
+        const t = e.target.closest && e.target.closest('[data-hover-type]');
+        if (!t || t.contains(e.relatedTarget) || t !== hoverTarget) return;
+        stopDwell(); hoverTarget = null; scheduleHideHoverWindow();
+      });
+    }
+
+    // =========================================================================
+    // 11. DELEGATED CLICKS (table, pills, cards, compare checkboxes, limit tree)
+    // =========================================================================
+    function setupDelegatedEvents() {
+      document.addEventListener('click', (e) => {
+        const t = e.target; if (!t.closest) return; let el;
+        if ((el = t.closest('.open-brands'))) return openBrandsModal(el.dataset.name);
+        if ((el = t.closest('.open-detail'))) return openFilamentDetailModal(el.dataset.name);
+        if ((el = t.closest('.new-card'))) return FILAMENT_DATA.some((r) => r.filamentType === el.dataset.name) ? openFilamentDetailModal(el.dataset.name) : showToast('Full specs appear once this filament is added to the "filament table" tab.');
+        if ((el = t.closest('.cat-pill'))) { state.activeCategory = el.dataset.cat; renderCategoryFilterBar(); return renderMainTable(); }
+        if ((el = t.closest('th[data-sort-key]'))) { const k = el.dataset.sortKey; return applySortAndReorder(k, state.sortColumnKey === k && state.sortDirection === 'desc' ? 'asc' : 'desc'); }
+      });
+      document.addEventListener('change', (e) => {
+        const el = e.target.closest && e.target.closest('.cmp-chk'); if (!el) return;
+        if (el.checked) state.comparedFilaments.add(el.dataset.name); else state.comparedFilaments.delete(el.dataset.name);
+        syncControlsUI();
+      });
+      const tree = $('limitsCategoryTree');
+      tree.addEventListener('click', (e) => {
+        const b = e.target.closest('.lim-toggle'); if (!b) return;
+        if (state.openLimitCats.has(b.dataset.cat)) state.openLimitCats.delete(b.dataset.cat); else state.openLimitCats.add(b.dataset.cat);
+        renderLimitsCategoryTree();
+      });
+      tree.addEventListener('change', (e) => {
+        const ex = state.limits.excludedFilaments, t = e.target;
+        if (t.classList.contains('lim-cat')) FILAMENT_DATA.filter((r) => r.category === t.dataset.cat).forEach((r) => { if (t.checked) ex.delete(r.filamentType); else ex.add(r.filamentType); });
+        else if (t.classList.contains('lim-fil')) { if (t.checked) ex.delete(t.dataset.name); else ex.add(t.dataset.name); }
+        else return;
+        renderLimitsCategoryTree(); updateLimitsSummaryUI();
+      });
+    }
+
+    // =========================================================================
     // 13. AUTOMATIC DATASHEET SYNCHRONIZATION & INSTANT BROWSER CACHE
     // =========================================================================
     const SHEET_CACHE_STORAGE_KEY = 'filament_matrix_cached_payload_v1';
@@ -612,9 +1073,7 @@
         const raw = localStorage.getItem(SHEET_CACHE_STORAGE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.filaments) && parsed.filaments.length > 0) {
-          return parsed;
-        }
+        if (parsed && Array.isArray(parsed.filaments) && parsed.filaments.length > 0) return parsed;
       } catch (e) {}
       return null;
     }
@@ -629,6 +1088,8 @@
     function applyLiveSheetPayload(payload, options = {}) {
       if (!payload || payload.error) return;
       const fromCache = Boolean(options && options.fromCache);
+      const metaEl = document.getElementById('sourceMetaText');
+      const metaText = () => `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
 
       const sig = JSON.stringify({
         c: payload.columns ? payload.columns.length : 0,
@@ -637,165 +1098,52 @@
         s: payload.brandScanStatus
       });
 
-      if (!fromCache) {
-        saveCachedSheetPayload(payload);
-      }
+      if (!fromCache) saveCachedSheetPayload(payload);
 
-      const metaEl = document.getElementById('sourceMetaText');
       if (sig === lastAppliedPayloadSig) {
-        if (metaEl) {
-          metaEl.textContent = `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
-        }
+        if (metaEl) metaEl.textContent = metaText();
         return;
       }
       lastAppliedPayloadSig = sig;
 
       if (Array.isArray(payload.columns) && payload.columns.length > 0) {
         ORIGINAL_COLUMNS = payload.columns;
-        if (state.sortColumnKey && ORIGINAL_COLUMNS.some(c => c.key === state.sortColumnKey)) {
-          const targetCol = ORIGINAL_COLUMNS.find(c => c.key === state.sortColumnKey);
-          state.columns = [targetCol, ...ORIGINAL_COLUMNS.filter(c => c.key !== state.sortColumnKey)];
+        if (state.sortColumnKey && ORIGINAL_COLUMNS.some((c) => c.key === state.sortColumnKey)) {
+          const targetCol = ORIGINAL_COLUMNS.find((c) => c.key === state.sortColumnKey);
+          state.columns = [targetCol, ...ORIGINAL_COLUMNS.filter((c) => c.key !== state.sortColumnKey)];
         } else {
           state.columns = [...ORIGINAL_COLUMNS];
         }
       }
-
-      if (Array.isArray(payload.filaments) && payload.filaments.length > 0) {
-        FILAMENT_DATA = payload.filaments;
-      }
-
-      if (payload.categoryInformation && Object.keys(payload.categoryInformation).length > 0) {
-        CATEGORY_INFO_SHEET = { ...CATEGORY_INFO_SHEET, ...payload.categoryInformation };
-      }
-
-      if (payload.filamentInformation && Object.keys(payload.filamentInformation).length > 0) {
-        FILAMENT_INFO_SHEET = { ...FILAMENT_INFO_SHEET, ...payload.filamentInformation };
-      }
-
-      if (payload.propertyInformation && Object.keys(payload.propertyInformation).length > 0) {
-        PROPERTY_INFO_SHEET = { ...PROPERTY_INFO_SHEET, ...payload.propertyInformation };
-      }
-
-      if (payload.brandsComparison && Object.keys(payload.brandsComparison).length > 0) {
-        BRANDS_COMPARISON_DATA = { ...BRANDS_COMPARISON_DATA, ...payload.brandsComparison };
-      }
-
-      if (Array.isArray(payload.newFilaments) && payload.newFilaments.length > 0) {
-        NEW_FILAMENTS_DATA = payload.newFilaments;
-      }
-
-      if (payload.brandScanStatus) {
-        state.brandScanStatus = payload.brandScanStatus;
-      }
+      if (Array.isArray(payload.filaments) && payload.filaments.length > 0) FILAMENT_DATA = payload.filaments;
+      if (payload.categoryInformation && Object.keys(payload.categoryInformation).length > 0) CATEGORY_INFO_SHEET = { ...CATEGORY_INFO_SHEET, ...payload.categoryInformation };
+      if (payload.filamentInformation && Object.keys(payload.filamentInformation).length > 0) FILAMENT_INFO_SHEET = { ...FILAMENT_INFO_SHEET, ...payload.filamentInformation };
+      if (payload.propertyInformation && Object.keys(payload.propertyInformation).length > 0) PROPERTY_INFO_SHEET = { ...PROPERTY_INFO_SHEET, ...payload.propertyInformation };
+      if (payload.brandsComparison && Object.keys(payload.brandsComparison).length > 0) BRANDS_COMPARISON_DATA = { ...BRANDS_COMPARISON_DATA, ...payload.brandsComparison };
+      if (Array.isArray(payload.newFilaments)) NEW_FILAMENTS_DATA = payload.newFilaments;
+      if (payload.brandScanStatus) state.brandScanStatus = payload.brandScanStatus;
 
       populateParamDropdowns();
       renderNewFilamentsBox();
-      updateBrandScanButtonUI(false);
+      updateBrandScanButtonUI(state.scanRunning);
       renderCategoryFilterBar();
       syncControlsUI();
       updateLimitsSummaryUI();
       renderMainTable();
 
-      const metaEl = document.getElementById('sourceMetaText');
-      if (metaEl) {
-        metaEl.textContent = `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
-      }
+      if (metaEl) metaEl.textContent = fromCache ? metaText() + ' (SYNCING...)' : metaText();
     }
 
-    function loadLiveGoogleSheetData() {
-      const hasAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
-      const externalUrl = String(APPS_SCRIPT_WEBAPP_URL || '').trim();
-      const metaEl = document.getElementById('sourceMetaText');
-
-      if (!hasAppsScript && externalUrl) {
-        if (metaEl) metaEl.textContent = 'LOADING POLYMER DATASHEET...';
-        const fetchUrl = externalUrl + (externalUrl.includes('?') ? '&' : '?') + 'format=json';
-
-        const loadViaJsonpFallback = () => {
-          return new Promise((resolve, reject) => {
-            const cbName = '__fmSheetCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-            const script = document.createElement('script');
-            const timer = setTimeout(() => {
-              cleanup();
-              reject(new Error('JSONP_TIMEOUT'));
-            }, 12000);
-
-            function cleanup() {
-              clearTimeout(timer);
-              try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-              if (script.parentNode) script.parentNode.removeChild(script);
-            }
-
-            window[cbName] = (payload) => {
-              cleanup();
-              resolve(payload);
-            };
-
-            script.onerror = () => {
-              cleanup();
-              reject(new Error('JSONP_SCRIPT_ERROR'));
-            };
-
-            script.src = fetchUrl + '&callback=' + encodeURIComponent(cbName);
-            document.head.appendChild(script);
-          });
-        };
-
-        fetch(fetchUrl)
-          .then(async (r) => {
-            const text = await r.text();
-            if (!text.trim().startsWith('{')) {
-              throw new Error('NON_JSON_RESPONSE');
-            }
-            return JSON.parse(text);
-          })
-          .catch(() => loadViaJsonpFallback())
-          .then((payload) => {
-            if (!payload || payload.error) {
-              throw new Error(payload?.error || 'EMPTY_PAYLOAD');
-            }
-            applyLiveSheetPayload(payload);
-          })
-          .catch((err) => {
-            if (metaEl) {
-              metaEl.textContent = `OFFLINE PREVIEW (${FILAMENT_DATA.length} FILAMENTS) · SYNC UNAVAILABLE`;
-            }
-            showToast(`Live datasheet sync failed (${err.message || 'network'}). Showing ${FILAMENT_DATA.length} built-in filaments.`, 5000);
-          });
-        return;
-      }
-
-      if (!hasAppsScript) {
-        if (metaEl) metaEl.textContent = `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
-        return;
-      }
-
-      if (metaEl) metaEl.textContent = 'LOADING POLYMER DATASHEET...';
-      google.script.run
-        .withSuccessHandler((payload) => applyLiveSheetPayload(payload))
-        .withFailureHandler(() => {
-          if (metaEl) metaEl.textContent = `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
-        })
-        .getSheetDataForApp();
-    }
-
-    // =========================================================================
-    // 14. INITIALIZATION & EVENT WIRING
-    // =========================================================================
-    function initApp() {
-      populateParamDropdowns();
-      renderNewFilamentsBox();
-      updateBrandScanButtonUI(false);
-      renderCategoryFilterBar();
-      syncControlsUI();
-      updateLimitsSummaryUI();
-      renderMainTable();
-
-      if (metaEl) {
-        metaEl.textContent = fromCache
-          ? `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES (SYNCING...)`
-          : `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
-      }
+    function loadViaJsonp(fetchUrl) {
+      return new Promise((resolve, reject) => {
+        const cb = '__fmSheetCb_' + Date.now(), s = document.createElement('script');
+        const done = () => { clearTimeout(timer); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); };
+        const timer = setTimeout(() => { done(); reject(new Error('JSONP_TIMEOUT')); }, 12000);
+        window[cb] = (p) => { done(); resolve(p); };
+        s.onerror = () => { done(); reject(new Error('JSONP_SCRIPT_ERROR')); };
+        s.src = fetchUrl + '&callback=' + encodeURIComponent(cb);
+        document.head.appendChild(s);
+      });
     }
 
     function loadLiveGoogleSheetData(hasCachedData = false) {
@@ -803,87 +1151,36 @@
       const externalUrl = String(APPS_SCRIPT_WEBAPP_URL || '').trim();
       const metaEl = document.getElementById('sourceMetaText');
 
-      if (!hasAppsScript && externalUrl) {
-        if (metaEl && !hasCachedData) metaEl.textContent = 'LOADING POLYMER DATASHEET...';
-        const fetchUrl = externalUrl + (externalUrl.includes('?') ? '&' : '?') + 'format=json';
-
-        const loadViaJsonpFallback = () => {
-          return new Promise((resolve, reject) => {
-            const cbName = '__fmSheetCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-            const script = document.createElement('script');
-            const timer = setTimeout(() => {
-              cleanup();
-              reject(new Error('JSONP_TIMEOUT'));
-            }, 12000);
-
-            function cleanup() {
-              clearTimeout(timer);
-              try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-              if (script.parentNode) script.parentNode.removeChild(script);
-            }
-
-            window[cbName] = (payload) => {
-              cleanup();
-              resolve(payload);
-            };
-
-            script.onerror = () => {
-              cleanup();
-              reject(new Error('JSONP_SCRIPT_ERROR'));
-            };
-
-            script.src = fetchUrl + '&callback=' + encodeURIComponent(cbName);
-            document.head.appendChild(script);
-          });
-        };
-
-        const initialRequest = window.__FM_PREFETCH_PROMISE__
-          ? window.__FM_PREFETCH_PROMISE__
-          : fetch(fetchUrl).then(async (r) => {
-              const text = await r.text();
-              if (!text.trim().startsWith('{')) {
-                throw new Error('NON_JSON_RESPONSE');
-              }
-              return JSON.parse(text);
-            });
-        window.__FM_PREFETCH_PROMISE__ = null;
-
-        initialRequest
-          .catch(() => loadViaJsonpFallback())
-          .then((payload) => {
-            if (!payload || payload.error) {
-              throw new Error(payload?.error || 'EMPTY_PAYLOAD');
-            }
-            applyLiveSheetPayload(payload);
-          })
-          .catch((err) => {
-            if (metaEl) {
-              metaEl.textContent = hasCachedData
-                ? `CACHED DATASHEET (${FILAMENT_DATA.length} FILAMENTS) · SYNC UNAVAILABLE`
-                : `OFFLINE PREVIEW (${FILAMENT_DATA.length} FILAMENTS) · SYNC UNAVAILABLE`;
-            }
-            showToast(
-              hasCachedData
-                ? `Live sync failed (${err.message || 'network'}). Showing cached ${FILAMENT_DATA.length} filaments.`
-                : `Live datasheet sync failed (${err.message || 'network'}). Showing ${FILAMENT_DATA.length} built-in filaments.`,
-              5000
-            );
-          });
-        return;
-      }
-
-      if (!hasAppsScript) {
-        if (metaEl) metaEl.textContent = `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
-        return;
-      }
+      const fail = (err) => {
+        state.loadError = (err && err.message) || 'network';
+        if (metaEl) metaEl.textContent = FILAMENT_DATA.length ? `${hasCachedData ? 'CACHED' : 'OFFLINE'} DATASHEET (${FILAMENT_DATA.length} FILAMENTS) · SYNC UNAVAILABLE` : 'DATASHEET UNAVAILABLE';
+        if (!FILAMENT_DATA.length) renderMainTable();
+        showToast(`Live datasheet sync failed (${state.loadError}).`, 5000);
+      };
+      const ok = (payload) => {
+        if (!payload || payload.error || !Array.isArray(payload.filaments) || !payload.filaments.length) throw new Error((payload && payload.error) || 'EMPTY_DATASHEET');
+        state.loadError = '';
+        applyLiveSheetPayload(payload);
+      };
 
       if (metaEl && !hasCachedData) metaEl.textContent = 'LOADING POLYMER DATASHEET...';
-      google.script.run
-        .withSuccessHandler((payload) => applyLiveSheetPayload(payload))
-        .withFailureHandler(() => {
-          if (metaEl) metaEl.textContent = `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
-        })
-        .getSheetDataForApp();
+
+      if (hasAppsScript) {
+        google.script.run
+          .withSuccessHandler((p) => { try { ok(p); } catch (e) { fail(e); } })
+          .withFailureHandler(fail)
+          .getSheetDataForApp();
+        return;
+      }
+      if (!externalUrl) return fail(new Error('NO_BACKEND_URL'));
+
+      const fetchUrl = externalUrl + (externalUrl.includes('?') ? '&' : '?') + 'format=json';
+      const first = window.__FM_PREFETCH_PROMISE__ || fetch(fetchUrl).then((r) => r.text()).then((t) => {
+        if (t.trim().charAt(0) !== '{') throw new Error('NON_JSON_RESPONSE');
+        return JSON.parse(t);
+      });
+      window.__FM_PREFETCH_PROMISE__ = null;
+      first.catch(() => loadViaJsonp(fetchUrl)).then(ok).catch(fail);
     }
 
     // =========================================================================
@@ -901,12 +1198,9 @@
         syncControlsUI();
         updateLimitsSummaryUI();
         renderMainTable();
-
-        const metaEl = document.getElementById('sourceMetaText');
-        if (metaEl) {
-          metaEl.textContent = `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
-        }
       }
+      setupHoverDelegation();
+      setupDelegatedEvents();
 
       // NEW Spotlight Brand Scanner
       document.getElementById('scanNewBrandsBtn').addEventListener('click', runBrandNewFilamentScan);
@@ -966,16 +1260,13 @@
       const bindHardwareChange = (id, handler) => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.addEventListener('input', () => {
+        const run = () => {
           handler(el);
           syncHardwareControlsDOM();
           updateLimitsSummaryUI();
-        });
-        el.addEventListener('change', () => {
-          handler(el);
-          syncHardwareControlsDOM();
-          updateLimitsSummaryUI();
-        });
+        };
+        el.addEventListener('input', run);
+        el.addEventListener('change', run);
       };
 
       bindHardwareChange('limitEnableHardwareChk', (el) => { state.limits.enforceHardware = el.checked; });
@@ -997,9 +1288,9 @@
         state.searchColumnKey = e.target.value;
         if (state.searchQuery.trim()) {
           state.sortColumnKey = null;
+          syncControlsUI();
           renderMainTable();
-      loadLiveGoogleSheetData(Boolean(cachedPayload));
-    }
+        }
       });
       document.getElementById('searchValueInput').addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
@@ -1089,7 +1380,7 @@
         }
       });
 
-      loadLiveGoogleSheetData();
+      loadLiveGoogleSheetData(Boolean(cachedPayload));
     }
 
     if (document.readyState === 'loading') {
