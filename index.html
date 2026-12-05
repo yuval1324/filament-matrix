@@ -998,6 +998,7 @@
     ];
 
     let BRAND_PRICE_BENCHMARKS = {};
+    let BRAND_PROPERTY_COMPARISON_FILAMENTS = {};
 
     // =========================================================================
     // 3. CATEGORY COLOR PALETTE & APPLICATION STATE
@@ -1149,6 +1150,16 @@
         }
       }
       return [];
+    }
+
+    function hasPropertyComparisonForFilament(filamentType) {
+      if (findKeyInsensitive(BRAND_PROPERTY_COMPARISON_FILAMENTS, filamentType, false)) {
+        return true;
+      }
+      const brands = getBrandsForFilament(filamentType);
+      return brands.some(b =>
+        (b.hotend && b.hotend !== '-') || (b.bed && b.bed !== '-') || (b.tensile && b.tensile !== '-')
+      );
     }
 
     function getPriceBenchmarksForFilament(filamentType) {
@@ -2484,9 +2495,15 @@
 
       if (col.key === 'filamentType') {
         const brands = getBrandsForFilament(str);
-        const brandBadge = brands.length > 0
-          ? `<button type="button" class="open-brands-inline-btn brand-indicator ml-2 px-2 py-0.5 rounded bg-[#ff5500]/15 hover:bg-[#ff5500]/30 text-orange-300 border border-[#ff5500]/50 font-mono text-[10px] font-bold transition whitespace-nowrap" title="Compare ${brands.length} manufacturer brands">Brands+ (${brands.length})</button>`
-          : `<button type="button" class="open-brands-inline-btn ml-2 px-2 py-0.5 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 border border-zinc-700 font-mono text-[10px] font-medium transition whitespace-nowrap" title="View brands &amp; check live retail prices">Brands</button>`;
+        const hasPropComp = hasPropertyComparisonForFilament(str);
+        let brandBadge = '';
+        if (hasPropComp) {
+          brandBadge = `<button type="button" class="open-brands-inline-btn brand-indicator ml-2 px-2 py-0.5 rounded bg-[#ff5500]/15 hover:bg-[#ff5500]/30 text-orange-300 border border-[#ff5500]/50 font-mono text-[10px] font-bold transition whitespace-nowrap" title="Compare ${brands.length} manufacturer brands (includes property comparison)">Brands+ (${brands.length})</button>`;
+        } else if (brands.length > 0) {
+          brandBadge = `<button type="button" class="open-brands-inline-btn ml-2 px-2 py-0.5 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-zinc-100 border border-zinc-700 font-mono text-[10px] font-medium transition whitespace-nowrap" title="Compare ${brands.length} manufacturer prices">Brands (${brands.length})</button>`;
+        } else {
+          brandBadge = `<button type="button" class="open-brands-inline-btn ml-2 px-2 py-0.5 rounded bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-100 border border-zinc-700 font-mono text-[10px] font-medium transition whitespace-nowrap" title="View brands &amp; check live retail prices">Brands</button>`;
+        }
         return `
           <div class="flex items-center gap-1 whitespace-nowrap">
             <span class="fil-dwell-trigger font-display font-bold text-xs sm:text-sm text-[#f3f1ec] hover:text-orange-300 transition">${escapeHtml(str)}</span>
@@ -2688,8 +2705,11 @@
       }
 
       const brands = getBrandsForFilament(row.filamentType);
+      const hasPropComp = hasPropertyComparisonForFilament(row.filamentType);
       if (brandsBtn) {
-        brandsBtn.textContent = brands.length > 0 ? `Brands+ (${brands.length}) & Prices` : 'Brands & Live Prices';
+        brandsBtn.textContent = brands.length > 0
+          ? (hasPropComp ? `Brands+ (${brands.length}) & Prices` : `Brands (${brands.length}) & Prices`)
+          : 'Brands & Live Prices';
         brandsBtn.onclick = () => {
           closeFilamentDetailModal();
           openBrandsModal(row);
@@ -2766,16 +2786,26 @@
               <button type="button" id="detailInlineBrandsLink" class="font-mono text-[11px] text-orange-300 hover:text-orange-200 underline">Open Full Brands Table →</button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              ${brands.map(b => `
+              ${brands.map(b => {
+                const subSpecs = [
+                  (b.hotend && b.hotend !== '-') ? b.hotend : '',
+                  (b.bed && b.bed !== '-') ? `Bed ${b.bed}` : '',
+                  (b.tolerance && b.tolerance !== '-') ? b.tolerance : ''
+                ].filter(Boolean);
+                const subLine = subSpecs.length > 0
+                  ? subSpecs.join(' · ')
+                  : [b.spoolWeight || b.spool || '1kg', (b.retailChannel && b.retailChannel !== '-') ? b.retailChannel : ''].filter(Boolean).join(' · ');
+                return `
                 <div class="p-3 rounded-lg bg-[#0f1115] border border-zinc-800 space-y-1">
                   <div class="flex items-start justify-between gap-2">
                     <span class="font-display font-bold text-[#f3f1ec]">${renderBrandNameHtml(b.brand, b.sourceUrl)}</span>
                     <span class="font-mono text-right shrink-0">${renderBrandPriceHtml(b, true)}</span>
                   </div>
                   <div class="font-mono text-[11px] text-orange-300">${escapeHtml(b.product)}</div>
-                  <div class="text-[11px] font-mono text-zinc-400">${escapeHtml(b.hotend)} · Bed ${escapeHtml(b.bed)} · ${escapeHtml(b.tolerance)}</div>
+                  <div class="text-[11px] font-mono text-zinc-400">${escapeHtml(subLine)}</div>
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
           </div>
         `;
@@ -3109,7 +3139,7 @@
     // =========================================================================
     // 13. AUTOMATIC DATASHEET SYNCHRONIZATION & INSTANT BROWSER CACHE
     // =========================================================================
-    const SHEET_CACHE_STORAGE_KEY = 'filament_matrix_cached_payload_v3';
+    const SHEET_CACHE_STORAGE_KEY = 'filament_matrix_cached_payload_v4';
     let lastAppliedPayloadSig = '';
 
     function loadCachedSheetPayload() {
@@ -3147,6 +3177,7 @@
         c: payload.columns ? payload.columns.length : 0,
         f: payload.filaments,
         b: payload.brandsComparison,
+        pc: payload.propertyComparisonFilaments,
         pb: payload.priceBenchmarks,
         n: payload.newFilaments,
         s: payload.brandScanStatus
@@ -3196,6 +3227,10 @@
 
       if (payload.brandsComparison && Object.keys(payload.brandsComparison).length > 0) {
         BRANDS_COMPARISON_DATA = payload.brandsComparison;
+      }
+
+      if (payload.propertyComparisonFilaments && typeof payload.propertyComparisonFilaments === 'object') {
+        BRAND_PROPERTY_COMPARISON_FILAMENTS = payload.propertyComparisonFilaments;
       }
 
       if (payload.priceBenchmarks && Object.keys(payload.priceBenchmarks).length > 0) {
