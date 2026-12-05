@@ -10,31 +10,6 @@
   <meta property="og:type" content="website" />
   <meta name="google-site-verification" content="SlyPPRkFtSYeGfA7vO3YLCycPyNdIymAzU1PxlDY-Is" />
 
-  <!-- Preconnect & Early Parallel Data Prefetch (starts immediately before CSS/Fonts load) -->
-  <link rel="preconnect" href="https://script.google.com" crossorigin />
-  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
-  <script>
-    window.__FM_WEBAPP_URL__ = "https://script.google.com/macros/s/AKfycbz7F1Fm5BPUvMrgWT-I6QM6vqOtH58pfYI_58_yc0nmGWzMipnq6TY4vrqj5QdaeW6bVA/exec";
-    window.__FM_PREFETCH_PROMISE__ = (function () {
-      try {
-        var url = window.__FM_WEBAPP_URL__ + "?format=json";
-        return fetch(url)
-          .then(function (r) { return r.text(); })
-          .then(function (text) {
-            if (!text || text.trim().charAt(0) !== "{") {
-              return { __prefetchError: "NON_JSON_RESPONSE" };
-            }
-            return JSON.parse(text);
-          })
-          .catch(function (err) {
-            return { __prefetchError: (err && err.message) ? err.message : "FETCH_ERROR" };
-          });
-      } catch (e) {
-        return Promise.resolve({ __prefetchError: "PREFETCH_INIT_ERROR" });
-      }
-    })();
-  </script>
-
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -187,7 +162,7 @@
             <span class="hidden sm:inline-block px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-[10px] font-mono text-zinc-300 font-medium tracking-wider uppercase">TDS // SPEC SHEET</span>
           </h1>
           <div class="flex items-center gap-2 text-[11px] font-mono text-zinc-400">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="sourceStatusDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             <span id="sourceMetaText">POLYMER DATASHEET</span>
           </div>
         </div>
@@ -217,6 +192,18 @@
   <!-- MAIN WORKSPACE                                                        -->
   <!-- ===================================================================== -->
   <main class="max-w-[1680px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
+
+    <!-- Persistent Visible Fallback / Sync Error Banner -->
+    <div id="syncFallbackBanner" class="hidden px-4 py-3 rounded-xl bg-amber-950/45 border border-amber-500/50 text-amber-100 font-mono text-xs flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-start gap-2.5">
+        <span class="text-amber-400 font-bold text-sm leading-none mt-0.5">⚠</span>
+        <div id="syncFallbackBannerText" class="leading-relaxed"></div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="retrySyncBannerBtn" type="button" class="px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 font-semibold transition">↻ Retry Sync</button>
+        <button id="dismissSyncBannerBtn" type="button" class="px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-700 transition">✕</button>
+      </div>
+    </div>
 
     <!-- 01. "NEW" FILAMENTS 30-DAY SPOTLIGHT & BRAND SCANNER -->
     <section id="newFilamentsSection" class="spec-panel rounded-xl p-4 sm:p-5 space-y-3 border-t-2 border-t-emerald-500/70">
@@ -479,6 +466,9 @@
 
       <div id="priceVerifyStatusBar" class="hidden px-5 py-2.5 bg-zinc-900 border-b border-zinc-800 font-mono text-xs text-zinc-200 space-y-1"></div>
 
+      <!-- Market Price Benchmark Strip (Min / Avg / Max from "brand price comparison") -->
+      <div id="brandsBenchmarkBar" class="hidden px-5 py-2.5 bg-[#0d0e11] border-b border-zinc-800 flex flex-wrap items-center gap-3 text-[11px] font-mono tabular-nums"></div>
+
       <div class="p-4 sm:p-5 overflow-auto">
         <table class="w-full text-left border-collapse">
           <thead id="brandsTableHead" class="bg-[#0f1115] text-[11px] font-mono uppercase tracking-wider text-zinc-400 border-b border-zinc-700"></thead>
@@ -633,8 +623,8 @@
   <!-- APPLICATION LOGIC                                                     -->
   <!-- ===================================================================== -->
   <script>
-    // Pre-configured Apps Script Web App URL for GitHub Pages hosting
-    const APPS_SCRIPT_WEBAPP_URL = window.__FM_WEBAPP_URL__ || "https://script.google.com/macros/s/AKfycbz7F1Fm5BPUvMrgWT-I6QM6vqOtH58pfYI_58_yc0nmGWzMipnq6TY4vrqj5QdaeW6bVA/exec";
+    // Leave empty in Google Apps Script (it talks directly to Code.gs via google.script.run)
+    const APPS_SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbz7F1Fm5BPUvMrgWT-I6QM6vqOtH58pfYI_58_yc0nmGWzMipnq6TY4vrqj5QdaeW6bVA/exec";
 
     // =========================================================================
     // 1. DEFAULT SCHEMA & BUILT-IN FALLBACK DATASHEET (REPLACED BY LIVE SHEET)
@@ -1007,6 +997,8 @@
       }
     ];
 
+    let BRAND_PRICE_BENCHMARKS = {};
+
     // =========================================================================
     // 3. CATEGORY COLOR PALETTE & APPLICATION STATE
     // =========================================================================
@@ -1138,7 +1130,64 @@
 
     function getBrandsForFilament(filamentType) {
       const direct = findKeyInsensitive(BRANDS_COMPARISON_DATA, filamentType, false);
-      return Array.isArray(direct) ? direct : [];
+      if (Array.isArray(direct)) return direct;
+
+      // Fallback: match base name before parentheses (e.g., "PC (Polycarbonate)" <-> "PC")
+      const rawLower = String(filamentType || '').trim().toLowerCase();
+      const baseName = rawLower.replace(/\s*\([^)]*\)\s*/g, '').trim();
+      const parenMatch = rawLower.match(/\(([^)]+)\)/);
+      const parenName = parenMatch ? parenMatch[1].trim() : '';
+
+      for (const k of Object.keys(BRANDS_COMPARISON_DATA || {})) {
+        const kl = k.trim().toLowerCase();
+        const kBase = kl.replace(/\s*\([^)]*\)\s*/g, '').trim();
+        if (baseName && (kl === baseName || kBase === baseName)) {
+          return Array.isArray(BRANDS_COMPARISON_DATA[k]) ? BRANDS_COMPARISON_DATA[k] : [];
+        }
+        if (parenName && (kl === parenName || kBase === parenName)) {
+          return Array.isArray(BRANDS_COMPARISON_DATA[k]) ? BRANDS_COMPARISON_DATA[k] : [];
+        }
+      }
+      return [];
+    }
+
+    function getPriceBenchmarksForFilament(filamentType) {
+      const direct = findKeyInsensitive(BRAND_PRICE_BENCHMARKS, filamentType, false);
+      if (direct) return direct;
+      const baseName = String(filamentType || '').trim().toLowerCase().replace(/\s*\([^)]*\)\s*/g, '').trim();
+      for (const k of Object.keys(BRAND_PRICE_BENCHMARKS || {})) {
+        const kBase = k.trim().toLowerCase().replace(/\s*\([^)]*\)\s*/g, '').trim();
+        if (baseName && kBase === baseName) return BRAND_PRICE_BENCHMARKS[k];
+      }
+      return null;
+    }
+
+    function setSyncStatusIndicator(mode, text) {
+      const dot = document.getElementById('sourceStatusDot');
+      const metaEl = document.getElementById('sourceMetaText');
+      if (metaEl && text) metaEl.textContent = text;
+      if (!dot) return;
+      dot.classList.remove('bg-emerald-400', 'bg-amber-400', 'bg-rose-400', 'animate-pulse');
+      if (mode === 'live') {
+        dot.classList.add('bg-emerald-400');
+      } else if (mode === 'syncing') {
+        dot.classList.add('bg-amber-400', 'animate-pulse');
+      } else {
+        dot.classList.add('bg-rose-400');
+      }
+    }
+
+    function showSyncFallbackBanner(message) {
+      const banner = document.getElementById('syncFallbackBanner');
+      const textEl = document.getElementById('syncFallbackBannerText');
+      if (!banner || !textEl) return;
+      textEl.textContent = message;
+      banner.classList.remove('hidden');
+    }
+
+    function hideSyncFallbackBanner() {
+      const banner = document.getElementById('syncFallbackBanner');
+      if (banner) banner.classList.add('hidden');
     }
 
     function getSafeHttpUrl(url) {
@@ -1156,6 +1205,7 @@
     }
 
     function parseClientSpoolWeight(explicitWeight, priceText, spoolColText) {
+      // Priority: explicit spoolWeight -> parenthetical weight inside price text -> spool column text
       const candidates = [
         String(explicitWeight || '').trim(),
         (String(priceText || '').match(/\(([^)]*(?:kg|g|gr|grams?)[^)]*)\)/i) || [])[1] || '',
@@ -1165,6 +1215,7 @@
       for (const str of candidates) {
         const gMatch = str.match(/(\d+(?:\.\d+)?)\s*(?:g|gr|grams?)\b/i);
         const kgMatch = str.match(/(\d+(?:\.\d+)?)\s*kg\b/i);
+        // Check whichever unit appears first in the candidate string
         if (gMatch && (!kgMatch || gMatch.index < kgMatch.index)) {
           const gVal = parseFloat(gMatch[1]);
           if (!isNaN(gVal) && gVal > 0) {
@@ -1188,6 +1239,7 @@
     function normalizeClientBrandPrice(b) {
       if (!b) return { pricePerKg: '-', isOneKg: true, spoolTag: '', spoolWeight: '1kg' };
 
+      // Use pre-computed normalized fields from Code.gs ("brand price comparison") when present
       if (b.pricePerKg && b.pricePerKg !== '-') {
         const isOneKg = typeof b.isOneKg === 'boolean' ? b.isOneKg : (Math.abs((Number(b.weightKg) || 1) - 1) < 0.005);
         const spoolWeight = String(b.spoolWeight || b.spool || '1kg').trim();
@@ -1207,6 +1259,7 @@
         };
       }
 
+      // Client-side fallback calculation for built-in or un-normalized rows
       const rawPrice = String(b.price || '').trim();
       const symMatch = rawPrice.match(/[$€£₪]/);
       const sym = symMatch ? symMatch[0] : '$';
@@ -2044,6 +2097,8 @@
         const row = getFilamentRowByName(rec.filamentType);
         const cat = row ? row.category : 'Specialty';
         const theme = getCategoryTheme(cat);
+        const rawPrice = row ? String(row.priceRange || '-').trim() : '-';
+        const priceDisplay = rawPrice === '-' ? '-' : (rawPrice.startsWith('$') ? rawPrice : `$${rawPrice}`);
 
         const card = document.createElement('div');
         card.className = 'p-3.5 rounded-lg bg-[#0f1115] border border-zinc-800 hover:border-[#ff5500]/70 transition flex flex-col justify-between gap-2.5 cursor-pointer';
@@ -2064,7 +2119,7 @@
             <div class="pt-2 border-t border-zinc-800 grid grid-cols-3 gap-1.5 text-[10px] font-mono text-zinc-500 tabular-nums">
               <div>HDT: <span class="text-zinc-200">${escapeHtml(row.hdt045 || '-')}°C</span></div>
               <div>Tensile: <span class="text-zinc-200">${escapeHtml(row.tensileStrength || '-')}</span></div>
-              <div>Price: <span class="text-emerald-300">$${escapeHtml(row.priceRange || '-')}</span></div>
+              <div>Price: <span class="text-emerald-300">${escapeHtml(priceDisplay)}</span></div>
             </div>
           ` : ''}
         `;
@@ -2777,27 +2832,61 @@
     function renderBrandsModalRowsForFilament(filamentType) {
       const thead = document.getElementById('brandsTableHead');
       const tbody = document.getElementById('brandsTableBody');
+      const benchBar = document.getElementById('brandsBenchmarkBar');
       if (!thead || !tbody) return;
 
-      thead.innerHTML = `
-        <tr>
-          <th class="px-3 py-2.5">Brand (Source)</th>
-          <th class="px-3 py-2.5">Product Line</th>
-          <th class="px-3 py-2.5">Price / kg</th>
-          <th class="px-3 py-2.5">Tolerance</th>
-          <th class="px-3 py-2.5">Hotend</th>
-          <th class="px-3 py-2.5">Bed</th>
-          <th class="px-3 py-2.5">Tensile</th>
-          <th class="px-3 py-2.5">Spool</th>
-          <th class="px-3 py-2.5">Notes</th>
-        </tr>
-      `;
+      const bench = getPriceBenchmarksForFilament(filamentType);
+      if (benchBar) {
+        if (bench && (bench.min || bench.avg || bench.max || bench.marketTarget)) {
+          const pills = [];
+          if (bench.min) pills.push(`<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">Min: <strong>${escapeHtml(bench.min)}/kg</strong></span>`);
+          if (bench.avg) pills.push(`<span class="px-2 py-0.5 rounded bg-zinc-900 text-zinc-200 border border-zinc-700">Avg: <strong>${escapeHtml(bench.avg)}/kg</strong></span>`);
+          if (bench.max) pills.push(`<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35">Max: <strong>${escapeHtml(bench.max)}/kg</strong></span>`);
+          if (bench.marketTarget) pills.push(`<span class="text-zinc-400">Market Target: <span class="text-zinc-200">${escapeHtml(bench.marketTarget)}</span></span>`);
+          benchBar.innerHTML = `<span class="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">Benchmarks:</span>` + pills.join('');
+          benchBar.classList.remove('hidden');
+        } else {
+          benchBar.classList.add('hidden');
+          benchBar.innerHTML = '';
+        }
+      }
 
       const brands = getBrandsForFilament(filamentType);
+      const hasSpecs = brands.some(b =>
+        (b.hotend && b.hotend !== '-') || (b.bed && b.bed !== '-') || (b.tensile && b.tensile !== '-')
+      );
+
+      if (hasSpecs) {
+        thead.innerHTML = `
+          <tr>
+            <th class="px-3 py-2.5">Brand (Source)</th>
+            <th class="px-3 py-2.5">Product Line</th>
+            <th class="px-3 py-2.5">Price / kg</th>
+            <th class="px-3 py-2.5">Spool</th>
+            <th class="px-3 py-2.5">Channel</th>
+            <th class="px-3 py-2.5">Hotend</th>
+            <th class="px-3 py-2.5">Bed</th>
+            <th class="px-3 py-2.5">Tensile</th>
+            <th class="px-3 py-2.5">Notes</th>
+          </tr>
+        `;
+      } else {
+        thead.innerHTML = `
+          <tr>
+            <th class="px-3 py-2.5">Brand (Source)</th>
+            <th class="px-3 py-2.5">Product / Series</th>
+            <th class="px-3 py-2.5">Price / kg</th>
+            <th class="px-3 py-2.5">Spool</th>
+            <th class="px-3 py-2.5">Retail Channel</th>
+            <th class="px-3 py-2.5">Notes / Features</th>
+          </tr>
+        `;
+      }
+
       if (brands.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="9" class="px-4 py-8 text-center font-mono text-xs text-zinc-400">
+            <td colspan="${hasSpecs ? 9 : 6}" class="px-4 py-8 text-center font-mono text-xs text-zinc-400">
               No manufacturer rows listed yet for <strong class="text-white">${escapeHtml(filamentType)}</strong>. Click <strong>Verify Live Prices</strong> above to fetch &amp; save live pricing into <em>brand price comparison</em>.
             </td>
           </tr>
@@ -2805,17 +2894,29 @@
       } else {
         tbody.innerHTML = brands.map(b => {
           const spoolDisplay = b.spool && b.spool !== '-' ? b.spool : (b.spoolWeight || '1kg');
+          if (hasSpecs) {
+            return `
+              <tr class="hover:bg-zinc-900/80 transition">
+                <td class="px-3 py-2.5 font-display font-bold text-[#f3f1ec] whitespace-nowrap">${renderBrandNameHtml(b.brand, b.sourceUrl)}</td>
+                <td class="px-3 py-2.5 font-mono text-orange-300 whitespace-nowrap">${escapeHtml(b.product || filamentType)}</td>
+                <td class="px-3 py-2.5 font-mono whitespace-nowrap">${renderBrandPriceHtml(b, false)}</td>
+                <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(spoolDisplay)}</td>
+                <td class="px-3 py-2.5 font-mono text-zinc-400 whitespace-nowrap">${escapeHtml(b.retailChannel || '-')}</td>
+                <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.hotend || '-')}</td>
+                <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.bed || '-')}</td>
+                <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.tensile || '-')}</td>
+                <td class="px-3 py-2.5 text-zinc-300 min-w-[180px]">${formatBrandNotesCell(b)}</td>
+              </tr>
+            `;
+          }
           return `
             <tr class="hover:bg-zinc-900/80 transition">
               <td class="px-3 py-2.5 font-display font-bold text-[#f3f1ec] whitespace-nowrap">${renderBrandNameHtml(b.brand, b.sourceUrl)}</td>
               <td class="px-3 py-2.5 font-mono text-orange-300 whitespace-nowrap">${escapeHtml(b.product || filamentType)}</td>
               <td class="px-3 py-2.5 font-mono whitespace-nowrap">${renderBrandPriceHtml(b, false)}</td>
-              <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.tolerance || '-')}</td>
-              <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.hotend || '-')}</td>
-              <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.bed || '-')}</td>
-              <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.tensile || '-')}</td>
               <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(spoolDisplay)}</td>
-              <td class="px-3 py-2.5 text-zinc-300 min-w-[180px]">${formatBrandNotesCell(b)}</td>
+              <td class="px-3 py-2.5 font-mono text-zinc-400 whitespace-nowrap">${escapeHtml(b.retailChannel || '-')}</td>
+              <td class="px-3 py-2.5 text-zinc-300 min-w-[200px]">${formatBrandNotesCell(b)}</td>
             </tr>
           `;
         }).join('');
@@ -2854,20 +2955,19 @@
     function renderAllBrandsDirectoryRows(filterText = '') {
       const thead = document.getElementById('brandsTableHead');
       const tbody = document.getElementById('brandsTableBody');
+      const benchBar = document.getElementById('brandsBenchmarkBar');
+      if (benchBar) benchBar.classList.add('hidden');
       const q = String(filterText || '').trim().toLowerCase();
 
       thead.innerHTML = `
         <tr>
           <th class="px-3 py-2.5">Filament</th>
           <th class="px-3 py-2.5">Brand (Source)</th>
-          <th class="px-3 py-2.5">Product Line</th>
+          <th class="px-3 py-2.5">Product / Series</th>
           <th class="px-3 py-2.5">Price / kg</th>
-          <th class="px-3 py-2.5">Tolerance</th>
-          <th class="px-3 py-2.5">Hotend</th>
-          <th class="px-3 py-2.5">Bed</th>
-          <th class="px-3 py-2.5">Tensile</th>
           <th class="px-3 py-2.5">Spool</th>
-          <th class="px-3 py-2.5">Notes</th>
+          <th class="px-3 py-2.5">Retail Channel</th>
+          <th class="px-3 py-2.5">Notes / Features</th>
         </tr>
       `;
 
@@ -2880,14 +2980,14 @@
 
       const filtered = q
         ? flatRows.filter(item =>
-            `${item.filamentType} ${item.brand} ${item.product} ${item.notes || ''}`.toLowerCase().includes(q)
+            `${item.filamentType} ${item.brand} ${item.product} ${item.retailChannel || ''} ${item.notes || ''}`.toLowerCase().includes(q)
           )
         : flatRows;
 
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="10" class="px-4 py-8 text-center font-mono text-xs text-zinc-400">
+            <td colspan="7" class="px-4 py-8 text-center font-mono text-xs text-zinc-400">
               No manufacturer rows match "${escapeHtml(filterText)}".
             </td>
           </tr>
@@ -2903,11 +3003,8 @@
             <td class="px-3 py-2.5 font-display font-bold text-[#f3f1ec] whitespace-nowrap">${renderBrandNameHtml(b.brand, b.sourceUrl)}</td>
             <td class="px-3 py-2.5 font-mono text-orange-300 whitespace-nowrap">${escapeHtml(b.product || b.filamentType)}</td>
             <td class="px-3 py-2.5 font-mono whitespace-nowrap">${renderBrandPriceHtml(b, false)}</td>
-            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.tolerance || '-')}</td>
-            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.hotend || '-')}</td>
-            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.bed || '-')}</td>
-            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.tensile || '-')}</td>
             <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(spoolDisplay)}</td>
+            <td class="px-3 py-2.5 font-mono text-zinc-400 whitespace-nowrap">${escapeHtml(b.retailChannel || '-')}</td>
             <td class="px-3 py-2.5 text-zinc-300 min-w-[180px]">${formatBrandNotesCell(b)}</td>
           </tr>
         `;
@@ -3000,7 +3097,9 @@
           showToast(`Saved ${updatedCount} updated price(s) for ${row.filamentType} to "brand price comparison".`);
         }
       } catch (err) {
-        statusBar.innerHTML = `<div class="text-amber-300">Typical datasheet range for ${escapeHtml(row.filamentType)}: <strong>$${escapeHtml(row.priceRange || '-')}/kg</strong> (live price sync currently unavailable).</div>`;
+        const rawPrice = String(row.priceRange || '-').trim();
+        const priceDisplay = rawPrice === '-' ? '-' : (rawPrice.startsWith('$') ? rawPrice : `$${rawPrice}`);
+        statusBar.innerHTML = `<div class="text-amber-300">Typical datasheet range for ${escapeHtml(row.filamentType)}: <strong>${escapeHtml(priceDisplay)}/kg</strong> (live price sync currently unavailable).</div>`;
       } finally {
         btn.disabled = false;
         btn.classList.remove('opacity-60');
@@ -3008,9 +3107,9 @@
     }
 
     // =========================================================================
-    // 13. AUTOMATIC DATASHEET SYNCHRONIZATION, JSONP FALLBACK & BROWSER CACHE
+    // 13. AUTOMATIC DATASHEET SYNCHRONIZATION & INSTANT BROWSER CACHE
     // =========================================================================
-    const SHEET_CACHE_STORAGE_KEY = 'filament_matrix_cached_payload_v2';
+    const SHEET_CACHE_STORAGE_KEY = 'filament_matrix_cached_payload_v3';
     let lastAppliedPayloadSig = '';
 
     function loadCachedSheetPayload() {
@@ -3036,26 +3135,35 @@
       if (!payload || payload.error) return;
       const fromCache = Boolean(options && options.fromCache);
 
+      if (!Array.isArray(payload.filaments) || payload.filaments.length === 0) {
+        if (!fromCache) {
+          setSyncStatusIndicator('fallback', `OFFLINE PREVIEW (${FILAMENT_DATA.length} FILAMENTS) · SHEET RETURNED 0 ROWS`);
+          showSyncFallbackBanner(`Live sheet connected but returned 0 filaments. Showing ${FILAMENT_DATA.length} built-in fallback filaments — check your "filament table" tab or redeploy Code.gs.`);
+        }
+        return;
+      }
+
       const sig = JSON.stringify({
         c: payload.columns ? payload.columns.length : 0,
         f: payload.filaments,
         b: payload.brandsComparison,
-        bp: payload.brandPriceComparison,
+        pb: payload.priceBenchmarks,
         n: payload.newFilaments,
         s: payload.brandScanStatus
       });
 
       if (!fromCache) {
         saveCachedSheetPayload(payload);
+        hideSyncFallbackBanner();
       }
 
-      const metaEl = document.getElementById('sourceMetaText');
       if (sig === lastAppliedPayloadSig) {
-        if (metaEl) {
-          metaEl.textContent = fromCache
+        setSyncStatusIndicator(
+          fromCache ? 'syncing' : 'live',
+          fromCache
             ? `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES (SYNCING...)`
-            : `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
-        }
+            : `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`
+        );
         return;
       }
       lastAppliedPayloadSig = sig;
@@ -3087,27 +3195,11 @@
       }
 
       if (payload.brandsComparison && Object.keys(payload.brandsComparison).length > 0) {
-        const mergedBrands = { ...BRANDS_COMPARISON_DATA };
-        Object.keys(payload.brandsComparison).forEach(liveKey => {
-          const liveLower = liveKey.trim().toLowerCase();
-          Object.keys(mergedBrands).forEach(existingKey => {
-            if (existingKey.trim().toLowerCase() === liveLower && existingKey !== liveKey) {
-              delete mergedBrands[existingKey];
-            }
-          });
-          mergedBrands[liveKey] = payload.brandsComparison[liveKey];
-        });
-        BRANDS_COMPARISON_DATA = mergedBrands;
+        BRANDS_COMPARISON_DATA = payload.brandsComparison;
       }
 
-      // Also ensure any standalone rows in "brand price comparison" are reflected if not already merged
-      if (payload.brandPriceComparison && Object.keys(payload.brandPriceComparison).length > 0) {
-        Object.keys(payload.brandPriceComparison).forEach(priceKey => {
-          const existingList = findKeyInsensitive(BRANDS_COMPARISON_DATA, priceKey, false);
-          if (!existingList) {
-            BRANDS_COMPARISON_DATA[priceKey] = payload.brandPriceComparison[priceKey];
-          }
-        });
+      if (payload.priceBenchmarks && Object.keys(payload.priceBenchmarks).length > 0) {
+        BRAND_PRICE_BENCHMARKS = payload.priceBenchmarks;
       }
 
       if (Array.isArray(payload.newFilaments) && payload.newFilaments.length > 0) {
@@ -3124,109 +3216,79 @@
       updateBrandScanButtonUI(false);
       renderCategoryFilterBar();
       syncControlsUI();
-      updateLimitsSummaryUI();
       renderMainTable();
+      updateLimitsSummaryUI();
 
-      if (metaEl) {
-        metaEl.textContent = fromCache
+      setSyncStatusIndicator(
+        fromCache ? 'syncing' : 'live',
+        fromCache
           ? `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES (SYNCING...)`
-          : `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
-      }
+          : `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`
+      );
     }
 
     function loadLiveGoogleSheetData(hasCachedData = false) {
       const hasAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
       const externalUrl = String(APPS_SCRIPT_WEBAPP_URL || '').trim();
-      const metaEl = document.getElementById('sourceMetaText');
 
       if (!hasAppsScript && externalUrl) {
-        if (metaEl && !hasCachedData) metaEl.textContent = 'LOADING POLYMER DATASHEET...';
+        if (!hasCachedData) setSyncStatusIndicator('syncing', 'LOADING POLYMER DATASHEET...');
         const fetchUrl = externalUrl + (externalUrl.includes('?') ? '&' : '?') + 'format=json';
-
-        const loadViaJsonpFallback = () => {
-          return new Promise((resolve, reject) => {
-            const cbName = '__fmSheetCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-            const script = document.createElement('script');
-            const timer = setTimeout(() => {
-              cleanup();
-              reject(new Error('JSONP_TIMEOUT'));
-            }, 12000);
-
-            function cleanup() {
-              clearTimeout(timer);
-              try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-              if (script.parentNode) script.parentNode.removeChild(script);
-            }
-
-            window[cbName] = (payload) => {
-              cleanup();
-              resolve(payload);
-            };
-
-            script.onerror = () => {
-              cleanup();
-              reject(new Error('JSONP_SCRIPT_ERROR'));
-            };
-
-            script.src = fetchUrl + '&callback=' + encodeURIComponent(cbName);
-            document.head.appendChild(script);
-          });
-        };
-
-        const initialRequest = window.__FM_PREFETCH_PROMISE__
-          ? window.__FM_PREFETCH_PROMISE__.then((res) => {
-              if (!res || res.__prefetchError) {
-                throw new Error((res && res.__prefetchError) || 'PREFETCH_FAILED');
-              }
-              return res;
-            })
-          : fetch(fetchUrl).then(async (r) => {
-              const text = await r.text();
-              if (!text.trim().startsWith('{')) {
-                throw new Error('NON_JSON_RESPONSE');
-              }
-              return JSON.parse(text);
-            });
-        window.__FM_PREFETCH_PROMISE__ = null;
-
-        initialRequest
-          .catch(() => loadViaJsonpFallback())
-          .then((payload) => {
-            if (!payload || payload.error) {
-              throw new Error(payload && payload.error ? payload.error : 'EMPTY_PAYLOAD');
+        fetch(fetchUrl)
+          .then(r => r.json())
+          .then(payload => {
+            if (!payload || payload.error || !Array.isArray(payload.filaments) || payload.filaments.length === 0) {
+              throw new Error((payload && payload.error) || 'EMPTY_SHEET_PAYLOAD');
             }
             applyLiveSheetPayload(payload);
           })
           .catch((err) => {
-            if (metaEl) {
-              metaEl.textContent = hasCachedData
-                ? `CACHED DATASHEET (${FILAMENT_DATA.length} FILAMENTS) · SYNC UNAVAILABLE`
-                : `OFFLINE PREVIEW (${FILAMENT_DATA.length} FILAMENTS) · SYNC UNAVAILABLE`;
-            }
-            showToast(
+            const reason = (err && err.message) ? err.message : 'network error';
+            setSyncStatusIndicator(
+              'fallback',
               hasCachedData
-                ? `Live sync failed (${err.message || 'network'}). Showing cached ${FILAMENT_DATA.length} filaments.`
-                : `Live datasheet sync failed (${err.message || 'network'}). Showing ${FILAMENT_DATA.length} built-in filaments.`,
-              5000
+                ? `CACHED DATASHEET (${FILAMENT_DATA.length} FILAMENTS) · SYNC UNAVAILABLE`
+                : `OFFLINE PREVIEW (${FILAMENT_DATA.length} FILAMENTS) · SYNC UNAVAILABLE`
+            );
+            showSyncFallbackBanner(
+              hasCachedData
+                ? `Live Google Sheet sync failed (${reason}). Showing cached ${FILAMENT_DATA.length} filaments.`
+                : `Live Google Sheet sync failed (${reason}). Showing ${FILAMENT_DATA.length} built-in fallback filaments.`
             );
           });
         return;
       }
 
       if (!hasAppsScript) {
-        if (metaEl) {
-          metaEl.textContent = `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
-        }
+        setSyncStatusIndicator('fallback', `OFFLINE PREVIEW (${FILAMENT_DATA.length} FILAMENTS) · STANDALONE MODE`);
+        showSyncFallbackBanner(`Not connected to Google Sheets backend. Showing ${FILAMENT_DATA.length} built-in fallback filaments.`);
         return;
       }
 
-      if (metaEl && !hasCachedData) metaEl.textContent = 'LOADING POLYMER DATASHEET...';
+      if (!hasCachedData) setSyncStatusIndicator('syncing', 'LOADING POLYMER DATASHEET...');
       google.script.run
-        .withSuccessHandler((payload) => applyLiveSheetPayload(payload))
-        .withFailureHandler(() => {
-          if (metaEl) {
-            metaEl.textContent = `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
+        .withSuccessHandler((payload) => {
+          if (!payload || payload.error) {
+            const reason = (payload && payload.error) || 'UNKNOWN_SHEET_ERROR';
+            setSyncStatusIndicator('fallback', `OFFLINE PREVIEW (${FILAMENT_DATA.length} FILAMENTS) · SYNC ERROR`);
+            showSyncFallbackBanner(`Live Google Sheet sync failed (${reason}). Showing ${FILAMENT_DATA.length} fallback filaments.`);
+            return;
           }
+          applyLiveSheetPayload(payload);
+        })
+        .withFailureHandler((err) => {
+          const reason = (err && err.message) ? err.message : 'Apps Script request failed';
+          setSyncStatusIndicator(
+            'fallback',
+            hasCachedData
+              ? `CACHED DATASHEET (${FILAMENT_DATA.length} FILAMENTS) · SYNC UNAVAILABLE`
+              : `OFFLINE PREVIEW (${FILAMENT_DATA.length} FILAMENTS) · SYNC UNAVAILABLE`
+          );
+          showSyncFallbackBanner(
+            hasCachedData
+              ? `Live Google Sheet sync failed (${reason}). Showing cached ${FILAMENT_DATA.length} filaments.`
+              : `Live Google Sheet sync failed (${reason}). Showing ${FILAMENT_DATA.length} built-in fallback filaments.`
+          );
         })
         .getSheetDataForApp();
     }
@@ -3245,13 +3307,21 @@
         updateBrandScanButtonUI(false);
         renderCategoryFilterBar();
         syncControlsUI();
-        updateLimitsSummaryUI();
         renderMainTable();
+        updateLimitsSummaryUI();
+      }
 
-        const metaEl = document.getElementById('sourceMetaText');
-        if (metaEl) {
-          metaEl.textContent = `POLYMER DATASHEET · ${FILAMENT_DATA.length} FILAMENTS · ${ORIGINAL_COLUMNS.length} PROPERTIES`;
-        }
+      // Sync Fallback Banner Controls
+      const retrySyncBtn = document.getElementById('retrySyncBannerBtn');
+      if (retrySyncBtn) {
+        retrySyncBtn.addEventListener('click', () => {
+          hideSyncFallbackBanner();
+          loadLiveGoogleSheetData(Boolean(loadCachedSheetPayload()));
+        });
+      }
+      const dismissSyncBtn = document.getElementById('dismissSyncBannerBtn');
+      if (dismissSyncBtn) {
+        dismissSyncBtn.addEventListener('click', hideSyncFallbackBanner);
       }
 
       // NEW Spotlight Brand Scanner
