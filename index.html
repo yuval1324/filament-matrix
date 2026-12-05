@@ -144,6 +144,20 @@
       box-shadow: 0 2px 8px rgba(255, 85, 0, 0.45);
     }
   </style>
+<style id="fm-extra-css">
+/* hide the spotlight heading/cards when there is nothing new (the scan button stays) */
+.fm-spot-empty #newFilamentsTitleGroup,.fm-spot-empty #newFilamentsScrollBox,.fm-spot-empty #newCountBadge{display:none}
+:focus-visible{outline:2px solid #ff5500;outline-offset:2px}
+@media (max-width:1023px){td.fm-sticky,th.fm-sticky{position:sticky;left:0;z-index:5;background:#0f1115;box-shadow:2px 0 0 rgba(255,85,0,.35)}th.fm-sticky{z-index:25;background:#101216}}
+@media (max-width:639px){
+ #filamentTableHead{display:none}
+ #filamentTableBody,#filamentTableBody tr,#filamentTableBody td{display:block;width:100%}
+ #filamentTableBody tr{margin:0 0 10px;border-radius:8px;overflow:hidden}
+ #filamentTableBody td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 12px;border-bottom:1px solid rgba(63,63,70,.4);text-align:right}
+ #filamentTableBody td::before{content:attr(data-label);font:600 10px/1.2 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:#a1a1aa;text-align:left;flex:0 0 42%}
+ td.fm-sticky{position:static;background:transparent;box-shadow:none}
+}
+</style>
 </head>
 <body class="min-h-screen antialiased selection:bg-orange-500/30 selection:text-orange-100 flex flex-col">
 
@@ -208,7 +222,7 @@
     <!-- 01. "NEW" FILAMENTS 30-DAY SPOTLIGHT & BRAND SCANNER -->
     <section id="newFilamentsSection" class="spec-panel rounded-xl p-4 sm:p-5 space-y-3 border-t-2 border-t-emerald-500/70">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div id="newFilamentsTitleGroup" class="flex flex-wrap items-center gap-2.5">
           <span class="text-[11px] font-mono text-zinc-500 font-semibold">01 /</span>
           <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-mono text-[11px] font-bold tracking-wider uppercase">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
@@ -324,7 +338,7 @@
               <input
                 id="searchValueInput"
                 type="text"
-                placeholder="Desired value (e.g., 100, 30, V, UV...)"
+                placeholder="Value or rule (e.g., 100, ≥85, 60-100, enclosure: no)"
                 class="w-full px-3.5 py-2 pr-9 rounded-lg bg-[#0d0e11] border border-zinc-700 focus:border-[#ff5500] text-xs font-mono text-[#f3f1ec] placeholder-zinc-500 focus:outline-none"
               />
               <button id="clearSearchBtn" type="button" title="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white text-xs px-1.5 py-0.5 rounded bg-zinc-800">✕</button>
@@ -353,10 +367,12 @@
           <label class="block text-[10px] font-mono uppercase tracking-widest text-zinc-400">
             Side-by-Side Isolation
           </label>
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
             <button id="compareModeBtn" type="button" class="flex-1 px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-[#f3f1ec] border border-zinc-600 hover:border-[#ff5500] font-mono text-xs font-semibold transition whitespace-nowrap">
               ☑ Compare Filaments
             </button>
+            <button id="shareLinkBtn" type="button" title="Copy a link that restores your current search, sort, filter and comparison" class="px-3 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 font-mono text-xs whitespace-nowrap transition">🔗 Link</button>
+            <button id="exportPdfBtn" type="button" title="Export the isolated comparison as a one-page PDF datasheet" class="hidden px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/45 font-mono text-xs font-bold transition whitespace-nowrap">⬇ PDF</button>
             <button id="exitCompareBtn" type="button" class="hidden px-3 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/45 font-mono text-xs font-bold transition whitespace-nowrap">
               ✕ Exit
             </button>
@@ -987,15 +1003,7 @@
       ]
     };
 
-    let NEW_FILAMENTS_DATA = [
-      {
-        filamentType: 'G-Flex PETG',
-        category: 'Flexible',
-        brand: 'Specialty Elastomer / Copolyester',
-        shortDescription: 'Semi-flexible modified PETG blend delivering smooth desktop printability with high impact resilience and controlled elastic flex.',
-        addedDate: new Date().toISOString().slice(0, 10)
-      }
-    ];
+    let NEW_FILAMENTS_DATA = [];
 
     let BRAND_PRICE_BENCHMARKS = {};
     let BRAND_PROPERTY_COMPARISON_FILAMENTS = {};
@@ -1042,6 +1050,7 @@
       lastRecommendedNames: [],
       activeDetailFilament: null,
       activeBrandsFilament: null,
+      priceCheckStatus: {},
       brandScanStatus: {
         alreadyActivatedThisWeek: false,
         lastScanDate: '',
@@ -1173,10 +1182,12 @@
       return null;
     }
 
+    let dataUpdatedAt = 0, metaBaseText = '';
     function setSyncStatusIndicator(mode, text) {
       const dot = document.getElementById('sourceStatusDot');
       const metaEl = document.getElementById('sourceMetaText');
-      if (metaEl && text) metaEl.textContent = text;
+      if (text) metaBaseText = text;
+      renderMetaText();
       if (!dot) return;
       dot.classList.remove('bg-emerald-400', 'bg-amber-400', 'bg-rose-400', 'animate-pulse');
       if (mode === 'live') {
@@ -1556,13 +1567,11 @@
 
       const activeItems = getActiveNewFilaments();
       countBadge.textContent = `${activeItems.length} New`;
+      const spotSection = document.getElementById('newFilamentsSection');
+      if (spotSection) spotSection.classList.toggle('fm-spot-empty', activeItems.length === 0);
 
       if (activeItems.length === 0) {
-        container.innerHTML = `
-          <div class="col-span-full p-4 rounded-xl bg-slate-950/70 border border-slate-800 text-xs font-mono text-slate-400">
-            No filaments released within the last 30 days. Use "Scan Major Brands for New Filaments" to check for recent releases.
-          </div>
-        `;
+        container.innerHTML = '';
         return;
       }
 
@@ -2374,6 +2383,8 @@
           exitBtn.classList.add('hidden');
         }
       }
+      const pdfBtn = document.getElementById('exportPdfBtn');
+      if (pdfBtn) pdfBtn.classList.toggle('hidden', !(state.isCompareIsolated && state.comparedFilaments.size >= 2));
     }
 
     function computeBestMatchScore(row, colKey, rawQuery) {
@@ -2439,6 +2450,12 @@
       }
 
       const query = state.searchQuery.trim();
+      const searchRule = query ? parseSearchRequirement(query) : null;
+      if (searchRule) {
+        const passed = rows.map(r => ({ row: r, rank: searchRule.test(r) })).filter(x => x.rank !== null);
+        passed.sort((a, b) => a.rank - b.rank);
+        return passed.map(x => ({ row: x.row, matchScore: 100 }));
+      }
       if (query) {
         const scored = rows.map(r => ({
           row: r,
@@ -2574,6 +2591,10 @@
           applySortAndReorder(col.key, nextDir);
         });
 
+        th.setAttribute('scope', 'col'); th.tabIndex = 0;
+        th.setAttribute('aria-sort', isSorted ? (state.sortDirection === 'asc' ? 'ascending' : 'descending') : 'none');
+        th.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); th.click(); } });
+        if (col.key === 'filamentType') th.classList.add('fm-sticky');
         const dwellSpan = th.querySelector('.prop-dwell-trigger');
         attachDwellHover(dwellSpan, 'property', col.label);
         headRow.appendChild(th);
@@ -2593,6 +2614,8 @@
           const theme = getCategoryTheme(row.category);
           const tr = document.createElement('tr');
           tr.className = 'matrix-row cursor-pointer';
+          tr.tabIndex = 0;
+          tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === tr) tr.click(); });
           tr.style.backgroundColor = theme.rowBg;
           tr.style.borderLeft = `3px solid ${theme.dot}`;
 
@@ -2627,6 +2650,8 @@
           state.columns.forEach(col => {
             const td = document.createElement('td');
             td.className = 'px-3.5 py-2.5 align-middle';
+            td.setAttribute('data-label', col.label);
+            if (col.key === 'filamentType') td.classList.add('fm-sticky');
             td.innerHTML = formatCellValue(col, row[col.key], row);
 
             const catTrigger = td.querySelector('.cat-dwell-trigger');
@@ -2660,6 +2685,8 @@
           tbody.appendChild(tr);
         });
       }
+
+      scheduleUrlSync();
 
       if (summaryEl) {
         const modeTag = state.isCompareIsolated ? ' · SIDE-BY-SIDE COMPARE' : '';
@@ -3082,6 +3109,13 @@
       const hasAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
       const externalUrl = String(APPS_SCRIPT_WEBAPP_URL || '').trim();
 
+      const priceCd = (state.priceCheckStatus || {})[String(row.filamentType || '').toLowerCase()];
+      if (priceCd) {
+        statusBar.classList.remove('hidden');
+        statusBar.innerHTML = `<div class="text-amber-300">Live prices for ${escapeHtml(row.filamentType)} were already checked this week. Next check available: <strong>${escapeHtml(priceCd.nextAvailableDate)}</strong>.</div>`;
+        return;
+      }
+
       statusBar.classList.remove('hidden');
       statusBar.innerHTML = `<span class="text-orange-300">Checking live retail prices for ${escapeHtml(row.filamentType)} &amp; syncing "brand price comparison"...</span>`;
       btn.disabled = true;
@@ -3108,6 +3142,11 @@
         }
 
         if (result && result.error) throw new Error(result.error);
+        if (result && result.priceCheckStatus) state.priceCheckStatus = result.priceCheckStatus;
+        if (result && result.skipped) {
+          statusBar.innerHTML = `<div class="text-amber-300">${escapeHtml(result.summary || 'Live price checks are limited to once per filament per week.')}</div>`;
+          return;
+        }
 
         if (result && result.updatedPayload) {
           applyLiveSheetPayload(result.updatedPayload);
@@ -3133,6 +3172,7 @@
       } finally {
         btn.disabled = false;
         btn.classList.remove('opacity-60');
+        updateVerifyPricesButtonUI();
       }
     }
 
@@ -3173,6 +3213,9 @@
         return;
       }
 
+      if (!fromCache && !payload.__fetchedAt) payload.__fetchedAt = Date.now();
+      { const g = Date.parse(payload.generatedAt || ''); dataUpdatedAt = !isNaN(g) ? g : (Number(payload.__fetchedAt) || 0); }
+
       const sig = JSON.stringify({
         c: payload.columns ? payload.columns.length : 0,
         f: payload.filaments,
@@ -3180,7 +3223,8 @@
         pc: payload.propertyComparisonFilaments,
         pb: payload.priceBenchmarks,
         n: payload.newFilaments,
-        s: payload.brandScanStatus
+        s: payload.brandScanStatus,
+        ps: payload.priceCheckStatus
       });
 
       if (!fromCache) {
@@ -3237,12 +3281,16 @@
         BRAND_PRICE_BENCHMARKS = payload.priceBenchmarks;
       }
 
-      if (Array.isArray(payload.newFilaments) && payload.newFilaments.length > 0) {
+      if (Array.isArray(payload.newFilaments)) {
         NEW_FILAMENTS_DATA = payload.newFilaments;
       }
 
       if (payload.brandScanStatus) {
         state.brandScanStatus = payload.brandScanStatus;
+      }
+
+      if (payload.priceCheckStatus && typeof payload.priceCheckStatus === 'object') {
+        state.priceCheckStatus = payload.priceCheckStatus;
       }
 
       populateParamDropdowns();
@@ -3253,6 +3301,8 @@
       syncControlsUI();
       renderMainTable();
       updateLimitsSummaryUI();
+      updateVerifyPricesButtonUI();
+      if (!fromCache && urlHashIncomplete && initialHash) applyUrlHash(initialHash);
 
       setSyncStatusIndicator(
         fromCache ? 'syncing' : 'live',
@@ -3262,6 +3312,30 @@
       );
     }
 
+    function fetchSheetPayload(fetchUrl) {
+      const viaFetch = () => {
+        const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        const timer = setTimeout(() => { if (ctrl) ctrl.abort(); }, 15000);
+        return fetch(fetchUrl, ctrl ? { signal: ctrl.signal } : undefined)
+          .then(r => r.text())
+          .then(t => {
+            if (t.trim().charAt(0) !== '{') throw new Error('backend returned a web page, not data (set the web app access to "Anyone")');
+            return JSON.parse(t);
+          })
+          .finally(() => clearTimeout(timer));
+      };
+      const viaJsonp = () => new Promise((resolve, reject) => {
+        const cb = '__fmSheetCb_' + Date.now(), s = document.createElement('script');
+        const done = () => { clearTimeout(timer); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); };
+        const timer = setTimeout(() => { done(); reject(new Error('JSONP timeout')); }, 12000);
+        window[cb] = (p) => { done(); resolve(p); };
+        s.onerror = () => { done(); reject(new Error('JSONP load error')); };
+        s.src = fetchUrl + '&callback=' + encodeURIComponent(cb);
+        document.head.appendChild(s);
+      });
+      return viaFetch().catch((e1) => viaJsonp().catch(() => { throw e1; }));
+    }
+
     function loadLiveGoogleSheetData(hasCachedData = false) {
       const hasAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
       const externalUrl = String(APPS_SCRIPT_WEBAPP_URL || '').trim();
@@ -3269,8 +3343,7 @@
       if (!hasAppsScript && externalUrl) {
         if (!hasCachedData) setSyncStatusIndicator('syncing', 'LOADING POLYMER DATASHEET...');
         const fetchUrl = externalUrl + (externalUrl.includes('?') ? '&' : '?') + 'format=json';
-        fetch(fetchUrl)
-          .then(r => r.json())
+        fetchSheetPayload(fetchUrl)
           .then(payload => {
             if (!payload || payload.error || !Array.isArray(payload.filaments) || payload.filaments.length === 0) {
               throw new Error((payload && payload.error) || 'EMPTY_SHEET_PAYLOAD');
@@ -3326,6 +3399,231 @@
           );
         })
         .getSheetDataForApp();
+    }
+
+    // =========================================================================
+    // 12b. EXTRAS: shareable links, rule search, PDF export, price-check limit UI, accessibility
+    // =========================================================================
+    let initialHash = '', urlStateReady = false, urlHashIncomplete = false, urlSyncTimer = null;
+
+    function formatAgo(ms) {
+      const m = Math.floor(ms / 60000);
+      return m < 1 ? 'JUST NOW' : m < 60 ? m + ' MIN AGO' : m < 1440 ? Math.floor(m / 60) + ' H AGO' : Math.floor(m / 1440) + ' D AGO';
+    }
+    function renderMetaText() {
+      const el = document.getElementById('sourceMetaText');
+      if (!el || !metaBaseText) return;
+      el.textContent = metaBaseText + (dataUpdatedAt ? ' · UPDATED ' + formatAgo(Date.now() - dataUpdatedAt) : '');
+      el.title = dataUpdatedAt ? 'Sheet data as of ' + new Date(dataUpdatedAt).toLocaleString() : '';
+    }
+
+    // ---- rule search: ">=85", "60-100", "hdt >= 85", "enclosure: no" ----
+    function findColumnByText(text) {
+      const t = String(text || '').trim().toLowerCase();
+      if (t.length < 2) return null;
+      const L = (c) => c.label.toLowerCase();
+      return ORIGINAL_COLUMNS.find(c => c.key.toLowerCase() === t || L(c) === t)
+        || ORIGINAL_COLUMNS.find(c => L(c).startsWith(t))
+        || ORIGINAL_COLUMNS.find(c => L(c).includes(t)) || null;
+    }
+    function parseSearchRequirement(query) {
+      let colKey = state.searchColumnKey && state.searchColumnKey !== 'all' ? state.searchColumnKey : null;
+      let rest = query.trim();
+      const m = rest.match(/^([^:<>=≥≤]+?)\s*(?::|(?=[<>=≥≤]))\s*(.+)$/);
+      if (m) { const c = findColumnByText(m[1]); if (c) { colKey = c.key; rest = m[2].trim(); } }
+      const col = colKey && ORIGINAL_COLUMNS.find(c => c.key === colKey);
+      if (!col) return null;
+      if (col.type === 'bool') {
+        let want = null;
+        if (/^(no|not|false|n|without|none|off|-)$/i.test(rest)) want = false;
+        else if (/^(yes|y|true|v|✓|with|required|needed|on)$/i.test(rest)) want = true;
+        return want === null ? null : { test: (r) => (isRequiredFlag(r[col.key]) === want ? 0 : null) };
+      }
+      if (col.type !== 'numeric') return null;
+      const clean = rest.replace(/g\/cm³|mpa|gpa|usd|\/kg|kg|[°$%]|°c/gi, '').trim();
+      const n = clean.match(/^(>=|<=|≥|≤|>|<|=)?\s*(-?\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*(-?\d+(?:\.\d+)?))?$/i);
+      if (!n) return null;
+      const op = n[1] || '', a = Number(n[2]), b = n[3] !== undefined ? Number(n[3]) : null;
+      if (!op && b === null) return null; // a plain number keeps the existing closest-match search
+      const lo = b === null ? a : Math.min(a, b), hi = b === null ? a : Math.max(a, b);
+      return { test: (r) => {
+        const nums = extractNumbers(r[col.key]); if (!nums.length) return null;
+        const mn = Math.min(...nums), mx = Math.max(...nums);
+        if (b !== null) return (mn <= hi && mx >= lo) ? Math.abs((mn + mx) / 2 - (lo + hi) / 2) : null;
+        if (op === '>=' || op === '≥') return mx >= a ? -mx : null;
+        if (op === '>') return mx > a ? -mx : null;
+        if (op === '<=' || op === '≤') return mn <= a ? mn : null;
+        if (op === '<') return mn < a ? mn : null;
+        return (mn <= a && mx >= a) ? Math.abs((mn + mx) / 2 - a) : null;
+      } };
+    }
+
+    // ---- shareable link: search / sort / category / comparison live in the URL hash ----
+    function buildUrlState() {
+      const p = new URLSearchParams();
+      if (state.searchQuery.trim()) { p.set('q', state.searchQuery.trim()); if (state.searchColumnKey !== 'all') p.set('qc', state.searchColumnKey); }
+      if (state.sortColumnKey) { p.set('s', state.sortColumnKey); p.set('d', state.sortDirection); }
+      if (state.selectedCategory !== 'ALL') p.set('cat', state.selectedCategory);
+      if ((state.isCompareIsolated || state.isCompareSelectMode) && state.comparedFilaments.size) p.set('cmp', [...state.comparedFilaments].join('|'));
+      if (state.isCompareIsolated) p.set('iso', '1');
+      return p.toString();
+    }
+    function applyUrlHash(hash) {
+      const raw = String(hash || '').replace(/^#/, '');
+      if (!raw) return false;
+      const p = new URLSearchParams(raw), has = (k) => ORIGINAL_COLUMNS.some(c => c.key === k);
+      let changed = false; urlHashIncomplete = false;
+      if (p.get('qc') && has(p.get('qc'))) state.searchColumnKey = p.get('qc');
+      if (p.get('q')) { state.searchQuery = p.get('q'); changed = true; }
+      const s = p.get('s');
+      if (s && has(s) && !state.searchQuery) {
+        state.sortColumnKey = s; state.sortDirection = p.get('d') === 'asc' ? 'asc' : 'desc';
+        state.columns = [ORIGINAL_COLUMNS.find(c => c.key === s), ...ORIGINAL_COLUMNS.filter(c => c.key !== s)]; changed = true;
+      }
+      const cat = p.get('cat');
+      if (cat) { if (FILAMENT_DATA.some(r => r.category === cat)) { state.selectedCategory = cat; changed = true; } else urlHashIncomplete = true; }
+      const asked = (p.get('cmp') || '').split('|').filter(Boolean);
+      const cmp = asked.filter(n => FILAMENT_DATA.some(r => r.filamentType === n));
+      if (cmp.length < asked.length) urlHashIncomplete = true;
+      if (cmp.length) {
+        state.comparedFilaments = new Set(cmp);
+        if (p.get('iso') === '1' && cmp.length >= 2) { state.isCompareIsolated = true; state.isCompareSelectMode = false; }
+        else { state.isCompareSelectMode = true; state.isCompareIsolated = false; }
+        changed = true;
+      }
+      if (changed) {
+        const si = document.getElementById('searchValueInput'); if (si) si.value = state.searchQuery;
+        const ss = document.getElementById('searchParamSelect'); if (ss) ss.value = state.searchColumnKey;
+        renderCategoryFilterBar(); syncControlsUI(); renderMainTable();
+      }
+      return changed;
+    }
+    function scheduleUrlSync() {
+      if (!urlStateReady) return;
+      clearTimeout(urlSyncTimer);
+      urlSyncTimer = setTimeout(() => {
+        const h = buildUrlState();
+        try {
+          if (typeof google !== 'undefined' && google.script && google.script.history) google.script.history.replace(null, null, h);
+          else history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : ''));
+        } catch (e) {}
+      }, 250);
+    }
+    function fallbackCopy(text, done) {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { showToast('Copy failed - copy the link from the address bar.'); }
+      ta.remove();
+    }
+    function copyShareLink() {
+      const h = buildUrlState(), external = String(APPS_SCRIPT_WEBAPP_URL || '').trim();
+      const base = (external ? location.href : (/script\.google\.com/.test(document.referrer) ? document.referrer : location.href)).split('#')[0];
+      const url = base + (h ? '#' + h : '');
+      const done = () => showToast('Link copied - it restores your search, sort, filter and comparison.');
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopy(url, done));
+      else fallbackCopy(url, done);
+    }
+
+    // ---- one-page PDF datasheet of the isolated comparison ----
+    function loadJsPdf() {
+      if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+        s.onload = () => (window.jspdf && window.jspdf.jsPDF) ? resolve(window.jspdf.jsPDF) : reject(new Error('PDF library missing'));
+        s.onerror = () => reject(new Error('PDF library blocked'));
+        document.head.appendChild(s);
+      });
+    }
+    const pdfText = (s) => String(s == null ? '' : s).replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/→/g, '->').replace(/✓/g, 'Yes').replace(/[^\x20-\x7E\u00A0-\u00FF\u2013\u2014]/g, '');
+    async function exportComparisonPdf() {
+      const rows = FILAMENT_DATA.filter(r => state.comparedFilaments.has(r.filamentType));
+      if (rows.length < 2) { showToast('Select at least 2 filaments to export.'); return; }
+      const btn = document.getElementById('exportPdfBtn');
+      try {
+        if (btn) btn.disabled = true;
+        const JsPDF = await loadJsPdf();
+        const doc = new JsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const props = ORIGINAL_COLUMNS.filter(c => c.key !== 'filamentType');
+        const W = 297, H = 210, M = 10, labelW = 46, colW = (W - 2 * M - labelW) / rows.length;
+        const wrap = (txt, w, fs) => { doc.setFontSize(fs); return doc.splitTextToSize(pdfText(txt) || '-', w - 3); };
+        let fs = 8, lh = 0, total = 0;
+        const layout = () => { lh = fs * 0.4; total = props.reduce((sum, c) => sum + Math.max(1, wrap(c.label, labelW, fs).length, ...rows.map(r => wrap(r[c.key], colW, fs).length)) * lh + 1.6, 0); };
+        layout();
+        while (total > H - 2 * M - 22 && fs > 4.5) { fs -= 0.5; layout(); }
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text('FILAMENT MATRIX - Side-by-Side Comparison', M, M + 5);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(110);
+        doc.text(pdfText(new Date().toLocaleDateString() + ' · ' + rows.length + ' filaments · source: Google Sheet datasheet'), M, M + 10);
+        let y = M + 15;
+        doc.setFillColor(255, 85, 0); doc.rect(M, y - 4, W - 2 * M, 6.5, 'F');
+        doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text('Property', M + 1.5, y);
+        rows.forEach((r, i) => doc.text(pdfText(r.filamentType).slice(0, 26), M + labelW + i * colW + 1.5, y));
+        doc.setTextColor(0); y += 5.5;
+        props.forEach((c, idx) => {
+          const cells = rows.map(r => wrap(r[c.key], colW, fs)), lab = wrap(c.label, labelW, fs);
+          const h = Math.max(1, lab.length, ...cells.map(x => x.length)) * lh + 1.6;
+          if (idx % 2 === 0) { doc.setFillColor(244, 244, 244); doc.rect(M, y - lh + 0.2, W - 2 * M, h, 'F'); }
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(fs); doc.text(lab, M + 1.5, y);
+          doc.setFont('helvetica', 'normal'); cells.forEach((lines, i) => doc.text(lines, M + labelW + i * colW + 1.5, y));
+          y += h;
+        });
+        const fname = 'filament-comparison-' + new Date().toISOString().slice(0, 10) + '.pdf';
+        try { doc.save(fname); } catch (e) { window.open(doc.output('bloburl'), '_blank'); }
+        showToast('PDF datasheet exported.');
+      } catch (err) {
+        showToast('PDF export failed (' + ((err && err.message) || 'error') + ').');
+      } finally { if (btn) btn.disabled = false; }
+    }
+
+    // ---- live price check: per-filament weekly limit (mirrors the server) ----
+    function updateVerifyPricesButtonUI() {
+      const btn = document.getElementById('verifyLivePricesBtn'), row = state.activeBrandsFilament;
+      if (!btn || !row) return;
+      const cd = (state.priceCheckStatus || {})[String(row.filamentType || '').toLowerCase()];
+      btn.classList.toggle('opacity-70', Boolean(cd));
+      btn.innerHTML = cd
+        ? `<span>✓</span><span>Checked This Week (${cd.daysRemaining || 1}d cooldown)</span>`
+        : '<span>✓</span><span>Verify Live Prices</span>';
+    }
+
+    // ---- accessibility: roles, labels, live regions, focus handling ----
+    function initA11y() {
+      const byId = (id) => document.getElementById(id);
+      [['clearSearchBtn', 'Clear search'], ['dismissScanBannerBtn', 'Dismiss scan message'], ['sortDirToggleBtn', 'Toggle ascending or descending sort'], ['resetSortBtn', 'Reset column order and sort']]
+        .forEach(([id, t]) => { const e = byId(id); if (e && !e.getAttribute('aria-label')) e.setAttribute('aria-label', t); });
+      [['filamentDetailModal', 'detailModalTitle'], ['brandsModal', 'brandsModalTitle']].forEach(([id, t]) => {
+        const m = byId(id); if (m) { m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', t); }
+      });
+      const lm = byId('limitsModal');
+      if (lm) { lm.setAttribute('role', 'dialog'); lm.setAttribute('aria-modal', 'true'); lm.setAttribute('aria-label', 'Recommender limitations and printer profile'); }
+      ['toastBanner', 'newFilamentScanBannerText', 'priceVerifyStatusBar', 'syncFallbackBanner'].forEach(id => {
+        const e = byId(id); if (e) { e.setAttribute('role', 'status'); e.setAttribute('aria-live', 'polite'); }
+      });
+      const body = byId('filamentTableBody');
+      if (body && body.closest('table')) body.closest('table').setAttribute('aria-label', 'Filament datasheet');
+      ['filamentDetailModal', 'brandsModal', 'limitsModal'].forEach(id => {
+        const m = byId(id); if (!m) return; let prev = null;
+        new MutationObserver(() => {
+          const open = !m.classList.contains('hidden');
+          if (open && !m._fmOpen) { m._fmOpen = true; prev = document.activeElement; const b = m.querySelector('button[id^="close"]') || m.querySelector('button'); if (b) setTimeout(() => b.focus(), 0); }
+          else if (!open && m._fmOpen) { m._fmOpen = false; if (prev && prev.focus && document.contains(prev)) prev.focus(); }
+        }).observe(m, { attributes: true, attributeFilter: ['class'] });
+      });
+    }
+
+    function initExtras() {
+      initA11y();
+      const sb = document.getElementById('shareLinkBtn'); if (sb) sb.addEventListener('click', copyShareLink);
+      const eb = document.getElementById('exportPdfBtn'); if (eb) eb.addEventListener('click', exportComparisonPdf);
+      const bm = document.getElementById('brandsModal');
+      if (bm) new MutationObserver(() => { if (!bm.classList.contains('hidden')) updateVerifyPricesButtonUI(); }).observe(bm, { attributes: true, attributeFilter: ['class'] });
+      setInterval(renderMetaText, 60000);
+      if (typeof google !== 'undefined' && google.script && google.script.url && google.script.url.getLocation) {
+        google.script.url.getLocation((loc) => { initialHash = (loc && loc.hash) || ''; applyUrlHash(initialHash); urlStateReady = true; scheduleUrlSync(); });
+      } else {
+        initialHash = location.hash; applyUrlHash(initialHash); urlStateReady = true;
+        window.addEventListener('hashchange', () => applyUrlHash(location.hash));
+      }
     }
 
     // =========================================================================
@@ -3546,6 +3844,7 @@
         }
       });
 
+      initExtras();
       loadLiveGoogleSheetData(Boolean(cachedPayload));
     }
 
