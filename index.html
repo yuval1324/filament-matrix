@@ -456,7 +456,7 @@
         <div>
           <div class="flex items-center gap-2">
             <span id="brandsModalTypeBadge" class="px-2 py-0.5 rounded font-mono text-[10px] font-bold uppercase border"></span>
-            <span class="text-[11px] font-mono text-zinc-400">Manufacturer Specifications &amp; Pricing</span>
+            <span class="text-[11px] font-mono text-zinc-400">Pricing from "brand price comparison" · Click brand name for source</span>
           </div>
           <h2 id="brandsModalTitle" class="font-display text-lg font-bold text-[#f3f1ec] mt-1"></h2>
         </div>
@@ -973,27 +973,27 @@
 
     let BRANDS_COMPARISON_DATA = {
       'PLA': [
-        { brand: 'Polymaker', product: 'PolyLite PLA', price: '$21.99', tolerance: '±0.03 mm', hotend: '190-230°C', bed: '25-60°C', tensile: '46.6 MPa', spool: '1kg Cardboard', notes: 'Very consistent jamming-free formula' },
-        { brand: 'Bambu Lab', product: 'PLA Basic', price: '$19.99', tolerance: '±0.03 mm', hotend: '190-230°C', bed: '35-45°C', tensile: '39 MPa', spool: '1kg RFID / Refill', notes: 'High-speed tuned with RFID auto-profile' },
-        { brand: 'Prusament', product: 'Prusament PLA', price: '$29.99', tolerance: '±0.02 mm', hotend: '215°C', bed: '60°C', tensile: '57.4 MPa', spool: '1kg Spool', notes: 'Individually laser-verified diameter' }
+        { brand: 'Polymaker', product: 'PolyLite PLA', price: '$21.99', spoolWeight: '1kg', sourceUrl: 'https://us.polymaker.com/products/polylite-pla', tolerance: '±0.03 mm', hotend: '190-230°C', bed: '25-60°C', tensile: '46.6 MPa', spool: '1kg Cardboard', notes: 'Very consistent jamming-free formula' },
+        { brand: 'Bambu Lab', product: 'PLA Basic', price: '$19.99', spoolWeight: '1kg', sourceUrl: 'https://store.bambulab.com/products/pla-basic-filament', tolerance: '±0.03 mm', hotend: '190-230°C', bed: '35-45°C', tensile: '39 MPa', spool: '1kg RFID / Refill', notes: 'High-speed tuned with RFID auto-profile' },
+        { brand: 'Prusament', product: 'Prusament PLA', price: '$29.99', spoolWeight: '1kg', sourceUrl: 'https://www.prusa3d.com/category/prusament-pla/', tolerance: '±0.02 mm', hotend: '215°C', bed: '60°C', tensile: '57.4 MPa', spool: '1kg Spool', notes: 'Individually laser-verified diameter' }
       ],
       'PETG': [
-        { brand: 'Polymaker', product: 'PolyLite PETG', price: '$22.99', tolerance: '±0.03 mm', hotend: '230-240°C', bed: '70-80°C', tensile: '31.9 MPa', spool: '1kg Cardboard', notes: 'Balanced toughness and low stringing' },
-        { brand: 'Prusament', product: 'Prusament PETG', price: '$29.99', tolerance: '±0.02 mm', hotend: '250°C', bed: '80-90°C', tensile: '46 MPa', spool: '1kg Spool', notes: 'Crisp winding and strong mechanical data' },
-        { brand: 'Bambu Lab', product: 'PETG HF', price: '$19.99', tolerance: '±0.03 mm', hotend: '230-260°C', bed: '65-75°C', tensile: '34 MPa', spool: '1kg RFID / Refill', notes: 'High-flow matte-satin PETG for fast printers' }
+        { brand: 'Polymaker', product: 'PolyLite PETG', price: '$22.99', spoolWeight: '1kg', sourceUrl: 'https://us.polymaker.com/products/polylite-petg', tolerance: '±0.03 mm', hotend: '230-240°C', bed: '70-80°C', tensile: '31.9 MPa', spool: '1kg Cardboard', notes: 'Balanced toughness and low stringing' },
+        { brand: 'Prusament', product: 'Prusament PETG', price: '$29.99', spoolWeight: '1kg', sourceUrl: 'https://www.prusa3d.com/category/prusament-petg/', tolerance: '±0.02 mm', hotend: '250°C', bed: '80-90°C', tensile: '46 MPa', spool: '1kg Spool', notes: 'Crisp winding and strong mechanical data' },
+        { brand: 'Bambu Lab', product: 'PETG HF', price: '$19.99', spoolWeight: '1kg', sourceUrl: 'https://store.bambulab.com/products/petg-hf', tolerance: '±0.03 mm', hotend: '230-260°C', bed: '65-75°C', tensile: '34 MPa', spool: '1kg RFID / Refill', notes: 'High-flow matte-satin PETG for fast printers' }
       ],
       'ASA': [
-        { brand: 'Polymaker', product: 'PolyLite ASA', price: '$29.99', tolerance: '±0.03 mm', hotend: '240-260°C', bed: '75-95°C', tensile: '43.8 MPa', spool: '1kg Cardboard', notes: 'Easy-printing UV-resistant outdoor ASA' },
-        { brand: 'Bambu Lab', product: 'ASA', price: '$29.99', tolerance: '±0.03 mm', hotend: '240-270°C', bed: '80-100°C', tensile: '41 MPa', spool: '1kg High-Temp', notes: 'High thermal stability for enclosed printers' },
-        { brand: 'Prusament', product: 'Prusament ASA', price: '$32.99', tolerance: '±0.02 mm', hotend: '260°C', bed: '110°C', tensile: '47 MPa', spool: '850g Spool', notes: 'Ultra-consistent UV & weather resistance' }
+        { brand: 'Polymaker', product: 'PolyLite ASA', price: '$29.99', spoolWeight: '1kg', sourceUrl: 'https://us.polymaker.com/products/polylite-asa', tolerance: '±0.03 mm', hotend: '240-260°C', bed: '75-95°C', tensile: '43.8 MPa', spool: '1kg Cardboard', notes: 'Easy-printing UV-resistant outdoor ASA' },
+        { brand: 'Bambu Lab', product: 'ASA', price: '$29.99', spoolWeight: '1kg', sourceUrl: 'https://store.bambulab.com/products/asa', tolerance: '±0.03 mm', hotend: '240-270°C', bed: '80-100°C', tensile: '41 MPa', spool: '1kg High-Temp', notes: 'High thermal stability for enclosed printers' },
+        { brand: 'Prusament', product: 'Prusament ASA', price: '$32.99', spoolWeight: '850g', sourceUrl: 'https://www.prusa3d.com/category/prusament-asa/', tolerance: '±0.02 mm', hotend: '260°C', bed: '110°C', tensile: '47 MPa', spool: '850g Spool', notes: 'Ultra-consistent UV & weather resistance' }
       ],
       'PA6-CF': [
-        { brand: 'Polymaker', product: 'Fiberon PA6-CF20', price: '$39.99 (500g)', tolerance: '±0.03 mm', hotend: '280-300°C', bed: '40-50°C', tensile: '109 MPa', spool: '500g / 2kg', notes: 'Warp-Free™ tech; HDT 215°C annealed' },
-        { brand: 'Bambu Lab', product: 'PAHT-CF / PA6-CF', price: '$89.99', tolerance: '±0.03 mm', hotend: '260-290°C', bed: '80-100°C', tensile: '92 MPa', spool: '1kg High-Temp', notes: 'High stiffness structural composite' }
+        { brand: 'Polymaker', product: 'Fiberon PA6-CF20', price: '$39.99', spoolWeight: '500g', sourceUrl: 'https://us.polymaker.com/products/fiberon-pa6-cf20', tolerance: '±0.03 mm', hotend: '280-300°C', bed: '40-50°C', tensile: '109 MPa', spool: '500g', notes: 'Warp-Free™ tech; HDT 215°C annealed' },
+        { brand: 'Bambu Lab', product: 'PAHT-CF / PA6-CF', price: '$89.99', spoolWeight: '1kg', sourceUrl: 'https://store.bambulab.com/products/paht-cf', tolerance: '±0.03 mm', hotend: '260-290°C', bed: '80-100°C', tensile: '92 MPa', spool: '1kg High-Temp', notes: 'High stiffness structural composite' }
       ],
       'TPU 95A': [
-        { brand: 'Polymaker', product: 'PolyFlex TPU95', price: '$34.99 (750g)', tolerance: '±0.03 mm', hotend: '210-230°C', bed: '25-60°C', tensile: '29 MPa', spool: '750g', notes: 'Reliable feeding and high tear resistance' },
-        { brand: 'Bambu Lab', product: 'TPU 95A HF', price: '$39.99', tolerance: '±0.03 mm', hotend: '220-240°C', bed: '30-35°C', tensile: '32 MPa', spool: '1kg', notes: 'High-flow formulation prints 2-3x faster' }
+        { brand: 'Polymaker', product: 'PolyFlex TPU95', price: '$34.99', spoolWeight: '750g', sourceUrl: 'https://us.polymaker.com/products/polyflex-tpu95', tolerance: '±0.03 mm', hotend: '210-230°C', bed: '25-60°C', tensile: '29 MPa', spool: '750g', notes: 'Reliable feeding and high tear resistance' },
+        { brand: 'Bambu Lab', product: 'TPU 95A HF', price: '$39.99', spoolWeight: '1kg', sourceUrl: 'https://store.bambulab.com/products/tpu-95a-hf', tolerance: '±0.03 mm', hotend: '220-240°C', bed: '30-35°C', tensile: '32 MPa', spool: '1kg', notes: 'High-flow formulation prints 2-3x faster' }
       ]
     };
 
@@ -1139,6 +1139,123 @@
     function getBrandsForFilament(filamentType) {
       const direct = findKeyInsensitive(BRANDS_COMPARISON_DATA, filamentType, false);
       return Array.isArray(direct) ? direct : [];
+    }
+
+    function getSafeHttpUrl(url) {
+      const s = String(url || '').trim();
+      return /^https?:\/\/\S+$/i.test(s) ? s : '';
+    }
+
+    function renderBrandNameHtml(brandName, sourceUrl) {
+      const label = escapeHtml(brandName || '-');
+      const safeUrl = getSafeHttpUrl(sourceUrl);
+      if (!safeUrl) {
+        return `<span>${label}</span>`;
+      }
+      return `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[#f3f1ec] hover:text-orange-300 underline decoration-zinc-600 hover:decoration-orange-400 underline-offset-2 transition" title="Open ${label} source">${label}<span class="text-[10px] text-orange-400 no-underline" aria-hidden="true">↗</span></a>`;
+    }
+
+    function parseClientSpoolWeight(explicitWeight, priceText, spoolColText) {
+      const candidates = [
+        String(explicitWeight || '').trim(),
+        (String(priceText || '').match(/\(([^)]*(?:kg|g|gr|grams?)[^)]*)\)/i) || [])[1] || '',
+        String(spoolColText || '').trim()
+      ].filter(Boolean);
+
+      for (const str of candidates) {
+        const gMatch = str.match(/(\d+(?:\.\d+)?)\s*(?:g|gr|grams?)\b/i);
+        const kgMatch = str.match(/(\d+(?:\.\d+)?)\s*kg\b/i);
+        if (gMatch && (!kgMatch || gMatch.index < kgMatch.index)) {
+          const gVal = parseFloat(gMatch[1]);
+          if (!isNaN(gVal) && gVal > 0) {
+            const weightKg = gVal / 1000;
+            const isOneKg = Math.abs(weightKg - 1) < 0.005;
+            return { weightKg, weightLabel: isOneKg ? '1kg' : `${Math.round(gVal)}g`, isOneKg };
+          }
+        }
+        if (kgMatch) {
+          const kgVal = parseFloat(kgMatch[1]);
+          if (!isNaN(kgVal) && kgVal > 0) {
+            const isOneKg = Math.abs(kgVal - 1) < 0.005;
+            const cleanKg = Math.abs(kgVal - Math.round(kgVal)) < 0.001 ? String(Math.round(kgVal)) : String(kgVal);
+            return { weightKg: kgVal, weightLabel: `${cleanKg}kg`, isOneKg };
+          }
+        }
+      }
+      return { weightKg: 1, weightLabel: '1kg', isOneKg: true };
+    }
+
+    function normalizeClientBrandPrice(b) {
+      if (!b) return { pricePerKg: '-', isOneKg: true, spoolTag: '', spoolWeight: '1kg' };
+
+      if (b.pricePerKg && b.pricePerKg !== '-') {
+        const isOneKg = typeof b.isOneKg === 'boolean' ? b.isOneKg : (Math.abs((Number(b.weightKg) || 1) - 1) < 0.005);
+        const spoolWeight = String(b.spoolWeight || b.spool || '1kg').trim();
+        let spoolTag = '';
+        if (!isOneKg) {
+          if (b.spoolPrice && spoolWeight) {
+            spoolTag = `${String(b.spoolPrice).trim()}(${spoolWeight})`;
+          } else if (b.spoolPriceWithWeight) {
+            spoolTag = String(b.spoolPriceWithWeight).replace(/\s+\(/, '(').trim();
+          }
+        }
+        return {
+          pricePerKg: String(b.pricePerKg).trim(),
+          isOneKg,
+          spoolTag,
+          spoolWeight
+        };
+      }
+
+      const rawPrice = String(b.price || '').trim();
+      const symMatch = rawPrice.match(/[$€£₪]/);
+      const sym = symMatch ? symMatch[0] : '$';
+      const wInfo = parseClientSpoolWeight(b.spoolWeight, rawPrice, b.spool);
+
+      const cleanedNumStr = rawPrice.replace(/\([^)]*(?:g|kg)[^)]*\)/ig, '').replace(/,/g, '');
+      const isRange = /\d+(?:\.\d+)?\s*[-–]\s*\d+(?:\.\d+)?/.test(cleanedNumStr);
+      const singleMatch = !isRange ? cleanedNumStr.match(/\d+(?:\.\d+)?/) : null;
+
+      if (singleMatch) {
+        const val = parseFloat(singleMatch[0]);
+        if (!isNaN(val)) {
+          const alreadyPerKg = /\/kg/i.test(rawPrice);
+          const perKgNum = alreadyPerKg ? val : (val / wInfo.weightKg);
+          const spoolNum = alreadyPerKg ? (val * wInfo.weightKg) : val;
+          const pricePerKg = `${sym}${perKgNum.toFixed(2)}/kg`;
+          const spoolPrice = `${sym}${spoolNum.toFixed(2)}`;
+          const spoolTag = !wInfo.isOneKg ? `${spoolPrice}(${wInfo.weightLabel})` : '';
+          return { pricePerKg, isOneKg: wInfo.isOneKg, spoolTag, spoolWeight: wInfo.weightLabel };
+        }
+      }
+
+      if (!rawPrice || rawPrice === '-') {
+        return { pricePerKg: '-', isOneKg: wInfo.isOneKg, spoolTag: '', spoolWeight: wInfo.weightLabel };
+      }
+
+      const normRaw = (/^\d/.test(rawPrice) ? `${sym}${rawPrice}` : rawPrice);
+      const pricePerKg = /\/kg/i.test(normRaw) ? normRaw : `${normRaw}/kg`;
+      const spoolTag = !wInfo.isOneKg ? `${normRaw.replace(/\/kg/ig, '').trim()}(${wInfo.weightLabel})` : '';
+      return { pricePerKg, isOneKg: wInfo.isOneKg, spoolTag, spoolWeight: wInfo.weightLabel };
+    }
+
+    function renderBrandPriceHtml(b, inlineMode = false) {
+      const p = normalizeClientBrandPrice(b);
+      if (!p.pricePerKg || p.pricePerKg === '-') {
+        return `<span class="text-zinc-500">-</span>`;
+      }
+      if (!p.isOneKg && p.spoolTag) {
+        if (inlineMode) {
+          return `<span class="text-emerald-300 font-bold">${escapeHtml(p.pricePerKg)}</span> <span class="text-[10px] text-zinc-400 font-normal">${escapeHtml(p.spoolTag)}</span>`;
+        }
+        return `
+          <div class="leading-tight">
+            <div class="text-emerald-300 font-bold">${escapeHtml(p.pricePerKg)}</div>
+            <div class="text-[10px] text-zinc-400 font-normal mt-0.5">${escapeHtml(p.spoolTag)}</div>
+          </div>
+        `;
+      }
+      return `<span class="text-emerald-300 font-bold">${escapeHtml(p.pricePerKg)}</span>`;
     }
 
     function getTotalTrackedBrandEntries() {
@@ -2596,9 +2713,9 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               ${brands.map(b => `
                 <div class="p-3 rounded-lg bg-[#0f1115] border border-zinc-800 space-y-1">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="font-display font-bold text-[#f3f1ec]">${escapeHtml(b.brand)}</span>
-                    <span class="font-mono text-emerald-300 font-bold">${escapeHtml(b.price)}</span>
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="font-display font-bold text-[#f3f1ec]">${renderBrandNameHtml(b.brand, b.sourceUrl)}</span>
+                    <span class="font-mono text-right shrink-0">${renderBrandPriceHtml(b, true)}</span>
                   </div>
                   <div class="font-mono text-[11px] text-orange-300">${escapeHtml(b.product)}</div>
                   <div class="text-[11px] font-mono text-zinc-400">${escapeHtml(b.hotend)} · Bed ${escapeHtml(b.bed)} · ${escapeHtml(b.tolerance)}</div>
@@ -2648,10 +2765,61 @@
     function formatBrandNotesCell(b) {
       const parts = [];
       if (b.notes && b.notes !== '-') parts.push(escapeHtml(b.notes));
+      if (b.lastUpdated && b.lastUpdated !== '-') {
+        parts.push(`<span class="inline-block px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-[10px] font-mono text-zinc-400">Updated ${escapeHtml(b.lastUpdated)}</span>`);
+      }
       if (Array.isArray(b.extraFields) && b.extraFields.length > 0) {
         parts.push(b.extraFields.map(ef => `<span class="inline-block mr-1.5 text-[10px] font-mono text-zinc-400"><strong class="text-zinc-300">${escapeHtml(ef.label)}:</strong> ${escapeHtml(ef.value)}</span>`).join(' '));
       }
       return parts.length > 0 ? parts.join('<div class="mt-1"></div>') : '-';
+    }
+
+    function renderBrandsModalRowsForFilament(filamentType) {
+      const thead = document.getElementById('brandsTableHead');
+      const tbody = document.getElementById('brandsTableBody');
+      if (!thead || !tbody) return;
+
+      thead.innerHTML = `
+        <tr>
+          <th class="px-3 py-2.5">Brand (Source)</th>
+          <th class="px-3 py-2.5">Product Line</th>
+          <th class="px-3 py-2.5">Price / kg</th>
+          <th class="px-3 py-2.5">Tolerance</th>
+          <th class="px-3 py-2.5">Hotend</th>
+          <th class="px-3 py-2.5">Bed</th>
+          <th class="px-3 py-2.5">Tensile</th>
+          <th class="px-3 py-2.5">Spool</th>
+          <th class="px-3 py-2.5">Notes</th>
+        </tr>
+      `;
+
+      const brands = getBrandsForFilament(filamentType);
+      if (brands.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" class="px-4 py-8 text-center font-mono text-xs text-zinc-400">
+              No manufacturer rows listed yet for <strong class="text-white">${escapeHtml(filamentType)}</strong>. Click <strong>Verify Live Prices</strong> above to fetch &amp; save live pricing into <em>brand price comparison</em>.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = brands.map(b => {
+          const spoolDisplay = b.spool && b.spool !== '-' ? b.spool : (b.spoolWeight || '1kg');
+          return `
+            <tr class="hover:bg-zinc-900/80 transition">
+              <td class="px-3 py-2.5 font-display font-bold text-[#f3f1ec] whitespace-nowrap">${renderBrandNameHtml(b.brand, b.sourceUrl)}</td>
+              <td class="px-3 py-2.5 font-mono text-orange-300 whitespace-nowrap">${escapeHtml(b.product || filamentType)}</td>
+              <td class="px-3 py-2.5 font-mono whitespace-nowrap">${renderBrandPriceHtml(b, false)}</td>
+              <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.tolerance || '-')}</td>
+              <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.hotend || '-')}</td>
+              <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.bed || '-')}</td>
+              <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.tensile || '-')}</td>
+              <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(spoolDisplay)}</td>
+              <td class="px-3 py-2.5 text-zinc-300 min-w-[180px]">${formatBrandNotesCell(b)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
     }
 
     function openBrandsModal(row) {
@@ -2664,8 +2832,6 @@
       const statusBar = document.getElementById('priceVerifyStatusBar');
       const searchWrap = document.getElementById('brandsSearchWrap');
       const verifyBtn = document.getElementById('verifyLivePricesBtn');
-      const thead = document.getElementById('brandsTableHead');
-      const tbody = document.getElementById('brandsTableBody');
 
       badge.textContent = row.category || 'Filament';
       badge.style.backgroundColor = theme.badgeBg;
@@ -2678,44 +2844,7 @@
       statusBar.classList.add('hidden');
       statusBar.innerHTML = '';
 
-      thead.innerHTML = `
-        <tr>
-          <th class="px-3 py-2.5">Brand</th>
-          <th class="px-3 py-2.5">Product Line</th>
-          <th class="px-3 py-2.5">Price</th>
-          <th class="px-3 py-2.5">Tolerance</th>
-          <th class="px-3 py-2.5">Hotend</th>
-          <th class="px-3 py-2.5">Bed</th>
-          <th class="px-3 py-2.5">Tensile</th>
-          <th class="px-3 py-2.5">Spool</th>
-          <th class="px-3 py-2.5">Notes</th>
-        </tr>
-      `;
-
-      const brands = getBrandsForFilament(row.filamentType);
-      if (brands.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="9" class="px-4 py-8 text-center font-mono text-xs text-zinc-400">
-              No manufacturer rows listed yet for <strong class="text-white">${escapeHtml(row.filamentType)}</strong>. Click <strong>Verify Live Prices</strong> above to check current retail pricing.
-            </td>
-          </tr>
-        `;
-      } else {
-        tbody.innerHTML = brands.map(b => `
-          <tr class="hover:bg-zinc-900/80 transition">
-            <td class="px-3 py-2.5 font-display font-bold text-[#f3f1ec] whitespace-nowrap">${escapeHtml(b.brand)}</td>
-            <td class="px-3 py-2.5 font-mono text-orange-300 whitespace-nowrap">${escapeHtml(b.product)}</td>
-            <td class="px-3 py-2.5 font-mono text-emerald-300 font-bold whitespace-nowrap">${escapeHtml(b.price)}</td>
-            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.tolerance)}</td>
-            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.hotend)}</td>
-            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.bed)}</td>
-            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.tensile)}</td>
-            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.spool)}</td>
-            <td class="px-3 py-2.5 text-zinc-300 min-w-[180px]">${formatBrandNotesCell(b)}</td>
-          </tr>
-        `).join('');
-      }
+      renderBrandsModalRowsForFilament(row.filamentType);
 
       const modal = document.getElementById('brandsModal');
       modal.classList.remove('hidden');
@@ -2730,9 +2859,9 @@
       thead.innerHTML = `
         <tr>
           <th class="px-3 py-2.5">Filament</th>
-          <th class="px-3 py-2.5">Brand</th>
+          <th class="px-3 py-2.5">Brand (Source)</th>
           <th class="px-3 py-2.5">Product Line</th>
-          <th class="px-3 py-2.5">Price</th>
+          <th class="px-3 py-2.5">Price / kg</th>
           <th class="px-3 py-2.5">Tolerance</th>
           <th class="px-3 py-2.5">Hotend</th>
           <th class="px-3 py-2.5">Bed</th>
@@ -2766,20 +2895,23 @@
         return;
       }
 
-      tbody.innerHTML = filtered.map(b => `
-        <tr class="hover:bg-zinc-900/80 transition">
-          <td class="px-3 py-2.5 font-mono font-semibold text-zinc-200 whitespace-nowrap">${escapeHtml(b.filamentType)}</td>
-          <td class="px-3 py-2.5 font-display font-bold text-[#f3f1ec] whitespace-nowrap">${escapeHtml(b.brand)}</td>
-          <td class="px-3 py-2.5 font-mono text-orange-300 whitespace-nowrap">${escapeHtml(b.product)}</td>
-          <td class="px-3 py-2.5 font-mono text-emerald-300 font-bold whitespace-nowrap">${escapeHtml(b.price)}</td>
-          <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.tolerance)}</td>
-          <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.hotend)}</td>
-          <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.bed)}</td>
-          <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.tensile)}</td>
-          <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.spool)}</td>
-          <td class="px-3 py-2.5 text-zinc-300 min-w-[180px]">${formatBrandNotesCell(b)}</td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = filtered.map(b => {
+        const spoolDisplay = b.spool && b.spool !== '-' ? b.spool : (b.spoolWeight || '1kg');
+        return `
+          <tr class="hover:bg-zinc-900/80 transition">
+            <td class="px-3 py-2.5 font-mono font-semibold text-zinc-200 whitespace-nowrap">${escapeHtml(b.filamentType)}</td>
+            <td class="px-3 py-2.5 font-display font-bold text-[#f3f1ec] whitespace-nowrap">${renderBrandNameHtml(b.brand, b.sourceUrl)}</td>
+            <td class="px-3 py-2.5 font-mono text-orange-300 whitespace-nowrap">${escapeHtml(b.product || b.filamentType)}</td>
+            <td class="px-3 py-2.5 font-mono whitespace-nowrap">${renderBrandPriceHtml(b, false)}</td>
+            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.tolerance || '-')}</td>
+            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.hotend || '-')}</td>
+            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.bed || '-')}</td>
+            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(b.tensile || '-')}</td>
+            <td class="px-3 py-2.5 font-mono text-zinc-300 whitespace-nowrap">${escapeHtml(spoolDisplay)}</td>
+            <td class="px-3 py-2.5 text-zinc-300 min-w-[180px]">${formatBrandNotesCell(b)}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function openAllBrandsDirectory() {
@@ -2820,34 +2952,55 @@
       if (!row) return;
       const statusBar = document.getElementById('priceVerifyStatusBar');
       const btn = document.getElementById('verifyLivePricesBtn');
+      const hasAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
+      const externalUrl = String(APPS_SCRIPT_WEBAPP_URL || '').trim();
 
       statusBar.classList.remove('hidden');
-      statusBar.innerHTML = `<span class="text-cyan-300">Checking current retail prices for ${escapeHtml(row.filamentType)} across major brands...</span>`;
+      statusBar.innerHTML = `<span class="text-orange-300">Checking live retail prices for ${escapeHtml(row.filamentType)} &amp; syncing "brand price comparison"...</span>`;
       btn.disabled = true;
       btn.classList.add('opacity-60');
 
       try {
-        const brands = getBrandsForFilament(row.filamentType);
-        const brandList = brands.length > 0
-          ? brands.map(b => `${b.brand} ${b.product}`).join(', ')
-          : 'Polymaker, Bambu Lab, Prusament, eSUN, Overture';
+        let result = null;
+        if (hasAppsScript) {
+          result = await new Promise((resolve, reject) => {
+            google.script.run
+              .withSuccessHandler(resolve)
+              .withFailureHandler(reject)
+              .verifyAndUpdateBrandPrices(row.filamentType, '');
+          });
+        } else if (externalUrl) {
+          const resp = await fetch(externalUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'verifyPrices', filamentType: row.filamentType })
+          });
+          result = await resp.json();
+        } else {
+          throw new Error('NO_BACKEND');
+        }
 
-        const aiResp = await callServerGemini({
-          contents: [{
-            parts: [{
-              text: `Give a concise 3-line summary of typical current USD retail prices per 1kg spool for 3D printing filament "${row.filamentType}" from brands like: ${brandList}. Mention exact dollar ranges.`
-            }]
-          }],
-          tools: [{ google_search: {} }]
-        });
+        if (result && result.error) throw new Error(result.error);
 
-        const parts = aiResp?.candidates?.[0]?.content?.parts || [];
-        const text = parts.map(p => p.text || '').join(' ').trim();
-        if (!text) throw new Error('EMPTY_PRICE_RESPONSE');
+        if (result && result.updatedPayload) {
+          applyLiveSheetPayload(result.updatedPayload);
+          renderBrandsModalRowsForFilament(row.filamentType);
+        }
 
-        statusBar.innerHTML = `<div class="text-emerald-300 font-bold">✓ Live Market Price Check:</div><div class="text-slate-200 leading-relaxed">${escapeHtml(text)}</div>`;
+        const updatedCount = Number(result && result.updatedCount) || 0;
+        const heading = updatedCount > 0
+          ? `✓ Updated ${updatedCount} brand price(s) in "brand price comparison":`
+          : '✓ Live Market Price Check:';
+        const summaryText = (result && result.summary)
+          ? result.summary
+          : `Checked live retail prices for ${row.filamentType}.`;
+
+        statusBar.innerHTML = `<div class="text-emerald-300 font-bold">${escapeHtml(heading)}</div><div class="text-zinc-200 leading-relaxed">${escapeHtml(summaryText)}</div>`;
+        if (updatedCount > 0) {
+          showToast(`Saved ${updatedCount} updated price(s) for ${row.filamentType} to "brand price comparison".`);
+        }
       } catch (err) {
-        statusBar.innerHTML = `<div class="text-amber-300">Typical datasheet range for ${escapeHtml(row.filamentType)}: <strong>$${escapeHtml(row.priceRange || '-')}/kg</strong> (live web price check currently unavailable).</div>`;
+        statusBar.innerHTML = `<div class="text-amber-300">Typical datasheet range for ${escapeHtml(row.filamentType)}: <strong>$${escapeHtml(row.priceRange || '-')}/kg</strong> (live price sync currently unavailable).</div>`;
       } finally {
         btn.disabled = false;
         btn.classList.remove('opacity-60');
@@ -2857,7 +3010,7 @@
     // =========================================================================
     // 13. AUTOMATIC DATASHEET SYNCHRONIZATION, JSONP FALLBACK & BROWSER CACHE
     // =========================================================================
-    const SHEET_CACHE_STORAGE_KEY = 'filament_matrix_cached_payload_v1';
+    const SHEET_CACHE_STORAGE_KEY = 'filament_matrix_cached_payload_v2';
     let lastAppliedPayloadSig = '';
 
     function loadCachedSheetPayload() {
@@ -2887,6 +3040,7 @@
         c: payload.columns ? payload.columns.length : 0,
         f: payload.filaments,
         b: payload.brandsComparison,
+        bp: payload.brandPriceComparison,
         n: payload.newFilaments,
         s: payload.brandScanStatus
       });
@@ -2944,6 +3098,16 @@
           mergedBrands[liveKey] = payload.brandsComparison[liveKey];
         });
         BRANDS_COMPARISON_DATA = mergedBrands;
+      }
+
+      // Also ensure any standalone rows in "brand price comparison" are reflected if not already merged
+      if (payload.brandPriceComparison && Object.keys(payload.brandPriceComparison).length > 0) {
+        Object.keys(payload.brandPriceComparison).forEach(priceKey => {
+          const existingList = findKeyInsensitive(BRANDS_COMPARISON_DATA, priceKey, false);
+          if (!existingList) {
+            BRANDS_COMPARISON_DATA[priceKey] = payload.brandPriceComparison[priceKey];
+          }
+        });
       }
 
       if (Array.isArray(payload.newFilaments) && payload.newFilaments.length > 0) {
